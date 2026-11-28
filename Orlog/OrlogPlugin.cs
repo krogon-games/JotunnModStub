@@ -56,6 +56,7 @@ namespace Orlog
             OrlogStone.Tick();
             Safe.Run("read the skill slot keys", SkillBar.Tick);
             Safe.Run("zoom for Snipe", Snipe.Tick);
+            Safe.Run("show the spear skills' look", SpearSkills.Tick);
         }
 
         private void OnDestroy()

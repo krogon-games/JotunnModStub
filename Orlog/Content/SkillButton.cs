@@ -27,6 +27,10 @@ namespace Orlog.Content
     ///         secondary attack) instead: one throw per click, or one after another while held, as the game's throw does.
     ///         The throw becomes a ghost javelin (<see cref="Javelins" />); the spear stays in hand.
     ///     </para>
+    ///     <para>
+    ///         Jab and Impale (Krogon, 2026-11-28, C6) hold the spear's own thrust (its main attack): Jab thrust after thrust
+    ///         while held, paying eitr for each; Impale one per click (<see cref="SpearSkills" />).
+    ///     </para>
     /// </summary>
     internal static class SkillButton
     {
@@ -199,7 +203,8 @@ namespace Orlog.Content
                 if (!state.Usable)
                 {
                     // Eitr ran short during a skill draw: keep drawing; the release shoots a normal arrow ("Not enough eitr").
-                    if (!pressed && state.Blocked == "eitr" && s_pending != null && !ActiveSkillRules.Throws(skill.Id))
+                    // (Not for Jab: out of eitr it stops thrusting.)
+                    if (!pressed && state.Blocked == "eitr" && s_pending != null && !ActiveSkillRules.Throws(skill.Id) && !ActiveSkillRules.Thrusts(skill.Id))
                     {
                         s_pendingSince = Time.time;
                         attackHold = true;
@@ -258,6 +263,25 @@ namespace Orlog.Content
                     {
                         SkillBar.LogIgnored("Skill button", "the weapon in hand has no throw");
                     }
+                    return;
+                }
+                if (ActiveSkillRules.Thrusts(skill.Id))
+                {
+                    // Jab and Impale ride the spear's own thrust (its main attack; Krogon, 2026-11-28): Jab thrust after
+                    // thrust while held (decision 2), Impale one thrust per click (Claude's reading of "one heavy thrust").
+                    // The Abyssal Harpoon's main attack is its throw: it has no thrust.
+                    if (Javelins.ThrowIsSecondary(player.GetCurrentWeapon()) == false)
+                    {
+                        if (pressed && Time.time - s_lastRefusal > 0.5f)
+                        {
+                            s_lastRefusal = Time.time;
+                            player.Message(MessageHud.MessageType.Center, "Needs a spear that thrusts");
+                        }
+                        s_pending = null;
+                        return;
+                    }
+                    attack |= pressed;
+                    attackHold = !ActiveSkillRules.IsImpale(skill.Id);
                     return;
                 }
                 if (ActiveSkillRules.Charges(skill.Id))
@@ -411,6 +435,10 @@ namespace Orlog.Content
                     if (throws)
                     {
                         Javelins.Prepare(player.m_currentAttack, skill.Id, SkillBar.LevelOf(player, skill.Id));
+                    }
+                    else if (ActiveSkillRules.Thrusts(skill.Id))
+                    {
+                        SpearSkills.Begin(player, player.m_currentAttack, skill, SkillBar.LevelOf(player, skill.Id));
                     }
                     Current = new Shot
                     {

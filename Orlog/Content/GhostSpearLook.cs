@@ -16,11 +16,14 @@ namespace Orlog.Content
         private static readonly Color Gold = new Color(1f, 0.78f, 0.35f);
         private static readonly Color BoltColour = new Color(0.75f, 0.88f, 1f);
         private static readonly Color PlagueColour = new Color(0.47f, 0.82f, 0.35f);
+        /// <summary>Rán's Hook's sea-green (Krogon, 2026-11-28, decision 25).</summary>
+        internal static readonly Color SeaColour = new Color(0.27f, 0.78f, 0.69f);
         private const float GhostAlpha = 0.55f;
         private const int BoltStrands = 3;
         private const int BoltPoints = 9;
         private static Material s_ghostMaterial;
         private static bool s_searched;
+        private static Material s_seaMaterial;
         private static Material s_softMaterial;
         private static bool s_softSearched;
         private static bool s_logged;
@@ -45,6 +48,9 @@ namespace Orlog.Content
 
         private Javelins.Variant Variant => (Javelins.Variant)Kind;
 
+        /// <summary>The ghost's own colour: gold, or Rán's Hook's sea-green.</summary>
+        private Color Tone => Variant == Javelins.Variant.Hook ? SeaColour : Gold;
+
         private void Awake()
         {
             m_born = Time.time;
@@ -62,7 +68,7 @@ namespace Orlog.Content
         /// <summary>The spear's model drawn see-through gold.</summary>
         private void Tint()
         {
-            var material = GhostMaterial();
+            var material = Variant == Javelins.Variant.Hook ? SeaMaterial() : GhostMaterial();
             var bounds = new Bounds(transform.position, Vector3.zero);
             bool any = false;
             var renderers = GetComponentsInChildren<Renderer>(true);
@@ -102,7 +108,7 @@ namespace Orlog.Content
         {
             var holder = new GameObject("Orlog_GhostGlow");
             holder.transform.SetParent(transform, false);
-            Color tint = Variant == Javelins.Variant.Bolt ? Color.Lerp(Gold, BoltColour, 0.5f) : Gold;
+            Color tint = Variant == Javelins.Variant.Bolt ? Color.Lerp(Gold, BoltColour, 0.5f) : Tone;
             m_light = holder.AddComponent<Light>();
             m_light.type = LightType.Point;
             m_light.color = tint;
@@ -122,7 +128,7 @@ namespace Orlog.Content
             m_trail.endWidth = 0f;
             m_trail.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             m_trail.receiveShadows = false;
-            Color trail = Variant == Javelins.Variant.Bolt ? BoltColour : Variant == Javelins.Variant.Plague ? PlagueColour : Gold;
+            Color trail = Variant == Javelins.Variant.Bolt ? BoltColour : Variant == Javelins.Variant.Plague ? PlagueColour : Tone;
             m_trail.startColor = new Color(trail.r, trail.g, trail.b, 0.55f);
             m_trail.endColor = new Color(trail.r, trail.g, trail.b, 0f);
 
@@ -179,6 +185,21 @@ namespace Orlog.Content
             }
             Jotunn.Logger.LogInfo("Orlog: no see-through material found for the ghost javelin; it keeps the spear's look with its gold light and trail.");
             return null;
+        }
+
+        /// <summary>Rán's Hook's see-through sea-green: the gold material's copy, recoloured.</summary>
+        private static Material SeaMaterial()
+        {
+            if (s_seaMaterial)
+            {
+                return s_seaMaterial;
+            }
+            var gold = GhostMaterial();
+            if (gold)
+            {
+                s_seaMaterial = new Material(gold) { name = "Orlog_HookSpear", color = new Color(SeaColour.r, SeaColour.g, SeaColour.b, GhostAlpha) };
+            }
+            return s_seaMaterial;
         }
 
         /// <summary>
@@ -331,9 +352,10 @@ namespace Orlog.Content
                     }
                 }
             }
-            if (s_ghostMaterial && m_renderers != null)
+            var own = Variant == Javelins.Variant.Hook ? s_seaMaterial : s_ghostMaterial;
+            if (own && m_renderers != null)
             {
-                m_fadeMaterial = new Material(s_ghostMaterial) { name = "Orlog_GhostSpearFading" };
+                m_fadeMaterial = new Material(own) { name = "Orlog_GhostSpearFading" };
                 foreach (var r in m_renderers)
                 {
                     if (!r)
@@ -354,7 +376,7 @@ namespace Orlog.Content
         {
             if (m_fadeMaterial)
             {
-                m_fadeMaterial.color = new Color(Gold.r, Gold.g, Gold.b, GhostAlpha * alpha);
+                m_fadeMaterial.color = new Color(Tone.r, Tone.g, Tone.b, GhostAlpha * alpha);
             }
             else if (alpha <= 0f && m_renderers != null)
             {
