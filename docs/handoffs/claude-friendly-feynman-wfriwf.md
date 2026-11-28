@@ -1,10 +1,10 @@
 # Handoff: `claude/friendly-feynman-wfriwf`
 
-**Written:** 2026-11-28, during the round. Started from `master` (`f750993`); no pull request yet.
+**Written:** 2026-11-28, during the round (built; waiting for the play-test). Started from `master` (`f750993`); no pull request yet.
 
 ## Stage
 
-Building.
+Waiting for Krogon's playtest.
 
 ## Purpose
 
@@ -16,6 +16,11 @@ Nothing play-tested yet.
 
 ## Half-done and known issues
 
+- **Built 2026-11-28, untested:** Jab, Impale and Rán's Hook (detail: `FEATURES.md` → Jab, Impale and Rán's Hook). Tests pass (829), all three plugins build.
+- New patches: `CharacterAnimEvent.Speed` (prefix, postfix), `CharacterAnimEvent.CustomFixedUpdate` (postfix, last), `Attack.GetAttackStamina` (postfix), `Attack.DoMeleeAttack` (prefix, postfix, finalizer), `Character.Damage` (prefix, reads only), `Character.RPC_Stagger` (prefix), `Game.Start` (postfix, registers the `Orlog_RansHook` message). None of the group's three mods patches them (read 2026-11-28).
+- Claude's choices, open to change: Impale fires once per click; Jab stops when eitr runs out; the dragged creature is held still and stunned wherever the pull ends (a wall too); Impale's flash and haze and the hook's line, spray and swirls show on the thrower's game only. Poison Javelin's points are refunded automatically (removed skill).
+- Limits: the pull doesn't steer a creature in mid-air; the hook's reach counts from where you stand when it hits.
+- Two players untested: add to `PLAYTEST.md` → Session 2 (2j) at merge (coordinator).
 - Found in the game code (1.0.14, decompiled): a player's animation speed is saved on the player's network object and copied to every other game (`ZSyncAnimation.SyncParameters`), so a faster thrust shows for other players with no message of our own. Corruption's Swift already relies on this. `docs/class-design.md` §5 said the opposite; corrected on this branch.
 
 ## Decisions
@@ -49,15 +54,16 @@ Nothing play-tested yet.
 
 ## Playtest
 
-Not written yet (`docs/playtests/claude-friendly-feynman-wfriwf.md`).
+`docs/playtests/claude-friendly-feynman-wfriwf.md`: 21 steps (`jab-1` … `jab-5`, `imp-1` … `imp-7`, `hook-1` … `hook-7`, `sp-1`, `sp-2`), also the first section of the phone page. Waiting for Krogon.
 
 ## Open questions for Krogon
 
-1. None open.
+1. None open; the play-test's verdict step (`sp-2`) asks for anything to change.
 
 ## Next steps
 
-1. Build, test, write the checklist (also on the phone page).
+1. Krogon's play-test; read his marks from the phone page; fix what fails.
+2. Final play-test, then `/handoff`.
 
 ## Checks
 
@@ -65,4 +71,4 @@ Not run yet.
 
 ## Merge notes
 
-Not ready: building.
+Not ready: waiting for the play-test. Gameplay changed: version bump needed at merge (Orlog, CraftingOverhaul: the new icon).

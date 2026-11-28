@@ -94,7 +94,7 @@ Today eitr is punishing for anyone who isn't a late-game mage (game dump): a cha
 
 In order of preference:
 1. **Vanilla animation triggers**, as Valheim Legends does: `ZSyncAnimation.SetTrigger` syncs to other players. Known triggers include `axe_secondary`, `sword_secondary`, `mace_secondary`, `atgeir_secondary` (the 360° spin), `battleaxe_secondary`, `greatsword_secondary`, `spear_throw`, `spear_poke`, `knife_secondary`, `dual_knives`, `dualaxes`, `throw_bomb`, `kick`, `gpower`. This list comes from a third-party mod's source; check it by adding `m_attackAnimation` to `co_dump` first. Warcries use the vanilla emotes (`Roar`, `Challenge`, `Flex`, `Cheer` exist in the game code); emotes sync to other players.
-2. **Looping or re-timing a vanilla animation**, e.g. Whirlwind as the atgeir spin replayed while the key is held, with movement allowed (the approach of sighsorry's SecondaryAttacks mod; it's GPL-3, so we write our own). `Animator.Play` and speed changes don't sync, so other players need our own message.
+2. **Looping or re-timing a vanilla animation**, e.g. Whirlwind as the atgeir spin replayed while the key is held, with movement allowed (the approach of sighsorry's SecondaryAttacks mod; it's GPL-3, so we write our own). `Animator.Play` doesn't sync, so other players need our own message; **the animator's speed does** (the owner's is copied to every game through the network object, `ZSyncAnimation.SyncParameters`; corrected 2026-11-28).
 3. **New clips** from an asset bundle, swapped in with an `AnimatorOverrideController` (the standard method, KG's `AnimationReplaceManager`, BSD-3). Jötunn has no animation helper. Risks: the clip swap fights other mods that replace the player's animator (none in the group's current mod list); every player needs the mod; our `JotunnModUnity` project is Unity 2020.3, while Valheim 1.0.21 runs **Unity 6000.0.75** (Unity 6; from the user's `LogOutput.log`, 2026-11-01), so the project needs an upgrade to Unity 6 before it can build bundles.
 
 ## 5. Amazon (first class)
@@ -137,13 +137,13 @@ Chosen by the group (2026-10-30). She fits Valheim well: bows and spears are van
 | | Decoy | A tinted, standing copy of you that creatures attack instead | later |
 | | Valkyrie | A tinted copy of a player character that fights for you | later |
 | | Pierce | Chance for an arrow or javelin to pass through and hit the next enemy | later |
-| Javelin and Spear | Jab | A fast series of thrusts | v1 |
-| | Impale | One heavy thrust; wears the spear down faster | v1 |
+| Javelin and Spear | Jab | A fast series of thrusts. **Agreed and built 2026-11-28 (`claude/friendly-feynman-wfriwf`, decisions 2-8; untested):** hold right click to keep thrusting; the spear's own thrust at 2.5× speed (attack-speed bonuses multiply), each 85% → 142% of the thrust (Diablo 2's −15% → +42%), 1 → 3.375 eitr (half of Diablo 2's) and half the thrust's stamina; a faint gold streak | v1 |
+| | Impale | One heavy thrust; wears the spear down faster. **Agreed and built 2026-11-28 (decisions 9-16; untested):** one thrust per click at 0.6× speed that nothing staggers out of; 200% → 437.5% of the thrust (half of Diablo 2's); Diablo 2's 3 eitr plus twice the thrust's stamina; Diablo 2's 46% → 25% chance of double wear; slows the creature hit 11% → 63% for 12 s (D2R), bosses too; red glow, red flash, dark-red haze | v1 |
 | | Fend | Thrusts at several nearby enemies in turn | later |
 | | Charged Strike | The thrust releases small lightning bolts around the target | later |
 | | Lightning Strike | The thrust releases chain lightning to nearby enemies | later |
 | | Lightning Bolt | The javelin turns into lightning: all its damage becomes lightning. **Agreed and built 2026-11-28 (`claude/optimistic-ramanujan-acdyf8`, decisions 9–12; tested in-game 2026-11-28/29, single player; merged in PR #106):** the gold ghost spear wrapped in lightning, twice a thrown spear's speed, stops at the first hit; 75% → 200% of the throw's damage, all lightning; eitr D2's 6 + 0.25 plus the throw's stamina | v1 |
-| | Poison Javelin | The javelin leaves poison clouds along its path. **To be replaced** (Krogon, 2026-11-29: "Poison javelin is too similar to plague javelin so it will be replaced with something else"); the new skill is decided in the Jab and Impale round (#41) | v1 (to replace) |
+| | Rán's Hook | **New (Krogon, 2026-11-28, decisions 17-26; replaces Poison Javelin, "too similar to plague javelin"; untested):** a sea-green ghost spear on the throw's arc, on a line back to the hand, hits for 75% → 200% of the throw; a creature it hits within 15 → 50 m is dragged to about 2 m in front of you (about 20 m a second) and stunned 0.6 s; a boss pulls you to it instead; eitr 9 → 13.75 (Shackle Shot's) plus the throw's stamina | v1 |
 | | Plague Javelin | A spreading poison cloud where the javelin lands. **Agreed and built 2026-11-28 (decisions 9, 13–15, 17; tested in-game 2026-11-28/29, single player; merged in PR #106):** the ghost hits for 100% of the throw; a cloud spreads to 4 m over 3 s → 6.8 s (D2R's poison time), poisoning for 25% → 100% of the throw each second; eitr D2's 7 + 0.5 plus the throw's stamina | v1 |
 | | Lightning Fury | The javelin bursts into lightning bolts on impact | later |
 
@@ -190,7 +190,7 @@ Chosen by the group (2026-10-30). She fits Valheim well: bows and spears are van
 
 **Decoy and Valkyrie look (user, 2026-10-30): a tinted clone of the player character.** Proposed approach, to prove in a prototype: clone the player prefab without the `Player` part, as a creature on the players' side (like `Skeleton_Friendly`) with monster AI; its equipment visuals (`VisEquipment`, synced through the object's ZDO) copy the caster's body, hair and gear, and a tint marks it (`Corrupted.Tint`'s method). The player model already plays every humanoid attack, so the Valkyrie can fight with the vanilla attacks of the weapon she holds. Risk: parts of the player prefab may expect the `Player` component; other mods have built human NPCs on the player model (unverified which and how).
 
-Animations: thrusts, throws, bow shots and the cast all exist in vanilla (`spear_poke`, `spear_throw`, the bow's own draw and shot, `gpower` or an emote for Inner Sight). Jab needs the thrust replayed faster; the speed change doesn't sync, so it needs our own message, as for Whirlwind (§4).
+Animations: thrusts, throws, bow shots and the cast all exist in vanilla (`spear_poke`, `spear_throw`, the bow's own draw and shot, `gpower` or an emote for Inner Sight). Jab needs the thrust replayed faster. **Corrected 2026-11-28 (game code, `ZSyncAnimation.SyncParameters`): the owner's animator speed is written to the character's network object and copied to every other game, so a speed change does sync with no message of ours** (Corruption's Swift already relies on it). Jab (2.5×) and Impale (0.6×) use it.
 
 ## 5a. Choosing a class: the class stone
 
