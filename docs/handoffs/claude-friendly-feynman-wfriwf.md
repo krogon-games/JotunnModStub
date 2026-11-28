@@ -24,6 +24,10 @@ Nothing play-tested yet.
 2. **2026-11-28: Jab keeps thrusting while right click is held, paying eitr per thrust** ("Keep jabbing while held"), like Strafe; over 3 thrusts, 5 thrusts, and 3 rising to 5.
 3. **2026-11-28: Jab's thrusts play at 2.5× the spear thrust's speed** ("2.5× speed"), over 2× and 1.5×. No source in Diablo 2's data; Krogon's feel.
 4. **2026-11-28: each Jab thrust deals 85% of the spear's thrust at skill level 1, 142% at 20, even steps** ("85% → 142%"): Diablo 2's −15% → +42% damage (`amazon_skill_values.csv` `damage_pct`). Over 50% → 100% and Strafe's 25% → 50%.
+5. **2026-11-28: each Jab thrust costs 1 eitr at skill level 1, +0.125 per level (1 → 3.375 at 20)** ("1 → 3.4 each"): half of Diablo 2's Jab mana (2 + 0.25 per level, `amazon_skill_values.csv`), paid per thrust. Over Diablo 2's full cost per thrust.
+6. **2026-11-28: each Jab thrust costs half the spear thrust's own stamina** ("Half per thrust"; the game's `attack_stamina`: flint 6, bronze 8, ancient bark 10, wolf fang 12, carapace and splitner 16, so 3 → 8 a thrust). Over the full thrust's stamina and none.
+7. **2026-11-28: Jab shows a faint, short gold streak along each thrust** (recommended), Gungnir's Throw's gold, so others see it is a skill. A preview picture comes first. Over nothing extra.
+8. **2026-11-28: attack-speed bonuses multiply with Jab's 2.5×** (recommended): Corruption's Swift, Skald's and Fenrir (capped at +30% together, `affix_caps.csv`), so up to 3.25×. Over Jab always 2.5×.
 
 ## Playtest
 
@@ -31,7 +35,7 @@ Not written yet (`docs/playtests/claude-friendly-feynman-wfriwf.md`).
 
 ## Open questions for Krogon
 
-1. Jab: stamina, eitr per thrust, look, the Abyssal Harpoon.
+1. Jab: the preview of its gold streak.
 2. Impale: all of it.
 3. Poison Javelin's replacement: Claude's ideas to come.
 
