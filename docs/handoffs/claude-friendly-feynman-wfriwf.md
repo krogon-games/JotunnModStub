@@ -32,6 +32,10 @@ Nothing play-tested yet.
 10. **2026-11-28: Impale slows the creature it hits by 11% at skill level 1, 63% at 20, for 12 s, bosses included** (recommended; Diablo 2 Resurrected's `slow_pct` and `slow_duration_s`): it moves and attacks slower. Over "not bosses" and no slow.
 11. **2026-11-28: Impale has Diablo 2's chance of double wear** ("D2's chance of double wear"): 46% at skill level 1, 25% at 20 (`durability_loss_chance`), of wearing the spear by 2 instead of the game's 1. Over wear worth its damage and no extra wear.
 12. **2026-11-28: Impale's thrust plays at 0.6× speed and can't be cancelled** (his own answer: "Plays at 0.6x speed. Heavy deliberate and committed. Cannot cancel animation."), over 0.7× and normal speed. The game already holds a dodge until an attack ends (`Player.Update`: a queued dodge waits for `!InAttack()`).
+13. **2026-11-28: nothing interrupts Impale once it starts** ("Unstoppable"): an enemy's hard hit or a broken block still deals its damage but doesn't stagger the player out of the thrust. Over "can still be staggered".
+14. **2026-11-28: Impale costs Diablo 2's 3 eitr at every level plus twice the spear thrust's stamina** ("3 eitr + double stamina"; flint 12, bronze 16, ancient bark 20, wolf fang 24, carapace and splitner 32). Over the thrust's own stamina and eitr only.
+15. **2026-11-28: Impale's spearhead glows red as it winds up, and the hit bursts with a red flash and the game's heavy hit sound; a slowed creature shows a faint dark-red haze while slowed** (his own answer: "Red glow, burst on hit … Only change the colour to red glow"), Claude's gold version in red. A preview picture comes first.
+16. **2026-11-28: attack-speed bonuses multiply with Impale's 0.6× too** (recommended; up to 0.78× with +30%), one rule for every spear skill. Over always 0.6×.
 
 ## Playtest
 
@@ -39,9 +43,8 @@ Not written yet (`docs/playtests/claude-friendly-feynman-wfriwf.md`).
 
 ## Open questions for Krogon
 
-1. Jab: the preview of its gold streak.
-2. Impale: all of it.
-3. Poison Javelin's replacement: Claude's ideas to come.
+1. The preview of Jab's and Impale's looks.
+2. Poison Javelin's replacement: Claude's ideas to come.
 
 ## Next steps
 
