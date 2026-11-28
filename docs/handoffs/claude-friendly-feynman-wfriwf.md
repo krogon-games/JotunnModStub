@@ -4,7 +4,7 @@
 
 ## Stage
 
-Asking Krogon questions.
+Building.
 
 ## Purpose
 
@@ -45,6 +45,7 @@ Nothing play-tested yet.
 23. **2026-11-28: the pull is fast, about 20 m a second, and stops about 2 m in front of the thrower** (recommended): walls, trees and rocks stop the creature where it hits them; a boss pulls the thrower to about 2 m in front of it at the same speed. Over 10 m a second and instant. The speed and the 2 m are Claude's proposal (no source in the data).
 24. **2026-11-28: a creature pulled in is stunned briefly on arrival** ("Stunned briefly"): Shackle Shot's 0.6 s stun with its swirls (Dota 2's fail stun, decision 13 of the Snipe and Shackle Shot round); bosses are not stunned (Claude's reading of Shackle Shot's "bosses only slowed": a boss isn't pulled, so it gets nothing). Over the game's stagger and nothing.
 25. **2026-11-28: Rán's Hook looks sea-green** (recommended): the ghost javelin glows sea-green instead of gold, trailing a thin, wet-looking sea-green line back to the thrower's hand, with a little water spray where it hits and along the drag. A preview picture comes first. Over the gold ghost with a gold line and the game's harpoon rope.
+26. **2026-11-28: the preview of the three looks is approved** ("Approved, build it"; `docs/images/spear_skills_preview.png`, drawn by `tools/preview_spear_skills.py`).
 
 ## Playtest
 
@@ -52,12 +53,11 @@ Not written yet (`docs/playtests/claude-friendly-feynman-wfriwf.md`).
 
 ## Open questions for Krogon
 
-1. The preview of Jab's, Impale's and Rán's Hook's looks.
+1. None open.
 
 ## Next steps
 
-1. Finish Jab's questions, then Impale's, then the replacement's.
-2. Build, test, write the checklist (also on the phone page).
+1. Build, test, write the checklist (also on the phone page).
 
 ## Checks
 
@@ -65,4 +65,4 @@ Not run yet.
 
 ## Merge notes
 
-Not ready: still asking questions.
+Not ready: building.
