@@ -41,6 +41,10 @@ Nothing play-tested yet.
 19. **2026-11-28: Rán's Hook's hit deals 75% of the throw's damage at skill level 1, 200% at 20, even steps** ("75% → 200%", Lightning Bolt's share). Over 50% → 100% and 100% at every level.
 20. **2026-11-28: Rán's Hook reaches 15 m at skill level 1, 50 m at 20, growing with level** (his own answer: "15-50m growing with levels"), over the game harpoon's 30 m, the Abyssal Harpoon's 40 m and 15 → 30 m. Even steps (Claude's assumption, as the other skills' tables).
 21. **2026-11-28: Rán's Hook costs 9 eitr, +0.25 per level, plus the throw's stamina** ("9 + 0.25 eitr + throw stamina"; Shackle Shot's cost, 9 → 13.75), no cooldown. Over Poison Javelin's 4 + 0.25 and adding a cooldown.
+22. **2026-11-28: Rán's Hook flies the throw's own arc** ("The throw's arc"); its reach (decision 20) only limits how far a hit can still pull. Over straight and fast with no drop.
+23. **2026-11-28: the pull is fast, about 20 m a second, and stops about 2 m in front of the thrower** (recommended): walls, trees and rocks stop the creature where it hits them; a boss pulls the thrower to about 2 m in front of it at the same speed. Over 10 m a second and instant. The speed and the 2 m are Claude's proposal (no source in the data).
+24. **2026-11-28: a creature pulled in is stunned briefly on arrival** ("Stunned briefly"): Shackle Shot's 0.6 s stun with its swirls (Dota 2's fail stun, decision 13 of the Snipe and Shackle Shot round); bosses are not stunned (Claude's reading of Shackle Shot's "bosses only slowed": a boss isn't pulled, so it gets nothing). Over the game's stagger and nothing.
+25. **2026-11-28: Rán's Hook looks sea-green** (recommended): the ghost javelin glows sea-green instead of gold, trailing a thin, wet-looking sea-green line back to the thrower's hand, with a little water spray where it hits and along the drag. A preview picture comes first. Over the gold ghost with a gold line and the game's harpoon rope.
 
 ## Playtest
 
@@ -48,8 +52,7 @@ Not written yet (`docs/playtests/claude-friendly-feynman-wfriwf.md`).
 
 ## Open questions for Krogon
 
-1. The preview of Jab's and Impale's looks.
-2. Rán's Hook: its flight, pull and look.
+1. The preview of Jab's, Impale's and Rán's Hook's looks.
 
 ## Next steps
 
