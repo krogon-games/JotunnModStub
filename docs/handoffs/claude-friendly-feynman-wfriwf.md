@@ -28,6 +28,10 @@ Nothing play-tested yet.
 6. **2026-11-28: each Jab thrust costs half the spear thrust's own stamina** ("Half per thrust"; the game's `attack_stamina`: flint 6, bronze 8, ancient bark 10, wolf fang 12, carapace and splitner 16, so 3 → 8 a thrust). Over the full thrust's stamina and none.
 7. **2026-11-28: Jab shows a faint, short gold streak along each thrust** (recommended), Gungnir's Throw's gold, so others see it is a skill. A preview picture comes first. Over nothing extra.
 8. **2026-11-28: attack-speed bonuses multiply with Jab's 2.5×** (recommended): Corruption's Swift, Skald's and Fenrir (capped at +30% together, `affix_caps.csv`), so up to 3.25×. Over Jab always 2.5×.
+9. **2026-11-28: Impale deals 200% of the spear's thrust at skill level 1, 438% at 20, even steps** ("200% → 438%"): half of Diablo 2's +300% → +775% (`amazon_skill_values.csv` `damage_pct`, read as 400% → 875% of the weapon). Over Diablo 2's own and Snipe's 150% → 300%.
+10. **2026-11-28: Impale slows the creature it hits by 11% at skill level 1, 63% at 20, for 12 s, bosses included** (recommended; Diablo 2 Resurrected's `slow_pct` and `slow_duration_s`): it moves and attacks slower. Over "not bosses" and no slow.
+11. **2026-11-28: Impale has Diablo 2's chance of double wear** ("D2's chance of double wear"): 46% at skill level 1, 25% at 20 (`durability_loss_chance`), of wearing the spear by 2 instead of the game's 1. Over wear worth its damage and no extra wear.
+12. **2026-11-28: Impale's thrust plays at 0.6× speed and can't be cancelled** (his own answer: "Plays at 0.6x speed. Heavy deliberate and committed. Cannot cancel animation."), over 0.7× and normal speed. The game already holds a dodge until an attack ends (`Player.Update`: a queued dodge waits for `!InAttack()`).
 
 ## Playtest
 
