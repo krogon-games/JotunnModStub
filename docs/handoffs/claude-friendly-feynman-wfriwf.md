@@ -36,6 +36,11 @@ Nothing play-tested yet.
 14. **2026-11-28: Impale costs Diablo 2's 3 eitr at every level plus twice the spear thrust's stamina** ("3 eitr + double stamina"; flint 12, bronze 16, ancient bark 20, wolf fang 24, carapace and splitner 32). Over the thrust's own stamina and eitr only.
 15. **2026-11-28: Impale's spearhead glows red as it winds up, and the hit bursts with a red flash and the game's heavy hit sound; a slowed creature shows a faint dark-red haze while slowed** (his own answer: "Red glow, burst on hit … Only change the colour to red glow"), Claude's gold version in red. A preview picture comes first.
 16. **2026-11-28: attack-speed bonuses multiply with Impale's 0.6× too** (recommended; up to 0.78× with +30%), one rule for every spear skill. Over always 0.6×.
+17. **2026-11-28: Rán's Hook takes Poison Javelin's place on the spear tab** (recommended): a ghost javelin on a line drags the creature it hits to the thrower; a boss pulls the thrower to it instead. Over Lunge (a dash thrust) and Returning Javelin (out through a line and back).
+18. **2026-11-28: only bosses pull the thrower to them** (recommended; the game harpoon's own rule, `SE_Harpooned.SetAttacker` refuses bosses); every other creature, trolls and lox included, is dragged. Over "bosses and creatures with more health than you" and "nothing pulls you".
+19. **2026-11-28: Rán's Hook's hit deals 75% of the throw's damage at skill level 1, 200% at 20, even steps** ("75% → 200%", Lightning Bolt's share). Over 50% → 100% and 100% at every level.
+20. **2026-11-28: Rán's Hook reaches 15 m at skill level 1, 50 m at 20, growing with level** (his own answer: "15-50m growing with levels"), over the game harpoon's 30 m, the Abyssal Harpoon's 40 m and 15 → 30 m. Even steps (Claude's assumption, as the other skills' tables).
+21. **2026-11-28: Rán's Hook costs 9 eitr, +0.25 per level, plus the throw's stamina** ("9 + 0.25 eitr + throw stamina"; Shackle Shot's cost, 9 → 13.75), no cooldown. Over Poison Javelin's 4 + 0.25 and adding a cooldown.
 
 ## Playtest
 
@@ -44,7 +49,7 @@ Not written yet (`docs/playtests/claude-friendly-feynman-wfriwf.md`).
 ## Open questions for Krogon
 
 1. The preview of Jab's and Impale's looks.
-2. Poison Javelin's replacement: Claude's ideas to come.
+2. Rán's Hook: its flight, pull and look.
 
 ## Next steps
 
