@@ -26,6 +26,8 @@ Nothing built yet.
 4. **2026-11-29: the sky strike deals 25% of the throw's damage at skill level 1, 100% at 20, even steps, as lightning, to every enemy in the area, the one the javelin struck included** ("25% → 100%"; Immolation Arrow's blast share), over 50% → 150% and 75% → 200%. The javelin's own hit stays 75% → 200%, all lightning.
 5. **2026-11-29: the sky strike falls wherever the javelin hits, an enemy or the ground** (recommended; like Immolation Arrow's blast), over only on an enemy.
 6. **2026-11-29: Lightning Bolt's eitr stays Diablo 2's 6 → 10.75 plus the throw's stamina** (recommended), over raising it.
+7. **2026-11-29: the sky strike's look: the ghost javelin is the lightning's conductor** (his own answer: "I like how you described the recommended option, only do not add the ring. Maybe a cloud of static crackling energy as the vfx before the strike. Can use a ghost spear as the conductor for the lightning bolt. Have it stick in the target and glow brighter and brighter until it is struck by lightning"). The ghost javelin sticks where it hits (in the enemy or the ground), a cloud of crackling static gathers round it and it glows brighter for about half a second, then a bolt from the sky strikes it: a bright flash, thunder, scorched ground and blue sparks to each enemy hit. No ground ring. Not limited to vanilla effects ("Does not need to be limited to vanilla effects only"). A preview picture comes first.
+8. **2026-11-29: a sky strike shakes the camera a little for players within about 15 m** (recommended; the game's own camera shake), over no shake.
 
 ## Playtest
 
