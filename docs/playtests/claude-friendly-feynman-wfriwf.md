@@ -2,7 +2,8 @@
 
 ## Round: Jab, Impale and Rán's Hook (2026-11-28)
 
-**Build:** the three DLLs from this branch (Orlog and CraftingOverhaul changed). The log should read `Orlog 0.11.0 loaded (build: claude/friendly-feynman-wfriwf <commit>)` (versions are raised when the branch merges), and early on `Orlog: made the ghost javelins for N more spear throws` (N is now about a quarter bigger: each spear gets a fourth ghost, the sea-green hook).
+**Merged untested into `master` (PR #108, 2026-11-29), on Krogon's word:** play this round together with the next round's skills (Odin's Dance, God's Rebuke, Lightning Fury), building from that round's branch.
+**Build:** the three DLLs from the next round's branch (or `master`). The log should read `Orlog 0.12.0 loaded (build: <branch> <commit>)` (or higher), and early on `Orlog: made the ghost javelins for N more spear throws` (N is now about a quarter bigger: each spear gets a fourth ghost, the sea-green hook).
 **Setup:** single player, a test world, the group's mods loaded. F5, `devcommands`. `orlog_class Amazon` if the character has no class, then `orlog_level 70` (eitr, and points for three skills at rank 20), `orlog_respec` if your points are spent. `spawn SpearBronze`, equip it. `spawn TrainingDummy` about 3 m in front of you.
 
 **What's new:**
