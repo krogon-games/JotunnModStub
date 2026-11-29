@@ -44,9 +44,9 @@ namespace CraftingOverhaul.Tests
             var v = Values();
             var built = Tree().Skills.Where(s => s.Built && s.Kind != "passive").ToList();
             Assert.Equal(built.Select(s => s.Id).OrderBy(x => x), v.SkillIds.OrderBy(x => x));
-            // The bow skills and Inner Sight (C5) have their tooltip text; the spear skills come with C6.
+            // The bow skills and Inner Sight (C5), and the spear skills built so far (C6), have their tooltip text.
             foreach (var id in new[] { "MultipleShot", "FreezingArrow", "InnerSight", "ForkedLightning", "WindLance", "Strafe", "ImmolationArrow", "VenomStrike", "Snipe", "ShackleShot",
-                         "LightningBolt", "PlagueJavelin", "GungnirsThrow" })
+                         "LightningBolt", "PlagueJavelin", "GungnirsThrow", "Jab", "Impale", "RansHook" })
             {
                 Assert.False(string.IsNullOrEmpty(ActiveSkillRules.Describe(id, v, 1, 1f, 25f)), id);
             }
@@ -84,6 +84,7 @@ namespace CraftingOverhaul.Tests
             Assert.True(ActiveSkillRules.Throws("GungnirsThrow"));
             Assert.True(ActiveSkillRules.Throws("LightningBolt"));
             Assert.True(ActiveSkillRules.Throws("plaguejavelin"));
+            Assert.True(ActiveSkillRules.Throws("RansHook"));
             Assert.False(ActiveSkillRules.Throws("PoisonJavelin"));
             Assert.False(ActiveSkillRules.Throws("Jab"));
             Assert.False(ActiveSkillRules.Throws("VenomStrike"));

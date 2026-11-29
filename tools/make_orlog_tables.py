@@ -114,7 +114,7 @@ AMAZON = [
         ("Charged Strike", "later", "attack", "spear", "The thrust releases small lightning bolts around the target"),
         ("Lightning Strike", "later", "attack", "spear", "The thrust releases chain lightning to nearby enemies"),
         ("Lightning Bolt", "v1", "attack", "spear", "The javelin (a spectral copy) turns into lightning"),
-        ("Poison Javelin", "v1", "attack", "spear", "The javelin (a spectral copy) leaves poison clouds along its path"),
+        ("Rán's Hook", "v1", "attack", "spear", "A ghost javelin on a line drags the creature it hits to you; a boss pulls you to it"),
         ("Plague Javelin", "v1", "attack", "spear", "A spreading poison cloud where the javelin (a spectral copy) lands"),
         ("Lightning Fury", "later", "attack", "spear", "The javelin (a spectral copy) bursts into lightning bolts on impact"),
     ]),
@@ -131,6 +131,11 @@ BASIC = [
 # Our name for a Diablo 2 skill where it differs (user, 2026-11-15: "Change the name to Multishot"). The id, the mana and
 # the per-level values stay the D2 skill's, so saved characters keep their points and slots.
 D2_NAMES = {"Multishot": "Multiple Shot"}
+
+
+def id_of(name):
+    """A skill's id: its Diablo 2 name without spaces, apostrophes or accents (Ran's Hook -> RansHook)."""
+    return D2_NAMES.get(name, name).replace(" ", "").replace("'", "").replace("á", "a")
 SKILLS_PER_TAB = 9
 SKILL_COLS = 3
 
@@ -208,6 +213,21 @@ NEW_SKILLS = {
         ("reach_m", "m", ("flat", 8, "2026-11-18")),
         ("cone_deg", "deg", ("flat", 23, "2026-11-18")),
     ]),
+    # Rán's Hook (user, 2026-11-28, docs/handoffs/claude-friendly-feynman-wfriwf.md, decisions 17-25): Poison Javelin's
+    # place on the spear tab ("too similar to plague javelin"). A ghost javelin on the throw's arc ("The throw's arc")
+    # hits for "75% -> 200%" of the throw (Lightning Bolt's share); a creature it hits within reach_m ("15-50m growing
+    # with levels") is dragged at pull_mps (about 20 m a second: the game's knockback adds up to 20 m/s along its push,
+    # Character.AddPushbackForce) to stop_m in front of the thrower and stunned for stun_s (Shackle Shot's 0.6 s, "Stunned
+    # briefly"); a boss pulls the thrower instead ("Bosses only"). Eitr "9 + 0.25 eitr + throw stamina" (Freezing
+    # Arrow's mana, as Shackle Shot's).
+    "Rán's Hook": ("Freezing Arrow", [
+        ("mana_cost", "flat", ("d2", "Freezing Arrow", "mana_cost", 0)),
+        ("weapon_damage_pct", "%", ("line", 75, 200, "2026-11-28")),
+        ("reach_m", "m", ("line", 15, 50, "2026-11-28")),
+        ("pull_mps", "m/s", ("flat", 20, "2026-11-28")),
+        ("stop_m", "m", ("flat", 2, "2026-11-28")),
+        ("stun_s", "s", ("flat", 0.6, "2026-11-28")),
+    ]),
     # Venom Strike is the user's own skill (2026-11-16, docs/handoffs/claude-magical-babbage-slwwpn.md, decisions 10 and 11):
     # "25% at level 1, 100% at 20"; eitr "7, +0.5 per level" = Plague Javelin's mana. A poison cloud 3 m in every
     # direction hangs for 4 seconds where the arrow lands; everything inside is poisoned and re-poisoned each second.
@@ -242,6 +262,24 @@ WEAPON_SHARES = {
     "Lightning Bolt": (["lightning_damage_min", "lightning_damage_max", "phys_to_elemental_pct", "weapon_damage_pct"], [
         ("weapon_damage_pct", "%", ("line", 75, 200, "2026-11-28")),
         ("speed_pct", "%", ("flat", 200, "2026-11-28")),
+    ]),
+    # Jab (user, 2026-11-28, docs/handoffs/claude-friendly-feynman-wfriwf.md, decisions 2-8): thrust after thrust while
+    # held ("Keep jabbing while held"), at "2.5x speed", each "85% -> 142%" of the thrust (D2's damage_pct -15 -> +42,
+    # +100), "1 -> 3.4 each" eitr (half of D2's 2 + 0.25 a level, paid per thrust) and "Half per thrust" of the thrust's
+    # stamina. D2's attack rating has no Valheim counterpart.
+    "Jab": (["mana_cost", "damage_pct", "attack_rating_pct"], [
+        ("mana_cost", "flat", ("line", 1, 3.375, "2026-11-28", 3)),
+        ("weapon_damage_pct", "%", ("d2", "Jab", "damage_pct", 100)),
+        ("speed_pct", "%", ("flat", 250, "2026-11-28")),
+        ("stamina_pct", "%", ("flat", 50, "2026-11-28")),
+    ]),
+    # Impale (decisions 9-16): "200% -> 438%" of the thrust (half of D2's +300% -> +775%, read as 400% -> 875%), at "0.6x
+    # speed", unstoppable, "3 eitr + double stamina"; D2's mana_cost, durability_loss_chance (now a chance of double
+    # wear: "D2's chance of double wear") and D2R's slow_pct and slow_duration_s are kept.
+    "Impale": (["damage_pct"], [
+        ("weapon_damage_pct", "%", ("line", 200, 437.5, "2026-11-28", 1)),
+        ("speed_pct", "%", ("flat", 60, "2026-11-28")),
+        ("stamina_pct", "%", ("flat", 200, "2026-11-28")),
     ]),
     # Plague Javelin (decisions 13-14): the ghost javelin hits for 100% of the throw, then a cloud spreads from where it
     # lands out to 4 m ("Grows to 4 m") over D2's poison_duration_s (3 s -> 6.8 s, kept), poisoning everything in it each
@@ -283,7 +321,7 @@ def new_skill_rows(name, per_level, rules=None):
             levels = [number(round(rule[1] + (rule[2] - rule[1]) * (i - 1) / 19.0, decimals) if decimals else round(rule[1] + (rule[2] - rule[1]) * (i - 1) / 19.0))
                       for i in range(1, 21)]
             note = "user " + (rule[3] if len(rule) > 3 else "2026-11-16")
-        rows.append([name.replace(" ", ""), value, unit] + levels + [note])
+        rows.append([id_of(name), value, unit] + levels + [note])
     return rows
 
 # The Amazon's passives (roadmap C3; user decisions 2026-11-11): skill id -> (effect, the amazon_levels.csv row whose
@@ -420,7 +458,7 @@ def main():
                 d2_name = D2_NAMES.get(name, name)
                 source = (own_eitr(name) if NEW_SKILLS[name][0] is None else d2.get(NEW_SKILLS[name][0])) if name in NEW_SKILLS else d2.get(d2_name)
                 costs = kind != "passive" and source is not None
-                w.writerow([d2_name.replace(" ", ""), name, tab, i // SKILL_COLS + 1, i % SKILL_COLS + 1, status, kind, needs,
+                w.writerow([id_of(name), name, tab, i // SKILL_COLS + 1, i % SKILL_COLS + 1, status, kind, needs,
                             source["mana_base"] if costs else "0", source["mana_per_lvl"] if costs else "0", text])
                 if status in ("v1", "reworked") and kind != "passive":
                     built_active.append(d2_name)

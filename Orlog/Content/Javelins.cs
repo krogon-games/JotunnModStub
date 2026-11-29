@@ -34,17 +34,20 @@ namespace Orlog.Content
         {
             Ghost = 0,
             Bolt = 1,
-            Plague = 2
+            Plague = 2,
+            /// <summary>Rán's Hook (Krogon, 2026-11-28, decision 25): sea-green.</summary>
+            Hook = 3
         }
 
-        private static readonly string[] Prefixes = { "Orlog_GhostSpear_", "Orlog_BoltSpear_", "Orlog_PlagueSpear_" };
+        private static readonly string[] Prefixes = { "Orlog_GhostSpear_", "Orlog_BoltSpear_", "Orlog_PlagueSpear_", "Orlog_HookSpear_" };
         /// <summary>The ghost copies of each spear projectile, by the game projectile's name.</summary>
         private static readonly Dictionary<string, GameObject[]> Ghosts = new Dictionary<string, GameObject[]>();
         private static readonly HashSet<string> s_loggedMissing = new HashSet<string>();
 
         public static Variant VariantOf(string skillId)
         {
-            return skillId == ActiveSkillRules.LightningBoltId ? Variant.Bolt : skillId == ActiveSkillRules.PlagueJavelinId ? Variant.Plague : Variant.Ghost;
+            return skillId == ActiveSkillRules.LightningBoltId ? Variant.Bolt : skillId == ActiveSkillRules.PlagueJavelinId ? Variant.Plague :
+                skillId == ActiveSkillRules.RansHookId ? Variant.Hook : Variant.Ghost;
         }
 
         // ------------------------------------------------------------ the ghost projectiles
@@ -280,6 +283,21 @@ namespace Orlog.Content
                         Jotunn.Logger.LogInfo($"Orlog: Plague Javelin thrown (rank {tag.Level}): the throw's damage {tag.ShotDamage:0.#}, {pct:0}% on the hit.");
                         break;
                     }
+                    case ActiveSkillRules.RansHookId:
+                    {
+                        // Decision 19: 75% -> 200% of the throw. No push away: the hook pulls (RansHook).
+                        float pct = v.Get(tag.SkillId, "weapon_damage_pct", tag.Level);
+                        damage.Modify(pct / 100f);
+                        Set(projectile, hitData, damage);
+                        projectile.m_attackForce = 0f;
+                        if (hitData != null)
+                        {
+                            hitData.m_pushForce = 0f;
+                        }
+                        RansHook.Thrown(projectile, tag);
+                        Jotunn.Logger.LogInfo($"Orlog: Rán's Hook thrown (rank {tag.Level}): the throw's damage {tag.ShotDamage:0.#}, {pct:0}% on the hit.");
+                        break;
+                    }
                     default:
                         Jotunn.Logger.LogInfo($"Orlog: Gungnir's Throw: the throw's own damage {tag.ShotDamage:0.#}.");
                         break;
@@ -296,13 +314,24 @@ namespace Orlog.Content
             }
         }
 
-        /// <summary>Plague Javelin's cloud where the ghost lands (decisions 13-14), on the thrower's game.</summary>
+        /// <summary>Plague Javelin's cloud where the ghost lands (decisions 13-14), and Rán's Hook's pull, on the thrower's game.</summary>
         [HarmonyPatch(typeof(Projectile), nameof(Projectile.OnHit))]
         private static class GhostImpact
         {
-            private static void Postfix(Projectile __instance, Vector3 hitPoint)
+            private static void Postfix(Projectile __instance, Collider collider, Vector3 hitPoint)
             {
                 var tag = __instance ? __instance.GetComponent<BowSkills.ShotTag>() : null;
+                if (tag != null && !tag.Exploded && tag.SkillId == ActiveSkillRules.RansHookId)
+                {
+                    // Rán's Hook (decisions 17-24): the creature it struck is dragged in, or a boss pulls the thrower.
+                    tag.Exploded = true;
+                    Safe.Run("pull with Rán's Hook", () =>
+                    {
+                        var hitObject = collider ? Projectile.FindHitObject(collider) : null;
+                        RansHook.Hit(__instance.m_owner, tag, hitObject ? hitObject.GetComponent<Character>() : null, hitPoint);
+                    });
+                    return;
+                }
                 if (tag == null || tag.Exploded || tag.SkillId != ActiveSkillRules.PlagueJavelinId)
                 {
                     return;

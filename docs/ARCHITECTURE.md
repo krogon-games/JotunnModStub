@@ -156,6 +156,14 @@ Full 1.0.14 game code (method bodies, not just signatures) comes from the NuGet 
 - The game itself: `ilspycmd -p -o <dir> /opt/valheim-standin/valheim_Data/Managed/assembly_valheim.dll`.
 - Never commit the decompiled code.
 
+**Animation speed, stamina, staggers and knockback (1.0.14 code, decompiled 2026-11-28 for Jab, Impale and Rán's Hook)**
+- The owner's animator speed is written to the character's network object and copied to every other game (`ZSyncAnimation.SyncParameters`), so a speed change shows for everyone with no message of ours. Attack clips set the speed through `CharacterAnimEvent.Speed` events; `CharacterAnimEvent.CustomFixedUpdate` rests it at 1 when the character isn't attacking. A change has to be applied once on top of whatever speed is there (Corruption's Swift and Frenzied scale the same two methods).
+- `Attack.GetAttackStamina` is read twice: by `Attack.Start`'s "enough stamina?" check and when the stamina is paid. Inside `Start`, `m_character` and `m_weapon` are already set but the attack isn't yet the character's `m_currentAttack`.
+- A melee attack wears the weapon once, only when it hits something (`Attack.DoMeleeAttack`); a projectile throw wears it when thrown.
+- Every stagger, from a hit or a broken block, ends in `Character.RPC_Stagger` on the character's own game.
+- Knockback: while a character's `m_pushForce` is non-zero, `Character.AddPushbackForce` raises its velocity along it to at least 20 m/s (walking, flying and swimming alike; it decays at 100 a second). It has no effect while the character is in the air with no input. The game's own push, so creatures held by `CanMove` false still move with it.
+- A projectile's hit carries its status effect to the creature's owner, who calls `SetAttacker` with the thrower (`Character.RPC_Damage`), but the hit's skill level is always the thrower's skill (`Projectile.OnHit`), so it can't carry other numbers.
+
 **Items, pieces, recipes**
 - A building piece supports at most **5 ingredients**: `Hud.SetupPieceInfo` indexes `m_requirementItems[resources.Length]`.
 - Pieces appear in the build menu once the station is known and every ingredient is in `m_knownMaterial` (picked up at least once). Recipes follow the same pickup rule.

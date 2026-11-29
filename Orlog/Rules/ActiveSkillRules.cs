@@ -289,6 +289,8 @@ namespace Orlog.Rules
         public const string GungnirsThrowId = "GungnirsThrow";
         public const string LightningBoltId = "LightningBolt";
         public const string PlagueJavelinId = "PlagueJavelin";
+        /// <summary>Rán's Hook (Krogon, 2026-11-28): Poison Javelin's place on the spear tab.</summary>
+        public const string RansHookId = "RansHook";
 
         /// <summary>How long a ghost spear stays where it stuck, fading out (decision 8: "Sticks, then fades", about a second).</summary>
         public const float GhostFadeSeconds = 1f;
@@ -301,7 +303,8 @@ namespace Orlog.Rules
         {
             return string.Equals(skillId, GungnirsThrowId, StringComparison.OrdinalIgnoreCase)
                    || string.Equals(skillId, LightningBoltId, StringComparison.OrdinalIgnoreCase)
-                   || string.Equals(skillId, PlagueJavelinId, StringComparison.OrdinalIgnoreCase);
+                   || string.Equals(skillId, PlagueJavelinId, StringComparison.OrdinalIgnoreCase)
+                   || string.Equals(skillId, RansHookId, StringComparison.OrdinalIgnoreCase);
         }
 
         /// <summary>
@@ -320,6 +323,92 @@ namespace Orlog.Rules
                 return maxRadius;
             }
             return maxRadius * Math.Max(0f, Math.Min(1f, elapsed / duration));
+        }
+
+        // ------------------------------------------------------------ Jab and Impale (Krogon, 2026-11-28, C6)
+
+        public const string JabId = "Jab";
+        public const string ImpaleId = "Impale";
+
+        /// <summary>
+        ///     A skill that rides the spear's own thrust (its main attack) from the skill button: Jab (thrust after thrust
+        ///     while held, decision 2) and Impale (one heavy thrust, decision 12).
+        /// </summary>
+        public static bool Thrusts(string skillId)
+        {
+            return string.Equals(skillId, JabId, StringComparison.OrdinalIgnoreCase) || string.Equals(skillId, ImpaleId, StringComparison.OrdinalIgnoreCase);
+        }
+
+        public static bool IsImpale(string skillId)
+        {
+            return string.Equals(skillId, ImpaleId, StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>
+        ///     The animator speed a thrust skill should play at now. The game sets the animator's speed from the attack
+        ///     clip's events and rests it at 1 otherwise (other mods, Corruption's Swift among them, scale it on top), so the
+        ///     skill's factor is applied once to whatever base it finds: <paramref name="current" /> is the animator's speed,
+        ///     <paramref name="lastSet" /> what this rule last set (or a negative number) and <paramref name="lastFactor" />
+        ///     the factor it was set with. When the speed is still what was last set for the same factor nothing changes;
+        ///     when the factor changed (Jab to Impale) the old one is taken back off first; any other value is a new base.
+        /// </summary>
+        public static float ThrustAnimSpeed(float current, float lastSet, float lastFactor, float factor)
+        {
+            if (factor <= 0f)
+            {
+                return current;
+            }
+            bool same = lastSet > 0f && Math.Abs(current - lastSet) < 0.001f;
+            if (same && Math.Abs(lastFactor - factor) < 0.001f)
+            {
+                return current;
+            }
+            float baseSpeed = same && lastFactor > 0f ? current / lastFactor : current;
+            return baseSpeed * factor;
+        }
+
+        /// <summary>Impale's double wear (decision 11): true when the roll (0 to 1) falls inside the chance (in %).</summary>
+        public static bool ImpaleWearsTwice(float roll, float chancePercent)
+        {
+            return chancePercent > 0f && roll * 100f < chancePercent;
+        }
+
+        /// <summary>A creature slowed by Impale moves and attacks at 1 − slow% of its speed (never below a tenth).</summary>
+        public static float SlowFactor(float slowPercent)
+        {
+            return Math.Max(0.1f, 1f - Math.Max(0f, slowPercent) / 100f);
+        }
+
+        // ------------------------------------------------------------ Rán's Hook (Krogon, 2026-11-28, decisions 17-25)
+
+        /// <summary>A hit within the hook's reach pulls (decision 20; the reach grows 15 → 50 m with skill level).</summary>
+        public static bool HookInReach(float distance, float reach)
+        {
+            return reach > 0f && distance <= reach;
+        }
+
+        /// <summary>
+        ///     The centre-to-centre distance at which the pull ends: <paramref name="stop" /> metres between the two
+        ///     bodies' edges (decision 23: "about 2 m in front of you"), so a troll doesn't end up inside the thrower.
+        /// </summary>
+        public static float HookStopDistance(float stop, float radiusA, float radiusB)
+        {
+            return Math.Max(0f, stop) + Math.Max(0f, radiusA) + Math.Max(0f, radiusB);
+        }
+
+        /// <summary>The longest a pull may take: the distance at the pull's speed, plus a second's grace.</summary>
+        public static float HookMaxSeconds(float distance, float speed)
+        {
+            return speed <= 0f ? 1f : Math.Max(0f, distance) / speed + 1f;
+        }
+
+        /// <summary>
+        ///     A pull that hasn't closed at least a fifth of what its speed should have in the last check is stuck
+        ///     (a wall, a tree or a rock in the way: decision 23 stops it there).
+        /// </summary>
+        public static bool HookStuck(float closedSinceCheck, float secondsSinceCheck, float speed)
+        {
+            return secondsSinceCheck > 0f && closedSinceCheck < speed * secondsSinceCheck * 0.2f;
         }
 
         /// <summary>How visible a stuck ghost spear is, <paramref name="sinceStuck" /> seconds after it stuck: 1 → 0 over <paramref name="fade" />.</summary>
@@ -710,6 +799,17 @@ namespace Orlog.Rules
                 case PlagueJavelinId:
                     return $"Throws a ghost spear for {N(v.Get(id, "weapon_damage_pct", level))}% of the throw's damage; where it lands a poison cloud spreads out to {N(v.Get(id, "radius_m", level))} m " +
                            $"over {N(v.Get(id, "poison_duration_s", level))} s, poisoning everything in it for {Share(v, id, "cloud_damage_pct", level, damageMultiplier)} of the throw's damage each second. " +
+                           "Costs the throw's stamina too; the spear stays in your hand";
+                case JabId:
+                    return $"Hold to keep thrusting at {N(v.Get(id, "speed_pct", level) / 100f)}× the spear's speed: each thrust deals {N(v.Get(id, "weapon_damage_pct", level))}% " +
+                           $"of the thrust's damage and costs {N(v.Get(id, "mana_cost", level))} eitr and {N(v.Get(id, "stamina_pct", level))}% of the thrust's stamina. Attack-speed bonuses add on top";
+                case ImpaleId:
+                    return $"One heavy thrust at {N(v.Get(id, "speed_pct", level) / 100f)}× speed that nothing interrupts: {N(v.Get(id, "weapon_damage_pct", level))}% of the thrust's damage, " +
+                           $"and the creature hit is slowed by {N(v.Get(id, "slow_pct", level))}% for {N(v.Get(id, "slow_duration_s", level))} s. Costs {N(v.Get(id, "stamina_pct", level))}% of the thrust's stamina; " +
+                           $"{N(v.Get(id, "durability_loss_chance", level))}% chance to wear the spear twice as much";
+                case RansHookId:
+                    return $"Throws a sea-green ghost spear on a line for {N(v.Get(id, "weapon_damage_pct", level))}% of the throw's damage: a creature it hits within {N(v.Get(id, "reach_m", level))} m " +
+                           $"is dragged to about {N(v.Get(id, "stop_m", level))} m in front of you and stunned for {N(v.Get(id, "stun_s", level))} s; a boss pulls you to it instead. " +
                            "Costs the throw's stamina too; the spear stays in your hand";
                 case "InnerSight":
                     return $"Enemies within {N(v.Get(id, "radius_yards", level) * MetresPerYard)} m glow and take {N(innerSightPercent)}% more damage for {N(v.Get(id, "duration_s", level))} s";

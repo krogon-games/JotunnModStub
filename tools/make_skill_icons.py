@@ -83,6 +83,8 @@ GLOW_GOLD = hexc("#E8B850")
 GLOW_SPIRIT = hexc("#FFF0C8")
 GLOW_STEEL = hexc("#B8C4D8")
 GLOW_WIND = hexc("#A8F0E0")
+GLOW_SEA = hexc("#46C8AF")
+SEA = pal("#0f4a40", "#2e9a86", "#7fe0c8", "#E0FFF6")
 BOLT_EDGE = hexc("#2a4f9a")
 POISON_EDGE = hexc("#0e2006")
 FIRE_EDGE = hexc("#3a0802")
@@ -911,6 +913,21 @@ def icon_poison_javelin(cv):
     solid(cv, drops, POISON, depth=0.5, line=0.8, line_colour=POISON_EDGE)
 
 
+def icon_rans_hook(cv):
+    """Ran's Hook (Krogon, 2026-11-28): a sea-green ghost javelin flying out, its wet line curling back to the
+    thrower."""
+    aura(cv, GLOW_SEA, 0.22)
+    line = [V(30, 68), V(22, 76), V(22, 84), V(30, 86), V(38, 80)]
+    rope = m_stroke(line, [3.2, 3.0, 2.8, 2.6, 2.4])
+    glow(cv, rope, GLOW_SEA, 2.4, 1.0)
+    solid(cv, rope, SEA, depth=0.5, line=0.9)
+    spear(cv, V(28, 70), V(76, 22), head_len=22, head_w=13, shaft=3.4, head=SEA, shaft_pal=SEA, alpha=0.9,
+          glow_colour=GLOW_SEA, glow_r=3.2, glow_s=1.3)
+    drops = union(m_circle(V(82, 30), 1.9), m_circle(V(70, 16), 1.6), m_circle(V(84, 20), 1.4))
+    flat(cv, drops, hexc("#C8F6FF"), 0.9)
+    sparkle(cv, V(76, 22), 4.5, (0.85, 1, 0.97), GLOW_SEA)
+
+
 def icon_impale(cv):
     aura(cv, GLOW_STEEL, 0.14)
     c = V(50, 74)
@@ -1123,7 +1140,7 @@ TABS = [
     ("Javelin and Spear", [
         ("Jab", icon_jab), ("Impale", icon_impale), ("Fend", icon_fend),
         ("ChargedStrike", icon_charged_strike), ("LightningStrike", icon_lightning_strike), ("LightningBolt", icon_lightning_bolt),
-        ("PoisonJavelin", icon_poison_javelin), ("PlagueJavelin", icon_plague_javelin), ("LightningFury", icon_lightning_fury)]),
+        ("RansHook", icon_rans_hook), ("PlagueJavelin", icon_plague_javelin), ("LightningFury", icon_lightning_fury)]),
 ]
 CLASS_ICON = ("Amazon", icon_amazon)
 # Basic skills: outside the tabs, a card above them (Krogon, 2026-11-28).

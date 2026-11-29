@@ -202,7 +202,7 @@ namespace Orlog.Content
                 {
                     return refused;
                 }
-                // Only skills that already act can go in a slot (Jab, Impale and Poison Javelin still don't; #41).
+                // Only skills that already act can go in a slot (a skill with no text yet: "Doesn't work yet").
                 if (Describe(player, skill.Id, 1) == null)
                 {
                     return "Doesn't work yet";

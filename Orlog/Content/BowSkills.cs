@@ -91,6 +91,7 @@ namespace Orlog.Content
             ItemManager.Instance.AddStatusEffect(new CustomStatusEffect(freeze, false));
             CastSkills.RegisterStatusEffects();
             ShackleShot.RegisterStatusEffects();
+            SpearSkills.RegisterStatusEffects();
         }
 
         /// <summary>
@@ -107,6 +108,8 @@ namespace Orlog.Content
                 {
                     __instance.m_ttl = skillLevel;
                 }
+                // Impale's slow: its % in the skill level, its seconds in the item level (SpearSkills).
+                SpearSkills.OnSetLevel(__instance, itemLevel, skillLevel);
                 // Inner Sight's % arrives as the item level (hundredths of a %); see CastSkills.Cast.
                 if (__instance is CastSkills.InnerSightMark mark)
                 {
