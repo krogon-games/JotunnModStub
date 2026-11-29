@@ -31,6 +31,9 @@ Nothing built yet.
 9. **2026-11-29: Lightning Fury's javelin looks like Lightning Bolt's, thicker and brighter** ("Lightning Bolt's, thicker"): the gold ghost wrapped in lightning, over an all blue-white javelin.
 10. **2026-11-29: Lightning Fury's bolts are the game's Dundr staff bolts** (recommended): each one the staff's flying lightning projectile, with the lightning hit flash on every enemy it passes through, over thin jagged streaks.
 11. **2026-11-29: each Lightning Fury burst flashes blue-white with a sharp crack of thunder where the javelin hits** (recommended), smaller than the sky strike's, over no extra effect. A preview picture comes first.
+12. **2026-11-29: Pierce's chance is Diablo 2's, 23% at skill level 1 to 85% at 20** (recommended; `data/d2-reference/amazon_levels.csv`, `pierce_chance`), rolled again at each enemy, so a shot can pass through several. Over half of it.
+13. **2026-11-29: plain hits pierce** (recommended): normal arrows, Multishot, Strafe, Snipe, Forked Lightning, Gungnir's Throw and Lightning Fury. Freezing Arrow, Immolation Arrow, Venom Strike, Shackle Shot, Plague Javelin, Lightning Bolt (and its sky strike) and Rán's Hook stop at the first enemy as now; Wind Lance already passes through everything. Over every shot (a blast again at each enemy) and skill shots only.
+14. **2026-11-29: a shot that passes through keeps its full damage** (recommended; Diablo 2's rule), over less each time.
 
 ## Playtest
 
