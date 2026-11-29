@@ -10,12 +10,24 @@ namespace Orlog.Content
     ///     blue-white lightning along it; Plague Javelin's drips green and trails green. Once it stops (stuck in the
     ///     ground or an enemy) it fades out over <see cref="ActiveSkillRules.GhostFadeSeconds" />. No new art: engine parts
     ///     only, like Wind Lance's look.
+    ///     <para>
+    ///         Since 2026-11-29 (<c>docs/handoffs/claude-trusting-tesla-f8nozb.md</c>, <c>docs/images/lightning_skills_preview.png</c>):
+    ///         Lightning Bolt's ghost, once stuck, is the sky strike's conductor (decision 7): static crackles round it and
+    ///         it glows brighter for <see cref="ActiveSkillRules.SkyStrikeDelay" />, then a bolt from the sky strikes it
+    ///         with a flash, a scorch on the ground and a camera shake nearby (decision 8), and only then it fades.
+    ///         Lightning Fury's ghost (decisions 15-18) is Diablo 2's blue-white bolt: no gold, more and wider strands, a
+    ///         brighter light and a long bright trail.
+    ///     </para>
     /// </summary>
     internal sealed class GhostSpearLook : MonoBehaviour
     {
         private static readonly Color Gold = new Color(1f, 0.78f, 0.35f);
         private static readonly Color BoltColour = new Color(0.75f, 0.88f, 1f);
         private static readonly Color PlagueColour = new Color(0.47f, 0.82f, 0.35f);
+        /// <summary>Lightning Fury's blue-white (decision 18).</summary>
+        private static readonly Color FuryColour = new Color(0.72f, 0.86f, 1f);
+        private const int FuryStrands = 6;
+        private const int StaticSparks = 10;
         /// <summary>Rán's Hook's sea-green (Krogon, 2026-11-28, decision 25).</summary>
         internal static readonly Color SeaColour = new Color(0.27f, 0.78f, 0.69f);
         private const float GhostAlpha = 0.55f;
@@ -24,6 +36,7 @@ namespace Orlog.Content
         private static Material s_ghostMaterial;
         private static bool s_searched;
         private static Material s_seaMaterial;
+        private static Material s_furyMaterial;
         private static Material s_softMaterial;
         private static bool s_softSearched;
         private static bool s_logged;
@@ -45,11 +58,17 @@ namespace Orlog.Content
         private float m_stillSince = -1f;
         private float m_stuckAt = -1f;
         private float m_born;
+        /// <summary>When the stuck ghost starts to fade: at once, or for Lightning Bolt after its sky strike.</summary>
+        private float m_fadeFrom = -1f;
+        private LineRenderer[] m_static;
+        private bool m_struck;
 
         private Javelins.Variant Variant => (Javelins.Variant)Kind;
 
-        /// <summary>The ghost's own colour: gold, or Rán's Hook's sea-green.</summary>
-        private Color Tone => Variant == Javelins.Variant.Hook ? SeaColour : Gold;
+        private bool Fury => Variant == Javelins.Variant.Fury;
+
+        /// <summary>The ghost's own colour: gold, Rán's Hook's sea-green or Lightning Fury's blue-white.</summary>
+        private Color Tone => Variant == Javelins.Variant.Hook ? SeaColour : Fury ? FuryColour : Gold;
 
         private void Awake()
         {
@@ -68,7 +87,7 @@ namespace Orlog.Content
         /// <summary>The spear's model drawn see-through gold.</summary>
         private void Tint()
         {
-            var material = Variant == Javelins.Variant.Hook ? SeaMaterial() : GhostMaterial();
+            var material = Variant == Javelins.Variant.Hook ? SeaMaterial() : Fury ? FuryMaterial() : GhostMaterial();
             var bounds = new Bounds(transform.position, Vector3.zero);
             bool any = false;
             var renderers = GetComponentsInChildren<Renderer>(true);
@@ -112,8 +131,8 @@ namespace Orlog.Content
             m_light = holder.AddComponent<Light>();
             m_light.type = LightType.Point;
             m_light.color = tint;
-            m_light.range = Variant == Javelins.Variant.Bolt ? 4f : 3f;
-            m_light.intensity = Variant == Javelins.Variant.Bolt ? 2f : 1.4f;
+            m_light.range = Fury ? 7f : Variant == Javelins.Variant.Bolt ? 4f : 3f;
+            m_light.intensity = Fury ? 3.5f : Variant == Javelins.Variant.Bolt ? 2f : 1.4f;
             m_lightIntensity = m_light.intensity;
 
             var lineMaterial = BowSkills.ForkLine.Material();
@@ -123,19 +142,20 @@ namespace Orlog.Content
             }
             m_trail = holder.AddComponent<TrailRenderer>();
             m_trail.sharedMaterial = lineMaterial;
-            m_trail.time = 0.3f;
-            m_trail.startWidth = 0.12f;
+            m_trail.time = Fury ? 0.5f : 0.3f;
+            m_trail.startWidth = Fury ? 0.35f : 0.12f;
             m_trail.endWidth = 0f;
             m_trail.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             m_trail.receiveShadows = false;
             Color trail = Variant == Javelins.Variant.Bolt ? BoltColour : Variant == Javelins.Variant.Plague ? PlagueColour : Tone;
-            m_trail.startColor = new Color(trail.r, trail.g, trail.b, 0.55f);
+            m_trail.startColor = new Color(trail.r, trail.g, trail.b, Fury ? 0.85f : 0.55f);
             m_trail.endColor = new Color(trail.r, trail.g, trail.b, 0f);
 
-            if (Variant == Javelins.Variant.Bolt)
+            if (Variant == Javelins.Variant.Bolt || Fury)
             {
-                m_bolts = new LineRenderer[BoltStrands];
-                for (int i = 0; i < BoltStrands; i++)
+                int strands = Fury ? FuryStrands : BoltStrands;
+                m_bolts = new LineRenderer[strands];
+                for (int i = 0; i < strands; i++)
                 {
                     var go = new GameObject("Orlog_BoltStrand");
                     go.transform.SetParent(transform, false);
@@ -143,13 +163,34 @@ namespace Orlog.Content
                     line.sharedMaterial = lineMaterial;
                     line.useWorldSpace = false;
                     line.positionCount = BoltPoints;
-                    line.startWidth = 0.05f;
-                    line.endWidth = 0.03f;
+                    line.startWidth = Fury ? 0.1f : 0.05f;
+                    line.endWidth = Fury ? 0.06f : 0.03f;
                     line.startColor = Color.white;
                     line.endColor = BoltColour;
                     line.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                     line.receiveShadows = false;
                     m_bolts[i] = line;
+                }
+                if (Variant == Javelins.Variant.Bolt)
+                {
+                    m_static = new LineRenderer[StaticSparks];
+                    for (int i = 0; i < StaticSparks; i++)
+                    {
+                        var go = new GameObject("Orlog_StaticSpark");
+                        go.transform.SetParent(transform, false);
+                        var line = go.AddComponent<LineRenderer>();
+                        line.sharedMaterial = lineMaterial;
+                        line.useWorldSpace = true;
+                        line.positionCount = 4;
+                        line.startWidth = 0.03f;
+                        line.endWidth = 0.015f;
+                        line.startColor = Color.white;
+                        line.endColor = BoltColour;
+                        line.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                        line.receiveShadows = false;
+                        line.enabled = false;
+                        m_static[i] = line;
+                    }
                 }
                 Jag();
             }
@@ -200,6 +241,21 @@ namespace Orlog.Content
                 s_seaMaterial = new Material(gold) { name = "Orlog_HookSpear", color = new Color(SeaColour.r, SeaColour.g, SeaColour.b, GhostAlpha) };
             }
             return s_seaMaterial;
+        }
+
+        /// <summary>Lightning Fury's see-through blue-white: the gold material's copy, recoloured.</summary>
+        private static Material FuryMaterial()
+        {
+            if (s_furyMaterial)
+            {
+                return s_furyMaterial;
+            }
+            var gold = GhostMaterial();
+            if (gold)
+            {
+                s_furyMaterial = new Material(gold) { name = "Orlog_FurySpear", color = new Color(FuryColour.r, FuryColour.g, FuryColour.b, 0.7f) };
+            }
+            return s_furyMaterial;
         }
 
         /// <summary>
@@ -266,13 +322,14 @@ namespace Orlog.Content
         }
 
         /// <summary>Lightning Bolt's strands: jagged lines along the spear, redrawn a few times a second.</summary>
-        private void Jag()
+        private void Jag(float widen = 1f)
         {
             if (m_bolts == null)
             {
                 return;
             }
             float half = m_length * 0.5f;
+            float jag = (Fury ? 0.26f : 0.14f) * widen;
             foreach (var line in m_bolts)
             {
                 if (!line)
@@ -282,7 +339,7 @@ namespace Orlog.Content
                 for (int i = 0; i < BoltPoints; i++)
                 {
                     float z = Mathf.Lerp(-half, half * 0.8f, i / (BoltPoints - 1f));
-                    Vector2 off = i == 0 || i == BoltPoints - 1 ? Vector2.zero : Random.insideUnitCircle * 0.14f;
+                    Vector2 off = i == 0 || i == BoltPoints - 1 ? Vector2.zero : Random.insideUnitCircle * jag;
                     line.SetPosition(i, new Vector3(off.x, off.y, z));
                 }
             }
@@ -300,11 +357,93 @@ namespace Orlog.Content
                 if (Stopped())
                 {
                     m_stuckAt = Time.time;
-                    Stick();
+                    bool conductor = Variant == Javelins.Variant.Bolt;
+                    m_fadeFrom = conductor ? m_stuckAt + ActiveSkillRules.SkyStrikeDelay : m_stuckAt;
+                    Stick(conductor);
                 }
                 return;
             }
-            Fade(ActiveSkillRules.GhostAlpha(Time.time - m_stuckAt));
+            if (!m_struck && Variant == Javelins.Variant.Bolt)
+            {
+                if (Time.time < m_fadeFrom)
+                {
+                    Safe.Run("charge the sky strike's look", () => Charge(ActiveSkillRules.StrikeCharge(Time.time - m_stuckAt, ActiveSkillRules.SkyStrikeDelay)));
+                    return;
+                }
+                m_struck = true;
+                Safe.Run("draw the sky strike", StruckBySky);
+            }
+            Fade(ActiveSkillRules.GhostAlpha(Time.time - m_fadeFrom));
+        }
+
+        /// <summary>
+        ///     The sky strike gathering on the stuck ghost (decision 7): its strands crackle wider, static sparks round it
+        ///     reach further, and its light grows brighter, faster towards the end (<paramref name="charge" /> 0 → 1).
+        /// </summary>
+        private void Charge(float charge)
+        {
+            if (Time.time >= m_nextJag)
+            {
+                Jag(1f + 1.5f * charge);
+                Vector3 centre = transform.position;
+                float reach = 0.4f + 1.2f * charge;
+                int shown = Mathf.Clamp(Mathf.CeilToInt(StaticSparks * (0.3f + 0.7f * charge)), 1, StaticSparks);
+                for (int i = 0; m_static != null && i < m_static.Length; i++)
+                {
+                    var line = m_static[i];
+                    if (!line)
+                    {
+                        continue;
+                    }
+                    line.enabled = i < shown;
+                    if (!line.enabled)
+                    {
+                        continue;
+                    }
+                    Vector3 p = centre + Random.insideUnitSphere * reach;
+                    Vector3 dir = Random.onUnitSphere * Random.Range(0.15f, 0.35f);
+                    for (int k = 0; k < 4; k++)
+                    {
+                        line.SetPosition(k, p + dir * (k / 3f) + Random.insideUnitSphere * 0.05f);
+                    }
+                }
+            }
+            if (m_light)
+            {
+                m_light.intensity = m_lightIntensity * (1f + 5f * charge);
+                m_light.range = 4f + 4f * charge;
+                m_light.color = Color.Lerp(m_light.color, BoltColour, charge);
+            }
+        }
+
+        /// <summary>The bolt from the sky hits the ghost: the bolt, a flash, a scorch on the ground, a camera shake nearby.</summary>
+        private void StruckBySky()
+        {
+            if (m_static != null)
+            {
+                foreach (var line in m_static)
+                {
+                    if (line)
+                    {
+                        line.enabled = false;
+                    }
+                }
+            }
+            if (m_bolts != null)
+            {
+                foreach (var line in m_bolts)
+                {
+                    if (line)
+                    {
+                        line.enabled = false;
+                    }
+                }
+            }
+            SkyBoltLook.Make(transform.position);
+            if (m_light)
+            {
+                m_light.color = BoltColour;
+            }
         }
 
         /// <summary>
@@ -332,7 +471,7 @@ namespace Orlog.Content
             return Time.time - m_stillSince > 0.15f;
         }
 
-        private void Stick()
+        private void Stick(bool conductor)
         {
             if (m_trail)
             {
@@ -342,7 +481,7 @@ namespace Orlog.Content
             {
                 m_drips.Stop(true, ParticleSystemStopBehavior.StopEmitting);
             }
-            if (m_bolts != null)
+            if (m_bolts != null && !conductor)
             {
                 foreach (var line in m_bolts)
                 {
@@ -352,7 +491,7 @@ namespace Orlog.Content
                     }
                 }
             }
-            var own = Variant == Javelins.Variant.Hook ? s_seaMaterial : s_ghostMaterial;
+            var own = Variant == Javelins.Variant.Hook ? s_seaMaterial : Fury ? s_furyMaterial : s_ghostMaterial;
             if (own && m_renderers != null)
             {
                 m_fadeMaterial = new Material(own) { name = "Orlog_GhostSpearFading" };
@@ -376,7 +515,7 @@ namespace Orlog.Content
         {
             if (m_fadeMaterial)
             {
-                m_fadeMaterial.color = new Color(Tone.r, Tone.g, Tone.b, GhostAlpha * alpha);
+                m_fadeMaterial.color = new Color(Tone.r, Tone.g, Tone.b, (Fury ? 0.7f : GhostAlpha) * alpha);
             }
             else if (alpha <= 0f && m_renderers != null)
             {

@@ -265,11 +265,10 @@ WEAPON_SHARES = {
         # The sky strike (user, 2026-11-29, docs/handoffs/claude-trusting-tesla-f8nozb.md, decisions 3-8): wherever the
         # ghost hits, a bolt from the sky strikes it after about half a second (the approved description, decision 7),
         # hitting every enemy within "4 m" (Plague Javelin's cloud size) for "25% -> 100%" of the throw as lightning
-        # (Immolation Arrow's blast share); the camera shakes within about 15 m (decision 8). Eitr unchanged.
+        # (Immolation Arrow's blast share). Eitr unchanged. The half second and the camera shake within about 15 m
+        # (decision 8) are part of the look every player's game draws, so they are constants in ActiveSkillRules.
         ("strike_radius_m", "m", ("flat", 4, "2026-11-29")),
         ("strike_damage_pct", "%", ("line", 25, 100, "2026-11-29")),
-        ("strike_delay_s", "s", ("flat", 0.5, "2026-11-29")),
-        ("shake_m", "m", ("flat", 15, "2026-11-29")),
     ]),
     # Lightning Fury (Krogon's design, 2026-11-29, docs/class-design.md 5b; decisions 15-18 of
     # docs/handoffs/claude-trusting-tesla-f8nozb.md): a straight ghost javelin at twice a thrown spear's speed ("Twice a

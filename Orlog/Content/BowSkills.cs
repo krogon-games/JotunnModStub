@@ -237,7 +237,7 @@ namespace Orlog.Content
             private static void Postfix(Projectile __instance, Collider collider, Vector3 hitPoint)
             {
                 var tag = __instance ? __instance.GetComponent<ShotTag>() : null;
-                if (tag == null || tag.Exploded)
+                if (tag == null || tag.Exploded || Pierce.Skipping)
                 {
                     return;
                 }
@@ -503,7 +503,7 @@ namespace Orlog.Content
         }
 
         /// <summary>A burst of lightning at a point: the Dundr staff's impact, else a flash of our own.</summary>
-        private static void LightningEffect(Vector3 point)
+        internal static void LightningEffect(Vector3 point)
         {
             if (!ImpactEffect("StaffLightning", null, point))
             {

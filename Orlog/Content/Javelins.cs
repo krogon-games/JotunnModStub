@@ -36,10 +36,18 @@ namespace Orlog.Content
             Bolt = 1,
             Plague = 2,
             /// <summary>Rán's Hook (Krogon, 2026-11-28, decision 25): sea-green.</summary>
-            Hook = 3
+            Hook = 3,
+            /// <summary>Lightning Fury (Krogon, 2026-11-29, decisions 15-18): a straight blue-white bolt.</summary>
+            Fury = 4
         }
 
-        private static readonly string[] Prefixes = { "Orlog_GhostSpear_", "Orlog_BoltSpear_", "Orlog_PlagueSpear_", "Orlog_HookSpear_" };
+        private static readonly string[] Prefixes = { "Orlog_GhostSpear_", "Orlog_BoltSpear_", "Orlog_PlagueSpear_", "Orlog_HookSpear_", "Orlog_FurySpear_" };
+
+        /// <summary>
+        ///     A stuck Lightning Bolt ghost stays this long: the sky strike's half second (decision 7), then the fade. The
+        ///     others stay <see cref="ActiveSkillRules.GhostFadeSeconds" />.
+        /// </summary>
+        private const float BoltStaySeconds = ActiveSkillRules.SkyStrikeDelay + ActiveSkillRules.GhostFadeSeconds + 0.3f;
         /// <summary>The ghost copies of each spear projectile, by the game projectile's name.</summary>
         private static readonly Dictionary<string, GameObject[]> Ghosts = new Dictionary<string, GameObject[]>();
         private static readonly HashSet<string> s_loggedMissing = new HashSet<string>();
@@ -47,7 +55,7 @@ namespace Orlog.Content
         public static Variant VariantOf(string skillId)
         {
             return skillId == ActiveSkillRules.LightningBoltId ? Variant.Bolt : skillId == ActiveSkillRules.PlagueJavelinId ? Variant.Plague :
-                skillId == ActiveSkillRules.RansHookId ? Variant.Hook : Variant.Ghost;
+                skillId == ActiveSkillRules.RansHookId ? Variant.Hook : skillId == ActiveSkillRules.LightningFuryId ? Variant.Fury : Variant.Ghost;
         }
 
         // ------------------------------------------------------------ the ghost projectiles
@@ -78,6 +86,7 @@ namespace Orlog.Content
                     }
                 }
             }
+            LightningFury.Build();
             Jotunn.Logger.LogInfo($"Orlog: made the ghost javelins for {added} more spear throw{(added == 1 ? "" : "s")} ({Ghosts.Count} in all).");
         }
 
@@ -121,6 +130,15 @@ namespace Orlog.Content
             {
                 // Bursts with the game's lightning on impact (decision 12): the lightning staff's hit, as Forked Lightning's.
                 AddHitEffects(projectile, "StaffLightning");
+                // It waits there for the sky strike (Krogon, 2026-11-29, decision 7), then fades.
+                projectile.m_stayTTL = BoltStaySeconds;
+            }
+            else if (variant == Variant.Fury)
+            {
+                // Straight, with no drop (decision 15); long enough to fly its 50 m (FuryFlight ends it there).
+                projectile.m_gravity = 0f;
+                projectile.m_ttl = Mathf.Max(projectile.m_ttl, 10f);
+                AddHitEffects(projectile, "StaffLightning");
             }
             prefab.AddComponent<GhostSpearLook>().Kind = (int)variant;
             PrefabManager.Instance.AddPrefab(new CustomPrefab(prefab, true));
@@ -138,7 +156,7 @@ namespace Orlog.Content
             var effects = other ? other.GetComponent<Projectile>()?.m_hitEffects : null;
             if (effects == null || !effects.HasEffects())
             {
-                Jotunn.Logger.LogInfo($"Orlog: no {item} hit effect found for Lightning Bolt; it bursts with the spear's own.");
+                Jotunn.Logger.LogInfo($"Orlog: no {item} hit effect found for {projectile.name}; it bursts with the spear's own.");
                 return;
             }
             var list = new List<EffectList.EffectData>(projectile.m_hitEffects?.m_effectPrefabs ?? new EffectList.EffectData[0]);
@@ -207,7 +225,12 @@ namespace Orlog.Content
             {
                 attack.m_attackProjectile = ghost;
             }
-            if (variant == Variant.Bolt)
+            if (variant == Variant.Fury)
+            {
+                // Straight where the camera points (decision 15): no upward launch angle.
+                attack.m_launchAngle = 0f;
+            }
+            if (variant == Variant.Bolt || variant == Variant.Fury)
             {
                 var v = SkillBar.ValuesFor(Attributes.ClassOf(Player.m_localPlayer));
                 float speed = (v?.Get(skillId, "speed_pct", level) ?? 100f) / 100f;
@@ -298,6 +321,17 @@ namespace Orlog.Content
                         Jotunn.Logger.LogInfo($"Orlog: Rán's Hook thrown (rank {tag.Level}): the throw's damage {tag.ShotDamage:0.#}, {pct:0}% on the hit.");
                         break;
                     }
+                    case ActiveSkillRules.LightningFuryId:
+                    {
+                        // Krogon's design: 100% of the throw on the creature it hits, the spear's own damage types.
+                        float pct = v.Get(tag.SkillId, "weapon_damage_pct", tag.Level);
+                        damage.Modify(pct / 100f);
+                        Set(projectile, hitData, damage);
+                        LightningFury.Thrown(projectile, tag, v.Get(tag.SkillId, "range_m", tag.Level));
+                        Jotunn.Logger.LogInfo($"Orlog: Lightning Fury thrown (rank {tag.Level}): the throw's damage {tag.ShotDamage:0.#}, {pct:0}% on the hit, " +
+                                              $"{projectile.m_vel.magnitude:0} m/s, straight.");
+                        break;
+                    }
                     default:
                         Jotunn.Logger.LogInfo($"Orlog: Gungnir's Throw: the throw's own damage {tag.ShotDamage:0.#}.");
                         break;
@@ -314,13 +348,40 @@ namespace Orlog.Content
             }
         }
 
-        /// <summary>Plague Javelin's cloud where the ghost lands (decisions 13-14), and Rán's Hook's pull, on the thrower's game.</summary>
+        /// <summary>
+        ///     Plague Javelin's cloud where the ghost lands (decisions 13-14), Rán's Hook's pull, Lightning Bolt's sky strike
+        ///     and Lightning Fury's bursts (Krogon, 2026-11-29), on the thrower's game.
+        /// </summary>
         [HarmonyPatch(typeof(Projectile), nameof(Projectile.OnHit))]
         private static class GhostImpact
         {
             private static void Postfix(Projectile __instance, Collider collider, Vector3 hitPoint)
             {
                 var tag = __instance ? __instance.GetComponent<BowSkills.ShotTag>() : null;
+                if (tag == null || Pierce.Skipping)
+                {
+                    return;
+                }
+                if (tag.SkillId == ActiveSkillRules.LightningFuryId)
+                {
+                    // Every impact bursts, a creature or the ground (a pierced javelin flies on and bursts again).
+                    Safe.Run("burst Lightning Fury", () =>
+                    {
+                        var hitObject = collider ? Projectile.FindHitObject(collider) : null;
+                        LightningFury.Burst(__instance.m_owner, tag, hitPoint, hitObject ? hitObject.GetComponent<Character>() : null);
+                    });
+                    return;
+                }
+                if (!tag.Exploded && tag.SkillId == ActiveSkillRules.LightningBoltId)
+                {
+                    tag.Exploded = true;
+                    Safe.Run("call Lightning Bolt's sky strike", () =>
+                    {
+                        var hitObject = collider ? Projectile.FindHitObject(collider) : null;
+                        SkyStrike.Begin(__instance, tag, hitObject ? hitObject.GetComponent<Character>() : null);
+                    });
+                    return;
+                }
                 if (tag != null && !tag.Exploded && tag.SkillId == ActiveSkillRules.RansHookId)
                 {
                     // Rán's Hook (decisions 17-24): the creature it struck is dragged in, or a boss pulls the thrower.

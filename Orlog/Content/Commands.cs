@@ -210,11 +210,11 @@ namespace Orlog.Content
 
         private sealed class PassiveCommand : ConsoleCommand
         {
-            private static readonly string[] Effects = { "crit", "penetrate", "dodge", "avoid", "evade" };
+            private static readonly string[] Effects = { "crit", "penetrate", "dodge", "avoid", "evade", "pierce" };
 
             public override string Name => "orlog_passive";
 
-            public override string Help => "Orlog: test a passive with a set chance until you quit, e.g. orlog_passive crit 100 (crit, penetrate, dodge, avoid, evade); orlog_passive off";
+            public override string Help => "Orlog: test a passive with a set chance until you quit, e.g. orlog_passive crit 100 (crit, penetrate, dodge, avoid, evade, pierce); orlog_passive off";
 
             public override bool IsCheat => true;
 

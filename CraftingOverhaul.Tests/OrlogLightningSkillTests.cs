@@ -31,8 +31,8 @@ namespace CraftingOverhaul.Tests
             Assert.Equal(4f, v.Get("LightningBolt", "strike_radius_m", 1));
             Assert.Equal(25f, v.Get("LightningBolt", "strike_damage_pct", 1));
             Assert.Equal(100f, v.Get("LightningBolt", "strike_damage_pct", 20));
-            Assert.Equal(0.5f, v.Get("LightningBolt", "strike_delay_s", 10));
-            Assert.Equal(15f, v.Get("LightningBolt", "shake_m", 10));
+            Assert.Equal(0.5f, ActiveSkillRules.SkyStrikeDelay);
+            Assert.Equal(15f, ActiveSkillRules.SkyStrikeShakeRange);
             // Decision 6: the eitr stays D2's.
             Assert.Equal(6f, v.Get("LightningBolt", "mana_cost", 1));
             Assert.Equal(10.75f, v.Get("LightningBolt", "mana_cost", 20));

@@ -313,6 +313,15 @@ namespace Orlog.Rules
         // ------------------------------------------------------------ the sky strike, Lightning Fury and Pierce (Krogon, 2026-11-29)
 
         /// <summary>
+        ///     Lightning Bolt's sky strike falls this long after the ghost sticks (decision 7: Krogon approved "about half a
+        ///     second" of gathering static and brightening glow). A constant, not a table row: every player's game draws it.
+        /// </summary>
+        public const float SkyStrikeDelay = 0.5f;
+
+        /// <summary>Players within this many metres of a sky strike feel the camera shake (decision 8: "about 15 m").</summary>
+        public const float SkyStrikeShakeRange = 15f;
+
+        /// <summary>
         ///     How bright Lightning Bolt's stuck ghost glows while the sky strike gathers (decision 7: "glow brighter and
         ///     brighter until it is struck"): 0 when it sticks, rising faster towards the end, 1 at the strike.
         /// </summary>
@@ -864,7 +873,7 @@ namespace Orlog.Rules
                     return "Throws a gold ghost copy of your spear where you aim, for the damage and stamina of the spear's own throw; the spear stays in your hand. No eitr, no skill points";
                 case LightningBoltId:
                     return $"Throws a ghost spear wrapped in lightning at {N(v.Get(id, "speed_pct", level) / 100f)}× a thrown spear's speed: {N(v.Get(id, "weapon_damage_pct", level))}% of the throw's damage, " +
-                           $"all of it lightning, to the first enemy it hits. Where it sticks, a bolt from the sky strikes it {N(v.Get(id, "strike_delay_s", level))} s later: " +
+                           $"all of it lightning, to the first enemy it hits. Where it sticks, a bolt from the sky strikes it {N(SkyStrikeDelay)} s later: " +
                            $"{Share(v, id, "strike_damage_pct", level, damageMultiplier)} of the throw's damage as lightning to every enemy within {N(v.Get(id, "strike_radius_m", level))} m. " +
                            "Costs the throw's stamina too; the spear stays in your hand";
                 case LightningFuryId:
