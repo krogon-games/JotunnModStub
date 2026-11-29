@@ -28,6 +28,9 @@ Nothing built yet.
 6. **2026-11-29: Lightning Bolt's eitr stays Diablo 2's 6 → 10.75 plus the throw's stamina** (recommended), over raising it.
 7. **2026-11-29: the sky strike's look: the ghost javelin is the lightning's conductor** (his own answer: "I like how you described the recommended option, only do not add the ring. Maybe a cloud of static crackling energy as the vfx before the strike. Can use a ghost spear as the conductor for the lightning bolt. Have it stick in the target and glow brighter and brighter until it is struck by lightning"). The ghost javelin sticks where it hits (in the enemy or the ground), a cloud of crackling static gathers round it and it glows brighter for about half a second, then a bolt from the sky strikes it: a bright flash, thunder, scorched ground and blue sparks to each enemy hit. No ground ring. Not limited to vanilla effects ("Does not need to be limited to vanilla effects only"). A preview picture comes first.
 8. **2026-11-29: a sky strike shakes the camera a little for players within about 15 m** (recommended; the game's own camera shake), over no shake.
+9. **2026-11-29: Lightning Fury's javelin looks like Lightning Bolt's, thicker and brighter** ("Lightning Bolt's, thicker"): the gold ghost wrapped in lightning, over an all blue-white javelin.
+10. **2026-11-29: Lightning Fury's bolts are the game's Dundr staff bolts** (recommended): each one the staff's flying lightning projectile, with the lightning hit flash on every enemy it passes through, over thin jagged streaks.
+11. **2026-11-29: each Lightning Fury burst flashes blue-white with a sharp crack of thunder where the javelin hits** (recommended), smaller than the sky strike's, over no extra effect. A preview picture comes first.
 
 ## Playtest
 
