@@ -147,6 +147,31 @@ def dundr_bolt(img, x0, y0, x1, y1):
     img.alpha_composite(t)
 
 
+def fury_bolt(img, x0, y0, x1, y1, trail=True):
+    """Lightning Fury in flight: a thick, crackling blue-white bolt (Diablo 2's), head at (x1, y1)."""
+    if trail:
+        t = layer()
+        dd = ImageDraw.Draw(t)
+        n = 30
+        for i in range(n):
+            f = i / n
+            dd.line((x0 + (x1 - x0) * f, y0, x0 + (x1 - x0) * (f + 1 / n), y1), fill=BOLT + (int(140 * f),), width=max(1, int(10 * f)))
+        img.alpha_composite(t.filter(ImageFilter.GaussianBlur(4)))
+    hx = x1 - 170 if trail else x0
+    t = layer()
+    dd = ImageDraw.Draw(t)
+    dd.line((hx, y1, x1, y1), fill=(150, 190, 255, 230), width=30)
+    img.alpha_composite(t.filter(ImageFilter.GaussianBlur(12)))
+    t = layer()
+    dd = ImageDraw.Draw(t)
+    for _ in range(4):
+        dd.line(jagged(dd, hx, y1, x1, y1, 9, (8, 16)), fill=BOLT + (240,), width=3)
+    dd.line((hx + 20, y1, x1, y1), fill=WHITE + (255,), width=4)
+    dd.polygon([(x1 + 22, y1), (x1 - 6, y1 - 9), (x1 - 6, y1 + 9)], fill=WHITE + (255,))
+    img.alpha_composite(t.filter(ImageFilter.GaussianBlur(3)))
+    img.alpha_composite(t)
+
+
 def label(img, xy, text):
     ImageDraw.Draw(img).text(xy, text, font=SMALL, fill=TEXT)
 
@@ -185,19 +210,16 @@ def main(out):
     label(img, (1230, 70), "25% → 100% of the throw as lightning, each enemy")
     label(img, (1230, 88), "the struck enemy too; camera shakes within ~15 m")
 
-    # 3. Lightning Fury in flight.
+    # 3. Lightning Fury in flight: straight, twice a throw's speed, Diablo 2's blue-white bolt (decisions 15-18).
     b3 = (20, 460, 780, 880)
-    panel(d, b3, "3. Lightning Fury: Lightning Bolt's ghost, thicker and brighter")
+    panel(d, b3, "3. Lightning Fury: a straight blue-white bolt, 2x a throw's speed, 50 m")
     d.line((40, 850, 760, 850), fill=ground, width=2)
     hand = figure(img, 90, 850)
-    pts = arc(hand[0], hand[1], 520, 720, 70)
-    t = layer()
-    ImageDraw.Draw(t).line(pts[8:], fill=BOLT + (70,), width=8)
-    img.alpha_composite(t.filter(ImageFilter.GaussianBlur(6)))
-    wrapped_ghost(img, 520, 722, 210, math.radians(10), glow=0.7, thick=1.7)
+    fury_bolt(img, hand[0] + 20, hand[1] - 4, 540, hand[1] - 4)
     for x in (620, 680, 730):
         creature(img, x, 850, 0.75)
-    label(img, (300, 520), "100% of the throw on the enemy it hits")
+    label(img, (300, 520), "no arc, no drop; no gold")
+    label(img, (300, 538), "100% of the throw on the enemy it hits")
 
     # 4. Lightning Fury's burst, with Pierce.
     b4 = (800, 460, 1580, 880)
@@ -216,7 +238,7 @@ def main(out):
         for tx, ty in targets:
             f = 0.72
             dundr_bolt(img, cx, cy, cx + (tx - cx) * f, cy + (ty - cy) * f)
-    wrapped_ghost(img, 1500, 720, 120, math.radians(0), glow=0.6, thick=1.4)
+    fury_bolt(img, 1330, 720, 1500, 720, trail=False)
     t = layer()
     ImageDraw.Draw(t).line((1010, 755, 1380, 722), fill=BOLT + (60,), width=6)
     img.alpha_composite(t.filter(ImageFilter.GaussianBlur(5)))
