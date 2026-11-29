@@ -4,7 +4,9 @@
 
 ## Stage
 
-Waiting for Krogon's playtest.
+**Merged untested** (PR #108, 2026-11-29), on Krogon's word.
+
+**Coordinator update (2026-11-29):** merged into `master` as **PR #108** on Krogon's word ("Merge this branch into master using a pull request … The testing for this build will be done after the next session builds the three skills we planned"). The branch was level with `master` (no conflicts). The coordinator raised **Orlog to 0.12.0 and CraftingOverhaul to 0.8.0** (on this branch, before the PR), copied decisions 1–27 and the merge into `docs/DECISIONS.md`, kept #41 open, told #44 that Fend and Charged Strike are replaced, and raised the phone page's build checks. The round's 21 solo steps stay on the phone page, to be played with the next round's; no two-player step is added until they pass alone.
 
 ## Purpose
 
@@ -63,9 +65,8 @@ Nothing play-tested yet.
 
 ## Next steps
 
-1. Krogon's play-test; read his marks from the phone page; fix what fails.
-2. Final play-test, then `/handoff`.
-3. Next classes round (new branch from `master`): `docs/class-design.md` §5b (Odin's Dance, God's Rebuke, Lightning Fury, Lightning Bolt's sky strike); ask its open points first.
+1. ~~Pull request into `master`~~ Done (PR #108, untested).
+2. Next classes round (new branch from `master`): `docs/class-design.md` §5b (Odin's Dance, God's Rebuke, Lightning Fury, Lightning Bolt's sky strike); ask its open points first. Then play-test this round's 21 steps (phone page) together with it, and fix what fails on that branch.
 
 ## Checks
 
@@ -78,4 +79,4 @@ Nothing play-tested yet.
 
 ## Merge notes
 
-**Ready to merge: no** (Krogon's play-test not done). **Gameplay changed: version bump needed at merge: Orlog, CraftingOverhaul.** Level with `master` (0 behind); no other remote branch has unmerged commits. Shared docs touched (add-only): `FEATURES.md`, `docs/CURRENT_STATE.md`, `docs/ARCHITECTURE.md`, `docs/GAME_DESIGN.md`, `docs/ROADMAP.md`, `docs/class-design.md` (incl. §5b, the next round's design), `docs/mod-compatibility.md`.
+**Merged untested** (PR #108) on Krogon's word; the play-test comes with the next round. **Gameplay changed: version bump needed at merge: Orlog, CraftingOverhaul.** Level with `master` (0 behind); no other remote branch has unmerged commits. Shared docs touched (add-only): `FEATURES.md`, `docs/CURRENT_STATE.md`, `docs/ARCHITECTURE.md`, `docs/GAME_DESIGN.md`, `docs/ROADMAP.md`, `docs/class-design.md` (incl. §5b, the next round's design), `docs/mod-compatibility.md`.
