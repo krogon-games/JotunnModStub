@@ -291,6 +291,8 @@ namespace Orlog.Rules
         public const string PlagueJavelinId = "PlagueJavelin";
         /// <summary>Rán's Hook (Krogon, 2026-11-28): Poison Javelin's place on the spear tab.</summary>
         public const string RansHookId = "RansHook";
+        /// <summary>Lightning Fury (Krogon's design, 2026-11-29, <c>docs/class-design.md</c> §5b).</summary>
+        public const string LightningFuryId = "LightningFury";
 
         /// <summary>How long a ghost spear stays where it stuck, fading out (decision 8: "Sticks, then fades", about a second).</summary>
         public const float GhostFadeSeconds = 1f;
@@ -304,7 +306,74 @@ namespace Orlog.Rules
             return string.Equals(skillId, GungnirsThrowId, StringComparison.OrdinalIgnoreCase)
                    || string.Equals(skillId, LightningBoltId, StringComparison.OrdinalIgnoreCase)
                    || string.Equals(skillId, PlagueJavelinId, StringComparison.OrdinalIgnoreCase)
-                   || string.Equals(skillId, RansHookId, StringComparison.OrdinalIgnoreCase);
+                   || string.Equals(skillId, RansHookId, StringComparison.OrdinalIgnoreCase)
+                   || string.Equals(skillId, LightningFuryId, StringComparison.OrdinalIgnoreCase);
+        }
+
+        // ------------------------------------------------------------ the sky strike, Lightning Fury and Pierce (Krogon, 2026-11-29)
+
+        /// <summary>
+        ///     How bright Lightning Bolt's stuck ghost glows while the sky strike gathers (decision 7: "glow brighter and
+        ///     brighter until it is struck"): 0 when it sticks, rising faster towards the end, 1 at the strike.
+        /// </summary>
+        public static float StrikeCharge(float sinceStuck, float delay)
+        {
+            if (delay <= 0f || sinceStuck >= delay)
+            {
+                return 1f;
+            }
+            if (sinceStuck <= 0f)
+            {
+                return 0f;
+            }
+            float f = sinceStuck / delay;
+            return f * f;
+        }
+
+        /// <summary>
+        ///     Whether a shot can pass through an enemy with Pierce (decision 13: "plain hits"): a plain bow or crossbow
+        ///     shot (no skill), Multishot, Strafe, Snipe, Forked Lightning, Gungnir's Throw and Lightning Fury. Shots built
+        ///     around stopping (the blasts, clouds, Shackle Shot, Lightning Bolt, Rán's Hook) don't, and Wind Lance already
+        ///     passes through everything. <paramref name="skillId" /> is null or empty for a plain shot.
+        /// </summary>
+        public static bool CanPierce(string skillId, bool bowShot)
+        {
+            if (string.IsNullOrEmpty(skillId))
+            {
+                return bowShot;
+            }
+            switch (skillId)
+            {
+                case "MultipleShot":
+                case "Strafe":
+                case "Snipe":
+                case "ForkedLightning":
+                case GungnirsThrowId:
+                case LightningFuryId:
+                    return true;
+                default:
+                    return false;
+            }
+        }
+
+        /// <summary>
+        ///     Lightning Fury's burst (Krogon's design): the enemies it sends a bolt at, by their index in
+        ///     <paramref name="distances" /> (each enemy's distance from the burst): those within <paramref name="radius" />,
+        ///     closest first, at most <paramref name="bolts" /> (rank + 1). The struck creature can be one of them.
+        /// </summary>
+        public static List<int> FuryTargets(IList<float> distances, float radius, int bolts)
+        {
+            return ForkTargets(distances, radius, bolts);
+        }
+
+        /// <summary>
+        ///     Whether a Lightning Fury bolt may hit a creature: never the one the javelin struck at this burst unless that
+        ///     creature is the bolt's own target (Krogon's design: "Handle the impact target explicitly so an overlapping spawn
+        ///     collider can't make every outgoing bolt hit it for free"), and never twice.
+        /// </summary>
+        public static bool FuryBoltMayHit(bool isImpactCreature, bool isBoltsTarget, bool alreadyHit)
+        {
+            return !alreadyHit && (!isImpactCreature || isBoltsTarget);
         }
 
         /// <summary>
@@ -795,7 +864,15 @@ namespace Orlog.Rules
                     return "Throws a gold ghost copy of your spear where you aim, for the damage and stamina of the spear's own throw; the spear stays in your hand. No eitr, no skill points";
                 case LightningBoltId:
                     return $"Throws a ghost spear wrapped in lightning at {N(v.Get(id, "speed_pct", level) / 100f)}× a thrown spear's speed: {N(v.Get(id, "weapon_damage_pct", level))}% of the throw's damage, " +
-                           "all of it lightning, to the first enemy it hits. Costs the throw's stamina too; the spear stays in your hand";
+                           $"all of it lightning, to the first enemy it hits. Where it sticks, a bolt from the sky strikes it {N(v.Get(id, "strike_delay_s", level))} s later: " +
+                           $"{Share(v, id, "strike_damage_pct", level, damageMultiplier)} of the throw's damage as lightning to every enemy within {N(v.Get(id, "strike_radius_m", level))} m. " +
+                           "Costs the throw's stamina too; the spear stays in your hand";
+                case LightningFuryId:
+                    return $"Throws a blue-white lightning javelin straight ahead at {N(v.Get(id, "speed_pct", level) / 100f)}× a thrown spear's speed, up to {N(v.Get(id, "range_m", level))} m: " +
+                           $"{N(v.Get(id, "weapon_damage_pct", level))}% of the throw's damage to the enemy it hits. Wherever it hits, it sends a bolt at each of up to " +
+                           $"{N(v.Get(id, "bolts", level))} enemies within {N(v.Get(id, "burst_radius_m", level))} m; each bolt flies straight through creatures for " +
+                           $"{N(v.Get(id, "bolt_range_m", level))} m, dealing {Share(v, id, "bolt_damage_pct", level, damageMultiplier)} of the throw's damage as lightning. " +
+                           "With Pierce it can pass through enemies and burst again. Costs the throw's stamina too; the spear stays in your hand";
                 case PlagueJavelinId:
                     return $"Throws a ghost spear for {N(v.Get(id, "weapon_damage_pct", level))}% of the throw's damage; where it lands a poison cloud spreads out to {N(v.Get(id, "radius_m", level))} m " +
                            $"over {N(v.Get(id, "poison_duration_s", level))} s, poisoning everything in it for {Share(v, id, "cloud_damage_pct", level, damageMultiplier)} of the throw's damage each second. " +
