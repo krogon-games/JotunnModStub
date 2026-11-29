@@ -1,6 +1,6 @@
 # Handoff: `claude/friendly-feynman-wfriwf`
 
-**Written:** 2026-11-28, during the round (built; waiting for the play-test). Started from `master` (`f750993`); no pull request yet.
+**Written:** 2026-11-29 by `/handoff`. Started from `master` (`f750993`); 11 commits ahead with this one, 0 behind. No pull request yet.
 
 ## Stage
 
@@ -69,8 +69,13 @@ Nothing play-tested yet.
 
 ## Checks
 
-Not run yet.
+- Build: PASS (`dotnet test CraftingOverhaul.Tests`: 829 passed; Orlog and CraftingOverhaul build, 0 errors). Corruption not changed.
+- Version: gameplay changed: version bump needed at merge (Orlog; CraftingOverhaul for Rán's Hook's icon). The branch changed no version.
+- Multiplayer sync: PASS, read in code, not tested. No new settings. New message `Orlog_RansHook` registered on `Game.Start` on every game (every player has Orlog); the spear-skill look on the player's own ZDO (`orlog_spear_skill`); status effect `Orlog_Impaled` and the hook ghosts registered through Jötunn when the game's prefabs load; tables sync through the version bump.
+- Assets and names: PASS (`RansHook.rgba` and the CSVs embedded by wildcard; Poison Javelin's icon removed; `SledgeIron`, `SpearChitin` in the game dump; no new `$` tokens).
+- FEATURES.md: PASS (row, section, changelog).
+- In-game: NEEDS KROGON'S PLAYTEST.
 
 ## Merge notes
 
-Not ready: waiting for the play-test. Gameplay changed: version bump needed at merge (Orlog, CraftingOverhaul: the new icon).
+**Ready to merge: no** (Krogon's play-test not done). **Gameplay changed: version bump needed at merge: Orlog, CraftingOverhaul.** Level with `master` (0 behind); no other remote branch has unmerged commits. Shared docs touched (add-only): `FEATURES.md`, `docs/CURRENT_STATE.md`, `docs/ARCHITECTURE.md`, `docs/GAME_DESIGN.md`, `docs/ROADMAP.md`, `docs/class-design.md` (incl. §5b, the next round's design), `docs/mod-compatibility.md`.
