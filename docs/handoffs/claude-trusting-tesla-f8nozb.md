@@ -22,6 +22,10 @@ Nothing built yet.
 
 1. **2026-11-29: this round builds Lightning Bolt's sky strike and Lightning Fury** ("Sky lightning bolt added to lightning bolt skill and Lightning Fury"), over all four §5b skills and over the sky strike with Odin's Dance. Odin's Dance and God's Rebuke wait for a later round.
 2. **2026-11-29: the Pierce passive is built in this round too** ("Yes, this round"), so Lightning Fury's javelin can pass through creatures and burst again, over Pierce in its own round later.
+3. **2026-11-29: Lightning Bolt's sky strike hits everything within 4 m** (recommended; Plague Javelin's cloud size), over 3 m (Immolation Arrow's) and 5 m. Diablo 2's Lightning Bolt has no area, so no Diablo 2 source.
+4. **2026-11-29: the sky strike deals 25% of the throw's damage at skill level 1, 100% at 20, even steps, as lightning, to every enemy in the area, the one the javelin struck included** ("25% → 100%"; Immolation Arrow's blast share), over 50% → 150% and 75% → 200%. The javelin's own hit stays 75% → 200%, all lightning.
+5. **2026-11-29: the sky strike falls wherever the javelin hits, an enemy or the ground** (recommended; like Immolation Arrow's blast), over only on an enemy.
+6. **2026-11-29: Lightning Bolt's eitr stays Diablo 2's 6 → 10.75 plus the throw's stamina** (recommended), over raising it.
 
 ## Playtest
 
