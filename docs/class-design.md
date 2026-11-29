@@ -139,13 +139,13 @@ Chosen by the group (2026-10-30). She fits Valheim well: bows and spears are van
 | | Pierce | Chance for an arrow or javelin to pass through and hit the next enemy | later |
 | Javelin and Spear | Jab | A fast series of thrusts. **Agreed and built 2026-11-28 (`claude/friendly-feynman-wfriwf`, decisions 2-8; untested):** hold right click to keep thrusting; the spear's own thrust at 2.5× speed (attack-speed bonuses multiply), each 85% → 142% of the thrust (Diablo 2's −15% → +42%), 1 → 3.375 eitr (half of Diablo 2's) and half the thrust's stamina; a faint gold streak | v1 |
 | | Impale | One heavy thrust; wears the spear down faster. **Agreed and built 2026-11-28 (decisions 9-16; untested):** one thrust per click at 0.6× speed that nothing staggers out of; 200% → 437.5% of the thrust (half of Diablo 2's); Diablo 2's 3 eitr plus twice the thrust's stamina; Diablo 2's 46% → 25% chance of double wear; slows the creature hit 11% → 63% for 12 s (D2R), bosses too; red glow, red flash, dark-red haze | v1 |
-| | Fend | Thrusts at several nearby enemies in turn | later |
-| | Charged Strike | The thrust releases small lightning bolts around the target | later |
+| | Fend | Thrusts at several nearby enemies in turn. **To be replaced by Odin's Dance** (Krogon, 2026-11-29; designed, not built: §5b) | later |
+| | Charged Strike | The thrust releases small lightning bolts around the target. **To be replaced by God's Rebuke** (Krogon, 2026-11-29; designed, not built: §5b) | later |
 | | Lightning Strike | The thrust releases chain lightning to nearby enemies | later |
 | | Lightning Bolt | The javelin turns into lightning: all its damage becomes lightning. **Agreed and built 2026-11-28 (`claude/optimistic-ramanujan-acdyf8`, decisions 9–12; tested in-game 2026-11-28/29, single player; merged in PR #106):** the gold ghost spear wrapped in lightning, twice a thrown spear's speed, stops at the first hit; 75% → 200% of the throw's damage, all lightning; eitr D2's 6 + 0.25 plus the throw's stamina | v1 |
 | | Rán's Hook | **New (Krogon, 2026-11-28, decisions 17-26; replaces Poison Javelin, "too similar to plague javelin"; untested):** a sea-green ghost spear on the throw's arc, on a line back to the hand, hits for 75% → 200% of the throw; a creature it hits within 15 → 50 m is dragged to about 2 m in front of you (about 20 m a second) and stunned 0.6 s; a boss pulls you to it instead; eitr 9 → 13.75 (Shackle Shot's) plus the throw's stamina | v1 |
 | | Plague Javelin | A spreading poison cloud where the javelin lands. **Agreed and built 2026-11-28 (decisions 9, 13–15, 17; tested in-game 2026-11-28/29, single player; merged in PR #106):** the ghost hits for 100% of the throw; a cloud spreads to 4 m over 3 s → 6.8 s (D2R's poison time), poisoning for 25% → 100% of the throw each second; eitr D2's 7 + 0.5 plus the throw's stamina | v1 |
-| | Lightning Fury | The javelin bursts into lightning bolts on impact | later |
+| | Lightning Fury | The javelin bursts into lightning bolts on impact. **Designed 2026-11-29, not built: §5b** | later |
 
 **Gungnir's Throw (basic, built 2026-11-28, decisions 2–8; tested in-game 2026-11-28/29, single player; merged in PR #106):** a "Basic" card above the three tabs, always learned, no points, put in a slot like any other skill; right click with a spear throws a see-through gold ghost copy of it (soft glow, faint trail) where the camera points, with the throw's stamina and damage, raising Spears; it sticks, then fades in about a second; the spear stays in hand; the Abyssal Harpoon's ghost doesn't pull. The javelin skills throw the same ghost (`docs/images/javelins_preview.png`).
 
@@ -181,16 +181,74 @@ Chosen by the group (2026-10-30). She fits Valheim well: bows and spears are van
 | | Poison Javelin | The javelin leaves poison clouds along its path | v1 |
 | | Lightning Bolt | The javelin turns into lightning: all its damage becomes lightning | v1 |
 | | Plague Javelin | A spreading poison cloud where the javelin lands | v1 |
-| | Charged Strike | The thrust releases small lightning bolts around the target | later |
-| | Fend | Thrusts at several nearby enemies in turn | later |
+| | Charged Strike | The thrust releases small lightning bolts around the target. **To be replaced by God's Rebuke** (Krogon, 2026-11-29; designed, not built: §5b) | later |
+| | Fend | Thrusts at several nearby enemies in turn. **To be replaced by Odin's Dance** (Krogon, 2026-11-29; designed, not built: §5b) | later |
 | | Lightning Strike | The thrust releases chain lightning to nearby enemies | later |
-| | Lightning Fury | The javelin bursts into lightning bolts on impact | later |
+| | Lightning Fury | The javelin bursts into lightning bolts on impact. **Designed 2026-11-29, not built: §5b** | later |
 
 19 skills built in the first version (18 `v1` and Penetrate `reworked`), 11 later, none dropped (corrected 2026-11-01: the earlier "10 later" was a miscount). With the tree rule in §4, a skill built before its prerequisite (for example Strafe before Guided Arrow) opens by level alone.
 
 **Decoy and Valkyrie look (user, 2026-10-30): a tinted clone of the player character.** Proposed approach, to prove in a prototype: clone the player prefab without the `Player` part, as a creature on the players' side (like `Skeleton_Friendly`) with monster AI; its equipment visuals (`VisEquipment`, synced through the object's ZDO) copy the caster's body, hair and gear, and a tint marks it (`Corrupted.Tint`'s method). The player model already plays every humanoid attack, so the Valkyrie can fight with the vanilla attacks of the weapon she holds. Risk: parts of the player prefab may expect the `Player` component; other mods have built human NPCs on the player model (unverified which and how).
 
 Animations: thrusts, throws, bow shots and the cast all exist in vanilla (`spear_poke`, `spear_throw`, the bow's own draw and shot, `gpower` or an emote for Inner Sight). Jab needs the thrust replayed faster. **Corrected 2026-11-28 (game code, `ZSyncAnimation.SyncParameters`): the owner's animator speed is written to the character's network object and copied to every other game, so a speed change does sync with no message of ours** (Corruption's Swift already relies on it). Jab (2.5×) and Impale (0.6×) use it.
+
+## 5b. Next spear round: Odin's Dance, God's Rebuke, Lightning Fury and Lightning Bolt's sky strike (designed, not built)
+
+**Designed by Krogon with ChatGPT, handed over 2026-11-29** (on `claude/friendly-feynman-wfriwf`, decision 27 of its handoff). **Not built: these are the instructions for the next classes round**, on a new branch from `master`, after the Jab, Impale and Rán's Hook round is play-tested and merged. More skill designs are still coming (Krogon), so the tab's list isn't final. The design below is Krogon's text as given; the notes after it are Claude's, for the session that builds it.
+
+**Changes to the spear tab:** Fend is replaced by **Odin's Dance**; Charged Strike is replaced by **God's Rebuke**; **Lightning Fury** is built; **Lightning Bolt** gets an extra mechanic.
+
+### Krogon's design (as given, 2026-11-29)
+
+**Lightning Bolt, extra mechanic:** a bolt called down from the sky onto the target, dealing lightning damage in an area around it. Use similar vfx for lightning damage to nearby enemies caught in the lightning bolt strike's area. Make the lightning bolt summoned from the sky epic and grand.
+
+**For all three new skills:**
+- Learnable from level 1, no prerequisites, cap at rank 20. Interpolate rank-scaled damage multipliers linearly, using the equipped spear's normal attack damage as the base.
+- Right click activates the selected skill through the existing F1–F4 bindings. Left click and middle mouse keep their normal weapon behaviour outside God's Rebuke's active stance.
+- Direct damage uses Orlog's existing on-hit path. Each creature's owner resolves damage and gameplay effects. Other players should see the major animations and hit effects.
+- Vanilla Valheim assets and animations. Odin's Dance and God's Rebuke require a weapon with a spear thrust. Lightning Fury uses the same weapon eligibility as Gungnir's Throw. God's Rebuke requires an equipped shield; if no shield is equipped but one is on the hotbar, activating God's Rebuke equips it.
+
+**Odin's Dance** (replaces Fend): sweep the spear around yourself to hit enemies on every side.
+- One right click plays `atgeir_secondary` at 1.1× with the spear in hand. Resolve a 360° sweep within 2.5 m of the Amazon at the animation's attack frame. Hit each enemy once, including enemies behind you, with no target cap.
+- Deal 110% → 225% of normal thrust damage per enemy, keeping the spear's damage types. No extra stagger or knockback. Bosses use their normal defenses.
+- Costs 5 eitr and one normal thrust's stamina per sweep. No cooldown. Normal durability wear per enemy hit.
+- Look: a short amber-and-red streak from the spear tip and a brief glowing ground ring at the sweep's edge.
+
+**God's Rebuke** (replaces Charged Strike): brace behind a shield, take pressure from the front and sides, and turn a full stagger bar into a shield bash.
+- Hold right click to raise the shield, with a temporary spectral shield copy in front **or** a holy golden glow on the equipped shield. The spear stays in hand.
+- Lock the Amazon's facing at activation while the camera can still move. Movement at 65% speed, passing through creatures but still colliding with terrain and structures. Normal attacks, throws and other skills are suppressed during the stance.
+- Guard a 240° arc centred on the locked facing. Prevent 50% of the physical damage of eligible direct attacks that would hit inside that arc, physical projectiles included. Rear hits, elemental damage and damage over time follow the normal rules. On mixed hits, guard only the physical part.
+- Eligible hits build the stagger bar. Track the physical damage actually prevented during the stance separately, for the bash. When an eligible hit fills the bar, consume the stagger and bash once automatically instead of staggering. A normal stagger from an unguarded hit interrupts the stance.
+- The bash: once, in a 120° frontal arc out to 3 m. Each enemy hit once, for pure blunt damage, and ordinary enemies are knocked back. It is a guaranteed critical; its final multiplier is 100% → 180% of normal thrust damage at minimum charge and 200% → 360% at full charge, interpolated as the absorbed damage rises from zero to 35% of the Amazon's max health. The listed damage already includes the critical, so the passive Critical Strike roll is skipped.
+- Boss attacks can charge the guard. Bosses take bash damage with their normal defenses and are immune to its knockback.
+- Costs 4 → 8.75 eitr and one normal thrust's stamina on entry. The stance ends on the bash, on release, or after 5 s; a 4 s cooldown starts when it ends. Releasing early gives no bash. Cleared on death or weapon swap; facing, movement, collision and input are restored on every way out.
+- Look: a vanilla shield block pose and the closest vanilla shield bash or parry follow-through. Each absorbed hit flashes warm gold on the shield; a brighter impact when the bash fires.
+
+**Lightning Fury**: throw one electrified ghost javelin into a pack and send out a burst of piercing lightning bolts from every impact. Match the feel of Diablo II's Lightning Fury with Valheim's own effects ([Arreat Summit](https://classic.battle.net/diablo2exp/skills/amazon-javelin.shtml), [Amazon Basin](https://www.theamazonbasin.com/wiki/index.php/Lightning_Fury)). Priorities: the throw into a dense pack, the simultaneous spray of bolts, and repeated bursts after a successful Pierce.
+- One right click uses Gungnir's Throw at normal speed and its trajectory. The ghost becomes a thick, bright blue-white lightning javelin in flight. A direct creature hit deals 100% of normal throw damage with the spear's normal damage types.
+- Every creature or solid-terrain impact emits a burst; at natural range expiry, a final burst if the javelin is still in flight. Find hostile creatures within 9 m of the burst and fire one bolt toward each, up to rank + 1 bolts per burst (2, 6, 11 and 21 at ranks 1, 5, 10 and 20 with enough targets). Closest targets first when over the cap. The creature struck by the javelin can receive one of the bolts.
+- Each bolt is aimed at its target's position when fired, then travels straight through creatures, stopping at solid terrain or after 9 m. 25% → 60% of normal throw damage as lightning per bolt hit. One bolt can hit several creatures, once each; a creature can be hit by different bolts and different bursts. Handle the impact target explicitly so an overlapping spawn collider can't make every outgoing bolt hit it for free.
+- The javelin uses the shared Pierce passive when available: each new impact after a successful pierce makes its own full burst, including a wall behind the pack. While Pierce is unbuilt, the javelin stops on its first collision. Bolts pierce creatures by themselves and never spawn further bursts.
+- Costs 10 + 0.5 × (rank − 1) eitr and one normal throw's stamina per cast. Normal throw recovery, no extra cooldown. Bosses take the normal direct and lightning hits with their usual defenses. No crowd control.
+- A crowded pack should visibly produce more bolts than a lone target.
+
+**Verify before handing back (Krogon's list):**
+- Build the mod and report which checks could be run.
+- Odin's Dance hits enemies behind the caster exactly once.
+- God's Rebuke leaves rear hits unguarded and bashes once when an eligible hit fills the stagger bar; releasing early restores normal controls.
+- Lightning Fury against a lone target, a dense pack, and a wall beside a pack. If Pierce is available: a javelin passing through two creatures and striking a wall makes three separate bursts.
+
+### Claude's notes for the session that builds it (open points to ask Krogon first)
+
+1. **Lightning Bolt's sky strike has no numbers yet:** the area's radius, its lightning damage (% of the throw), whether it replaces or adds to the javelin's own hit, its eitr, and whether it strikes on every hit or only on a creature. A preview picture of the "epic and grand" strike before building.
+2. **God's Rebuke's look:** the spectral shield copy or the golden glow on the equipped shield (the design allows either).
+3. **God's Rebuke, game facts to check in the code first:** how the player's stagger bar fills (Valheim's own stagger damage and limit), how a hit's side is known (its direction) and how to split a mixed hit; "passing through creatures" means changing the player's collision with creatures only, which needs a prototype; the 5 s / 4 s timers and the hotbar shield swap.
+4. **Odin's Dance's wear:** the game wears a melee weapon once per swing that hits anything (Attack.DoMeleeAttack, 1.0.14 code), so "per enemy hit" is extra wear on top of the game's; confirm it's wanted.
+5. **Lightning Fury depends on Pierce** (a passive, not built; #44). Until it is, the javelin stops at its first collision, so the "two creatures and a wall, three bursts" check waits for Pierce. Ask whether Pierce should be built in the same round.
+6. **Numbers' sources** (CLAUDE.md: never guess): God's Rebuke's 4 → 8.75 eitr is Diablo 2's Charged Strike mana and Lightning Fury's eitr and bolt counts are Diablo 2's (`data/d2-reference/amazon_levels.csv`); the rest (shares, 9 m, 2.5 m, 3 m, 240°, 120°, 65%, 35%, 5 s, 4 s) are Krogon's decisions of 2026-11-29.
+7. **Overlaps to keep an eye on:** Lightning Fury's bolts against the bow tab's Forked Lightning (forks from the struck enemy) and Lightning Strike (still Diablo 2's chain lightning, unchanged so far); Odin's Dance's 360° sweep against Jab (none: Jab is a single-target flurry).
+8. **Each needs** an icon in `tools/make_skill_icons.py` (Lightning Fury has one), its rows in `tools/make_orlog_tables.py`, pure unit-tested rules, one Harmony patch class each with `Safe.Run`/`Safe.Report`, a `docs/mod-compatibility.md` check, a preview of each new look, and training-dummy play-test steps on the phone page.
+9. **One decision round per session** (CLAUDE.md): this may be more than one round. Ask Krogon which skills go first.
 
 ## 5a. Choosing a class: the class stone
 

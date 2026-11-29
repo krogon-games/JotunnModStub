@@ -51,6 +51,7 @@ Nothing play-tested yet.
 24. **2026-11-28: a creature pulled in is stunned briefly on arrival** ("Stunned briefly"): Shackle Shot's 0.6 s stun with its swirls (Dota 2's fail stun, decision 13 of the Snipe and Shackle Shot round); bosses are not stunned (Claude's reading of Shackle Shot's "bosses only slowed": a boss isn't pulled, so it gets nothing). Over the game's stagger and nothing.
 25. **2026-11-28: Rán's Hook looks sea-green** (recommended): the ghost javelin glows sea-green instead of gold, trailing a thin, wet-looking sea-green line back to the thrower's hand, with a little water spray where it hits and along the drag. A preview picture comes first. Over the gold ghost with a gold line and the game's harpoon rope.
 26. **2026-11-28: the preview of the three looks is approved** ("Approved, build it"; `docs/images/spear_skills_preview.png`, drawn by `tools/preview_spear_skills.py`).
+27. **2026-11-29: the next spear round's design, made with ChatGPT, is saved as instructions, not built** ("Don't start building all of that just yet, add it to instructions for the next round/session"): Odin's Dance replaces Fend, God's Rebuke replaces Charged Strike, Lightning Fury is built, and Lightning Bolt gets a sky strike; Krogon's full text and Claude's open points are in `docs/class-design.md` §5b. More skill designs are still coming.
 
 ## Playtest
 
@@ -64,6 +65,7 @@ Nothing play-tested yet.
 
 1. Krogon's play-test; read his marks from the phone page; fix what fails.
 2. Final play-test, then `/handoff`.
+3. Next classes round (new branch from `master`): `docs/class-design.md` §5b (Odin's Dance, God's Rebuke, Lightning Fury, Lightning Bolt's sky strike); ask its open points first.
 
 ## Checks
 
