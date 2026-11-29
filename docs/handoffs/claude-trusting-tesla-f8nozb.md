@@ -4,7 +4,7 @@
 
 ## Stage
 
-Building.
+Waiting for Krogon's playtest (this round's 20 steps and last round's 21).
 
 ## Purpose
 
@@ -16,7 +16,10 @@ Nothing yet.
 
 ## Half-done and known issues
 
-Nothing built yet.
+- **Built 2026-11-29, untested:** Lightning Bolt's sky strike, Lightning Fury and Pierce (detail: `FEATURES.md` → Sky strike, Lightning Fury and Pierce). Tests pass (836); Orlog builds.
+- New patch: `Projectile.OnHit` prefix (`Priority.First`, can skip repeat hits) and finalizer (`Pierce.PassThrough`). New prefabs `Orlog_FurySpear_*` and `Orlog_FuryBolt` (the Dundr projectile, its own flight off).
+- Claude's choices, open to change: the strike's look on every game, its sparks and Fury's flash of light on the thrower's only; a pierced Forked Lightning forks only once; a Fury bolt that misses its target by a hair still hits it; the strike's 0.5 s and 15 m are constants (every game draws the look).
+- Not verified in game: the lightning-strike staff's impact effect is found by name (`StaffThunderBlood`), else the Dundr's; the log names what it found.
 
 ## Decisions
 
@@ -42,16 +45,17 @@ Nothing built yet.
 
 ## Playtest
 
-Not written yet. Last round's 21 steps (`docs/playtests/claude-friendly-feynman-wfriwf.md`, the phone page's first section) are play-tested together with this round's.
+`docs/playtests/claude-trusting-tesla-f8nozb.md`: 20 steps (`sky-1` … `sky-6`, `fury-1` … `fury-8`, `prc-1` … `prc-5`, `ls-1`), also the phone page's second section, under last round's 21 (`docs/playtests/claude-friendly-feynman-wfriwf.md`). Waiting for Krogon.
 
 ## Open questions for Krogon
 
-1. The sky strike's numbers and look, Lightning Fury's details, Pierce's numbers (being asked).
+1. None open; the verdict steps (`ls-1`, `sp-2`) ask for changes.
 
 ## Next steps
 
-1. Ask the open points one skill at a time.
-2. Preview pictures, then build.
+1. Krogon play-tests both rounds (41 steps) from this branch's DLLs; fix what fails here.
+2. Two-player steps for Session 2 at merge (coordinator).
+3. Later round: Odin's Dance and God's Rebuke (`docs/class-design.md` §5b).
 
 ## Checks
 
