@@ -4,7 +4,7 @@
 
 ## Stage
 
-Asking Krogon questions.
+Building.
 
 ## Purpose
 
@@ -38,6 +38,7 @@ Nothing built yet.
 16. **2026-11-29: Lightning Fury's javelin flies at twice a thrown spear's speed** (recommended; Lightning Bolt's), over a normal throw's and Wind Lance's.
 17. **2026-11-29: it flies up to 50 m, then ends with a final burst if it has hit nothing** (recommended; Wind Lance's range and Rán's Hook's reach at level 20), over 30 m.
 18. **2026-11-29: in flight it is Diablo 2's blue-white bolt: the javelin becomes a thick, crackling, flickering blue-white bolt of lightning with no gold and a bright straight trail** (recommended). Replaces decision 9 (Lightning Bolt's gold ghost, thicker).
+19. **2026-11-29: the redrawn preview is approved** ("Approved, build it"; `docs/images/lightning_skills_preview.png`, drawn by `tools/preview_lightning_skills.py`).
 
 ## Playtest
 
