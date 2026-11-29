@@ -1860,6 +1860,9 @@ Diablo 2-style classes in a separate plugin: the Amazon first (group vote, 2026-
 
 ## Changelog
 
+### 2026-11-29
+- **Version bump for Jab, Impale and Rán's Hook (`claude/friendly-feynman-wfriwf`, coordinator):** **Orlog 0.11.0 → 0.12.0** (the three spear skills, the hook's ghost, Impale's slow) and **CraftingOverhaul 0.7.0 → 0.8.0** (Rán's Hook's icon, Poison Javelin's removed) in each `.csproj`, main `.cs` and `Package/manifest.json`; Corruption 0.14.0 unchanged. Everyone and the server need the new build. Merged untested, on Krogon's word: the play-test comes after the next round's skills are built.
+
 ### 2026-11-28 (`claude/friendly-feynman-wfriwf`)
 - **Added (Orlog, C6, #41): Jab, Impale and Rán's Hook.** Jab: hold to thrust at 2.5×, 85% → 142% each, 1 → 3.375 eitr and half the stamina per thrust, gold streak. Impale: one unstoppable thrust at 0.6×, 200% → 437.5%, 3 eitr and double stamina, slows 11% → 63% for 12 s, Diablo 2's chance of double wear, red glow, flash and haze. Rán's Hook replaces Poison Javelin: a sea-green ghost spear that drags a creature within 15 → 50 m to 2 m in front of you and stuns it 0.6 s (a boss pulls you), 75% → 200%, 9 → 13.75 eitr. New icon for Rán's Hook; Poison Javelin's icon removed. Built, untested. `Jab, Impale and Rán's Hook`.
 
