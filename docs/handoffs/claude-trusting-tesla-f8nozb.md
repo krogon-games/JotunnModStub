@@ -55,7 +55,7 @@ Nothing yet.
 
 1. Krogon play-tests both rounds (41 steps) from this branch's DLLs; fix what fails here.
 2. Two-player steps for Session 2 at merge (coordinator).
-3. Later round: Odin's Dance and God's Rebuke (`docs/class-design.md` §5b).
+3. Later round: Odin's Dance and God's Rebuke (`docs/class-design.md` §5b). **Planned 2026-11-29 at Krogon's request, nothing decided:** `docs/plan-odins-dance-gods-rebuke.md` (game facts read from the decompiled game, 18 questions with recommended answers, prototypes, build steps) and the preview `docs/images/odins_dance_gods_rebuke_preview.png` (God's Rebuke's look drawn both ways).
 
 ## Checks
 
