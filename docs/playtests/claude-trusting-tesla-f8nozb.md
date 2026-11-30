@@ -51,3 +51,24 @@ If something looks wrong, tell me what you saw and send `BepInEx/LogOutput.log`:
 **Verdict**
 
 20. [ ] (`ls-1`) Your verdict: how the sky strike, Lightning Fury and Pierce feel and look. Anything to change?
+
+## Last round's steps, played on this branch (2026-11-30)
+
+Jab, Impale and Rán's Hook (`docs/playtests/claude-friendly-feynman-wfriwf.md`, merged untested in PR #108), played by Krogon on this branch's DLLs.
+
+### Your feedback (2026-11-30)
+- `jab-1`, `jab-3` … `jab-5`, `imp-2` … `imp-7`, `hook-1`, `hook-2`, `hook-4` … `hook-7`, `sp-1`: passed.
+- `jab-2`: passed. "This does pass, HOWEVER - the animation loop feels bad. Jab plays out and loops the entire thrust animation from start to finish. And because its going so fast it make the character look super unnatural. The animation should start and end as normal but the inbetween when the play is essentially channeling jab - the animation should loop where the spear is extended at its furthest to the target and short back and forth, like poking repeatedly instead of doing the full swing."
+- `imp-1`: passed. "the red glow is a sphere at the end of the spear. it honestly looks bad. lets change that completely to turning the entire spear to glowing red"
+- `hook-3`: passed. "double stun length"
+- `sp-2` (verdict): failed, "see other notes".
+
+### What changed after the feedback
+- `jab-2`: held Jab now loops the stretch around full reach (short pokes); the thrust starts and ends as normal. Same pace and damage a second as before (one poke per old thrust). Re-test: `rt-jab`.
+- `imp-1`: the whole spear glows red (a see-through red copy of its model over it, and a red light along it); the sphere is gone. Re-test: `rt-imp`.
+- `hook-3`: the stun is 1.2 s (was 0.6 s). Re-test: `rt-hook`.
+
+### Re-test checklist
+1. [ ] (`rt-jab`) Jab on F1, hold right click at the dummy: the first thrust goes out as normal, then the spear **pokes back and forth around full reach** (short pokes, not the whole swing), a damage number on each poke, eitr dropping a little each poke. Let go: the spear comes back as a normal thrust ends. Do the pokes look natural, and is their pace right (they're as frequent as the old thrusts; faster is possible)? A friend watching (later, Session 2) should see the same pokes.
+2. [ ] (`rt-imp`) Impale: during the slow wind-up the **whole spear** glows red, brightening, and fades after the hit; no red ball at the tip.
+3. [ ] (`rt-hook`) Rán's Hook a boar: after the drag it stays stunned (swirls) for about **1.2 s**, twice as long as before.

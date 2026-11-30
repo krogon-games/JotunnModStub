@@ -417,6 +417,40 @@ namespace Orlog.Rules
             return string.Equals(skillId, JabId, StringComparison.OrdinalIgnoreCase) || string.Equals(skillId, ImpaleId, StringComparison.OrdinalIgnoreCase);
         }
 
+        // ------------------------------------------------------------ Jab's held loop (Krogon's play-test, 2026-11-30)
+
+        /// <summary>
+        ///     Jab held: the thrust plays as normal up to full reach, then only the stretch around full reach loops (short pokes
+        ///     back and forth), and the thrust ends as normal on release (Krogon: "the animation should loop where the spear
+        ///     is extended at its furthest to the target and short back and forth, like poking repeatedly instead of doing the
+        ///     full swing"). Each loop goes back this far before the hit's moment (a share of the clip)…
+        /// </summary>
+        public const float JabLoopBefore = 0.12f;
+
+        /// <summary>…from this far past it (the spear just starting to come back).</summary>
+        public const float JabLoopAfter = 0.06f;
+
+        /// <summary>
+        ///     The loop's animation speed against the thrust's: the loop covers a smaller stretch of the clip, so it plays slower
+        ///     to keep the decided pace of thrusts a second (Jab's 2.5× full thrusts, decision 3 of the Jab round): one poke
+        ///     takes as long as one 2.5× thrust did, so damage a second is unchanged.
+        /// </summary>
+        public const float JabLoopSpeedScale = JabLoopBefore + JabLoopAfter;
+
+        /// <summary>
+        ///     Where a held Jab's clip goes next: -1 to let it play on, else the normalised time to jump back to. It jumps once
+        ///     the clip is <see cref="JabLoopAfter" /> past the hit (<paramref name="hitTime" />), back to
+        ///     <see cref="JabLoopBefore" /> before it (never before the clip's start).
+        /// </summary>
+        public static float JabLoopRewind(float time, float hitTime)
+        {
+            if (hitTime <= 0f || time < hitTime + JabLoopAfter)
+            {
+                return -1f;
+            }
+            return Math.Max(0.001f, hitTime - JabLoopBefore);
+        }
+
         public static bool IsImpale(string skillId)
         {
             return string.Equals(skillId, ImpaleId, StringComparison.OrdinalIgnoreCase);

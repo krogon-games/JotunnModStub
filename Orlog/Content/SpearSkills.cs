@@ -133,7 +133,9 @@ namespace Orlog.Content
                 if (c == Player.m_localPlayer)
                 {
                     var shot = Thrusting((Player)c);
-                    return shot != null ? Mathf.Max(0.05f, ValueOf(shot, "speed_pct", 100f) / 100f) : 1f;
+                    float factor = shot != null ? Mathf.Max(0.05f, ValueOf(shot, "speed_pct", 100f) / 100f) : 1f;
+                    // Jab's held pokes keep the pace of 2.5x thrusts over a shorter stretch of the clip (JabLoop).
+                    return shot != null && JabLoop.LocalLooping ? Mathf.Max(0.05f, factor * ActiveSkillRules.JabLoopSpeedScale) : factor;
                 }
                 if (c is Player || !c.InAttack())
                 {
@@ -410,6 +412,11 @@ namespace Orlog.Content
             {
                 var shot = Thrusting(local);
                 int look = shot == null ? 0 : ActiveSkillRules.IsImpale(shot.Skill.Id) ? 2 : 1;
+                // Jab with the skill button still held: every game loops its pokes (JabLoop; Krogon's play-test, 2026-11-30).
+                if (look == 1 && SkillBar.KeyHeld(OrlogConfig.SkillButton.Value))
+                {
+                    look = JabLoop.HeldLook;
+                }
                 if (look != s_lookSent)
                 {
                     s_lookSent = look;
@@ -428,6 +435,16 @@ namespace Orlog.Content
                 if (dress)
                 {
                     dress.Look = look;
+                }
+                // Jab's held loop: on the player's object in every game from the thrust's start, so it sees the hit's moment.
+                var loop = player ? player.GetComponent<JabLoop>() : null;
+                if ((look == 1 || look == JabLoop.HeldLook) && !loop)
+                {
+                    loop = player.gameObject.AddComponent<JabLoop>();
+                }
+                if (loop)
+                {
+                    loop.Held = look == JabLoop.HeldLook;
                 }
             }
         }

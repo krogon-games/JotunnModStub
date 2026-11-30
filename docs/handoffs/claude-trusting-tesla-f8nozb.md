@@ -4,7 +4,7 @@
 
 ## Stage
 
-Waiting for Krogon's playtest (this round's 20 steps and last round's 21).
+Fixing feedback: last round's 21 steps passed (2026-11-30) with three changes, made; their re-test and this round's 20 steps are waiting for Krogon.
 
 ## Purpose
 
@@ -42,10 +42,13 @@ Nothing yet.
 17. **2026-11-29: it flies up to 50 m, then ends with a final burst if it has hit nothing** (recommended; Wind Lance's range and Rán's Hook's reach at level 20), over 30 m.
 18. **2026-11-29: in flight it is Diablo 2's blue-white bolt: the javelin becomes a thick, crackling, flickering blue-white bolt of lightning with no gold and a bright straight trail** (recommended). Replaces decision 9 (Lightning Bolt's gold ghost, thicker).
 19. **2026-11-29: the redrawn preview is approved** ("Approved, build it"; `docs/images/lightning_skills_preview.png`, drawn by `tools/preview_lightning_skills.py`).
+20. **2026-11-30: Jab held loops short pokes around full reach** (his play-test note on `jab-2`: "the animation should start and end as normal but the inbetween when the play is essentially channeling jab - the animation should loop where the spear is extended at its furthest to the target and short back and forth, like poking repeatedly instead of doing the full swing"). Claude's choice, open to change: the pace (and so damage a second) stays that of 2.5× thrusts.
+21. **2026-11-30: Impale's red glow covers the whole spear** (`imp-1`: "the red glow is a sphere at the end of the spear. it honestly looks bad. lets change that completely to turning the entire spear to glowing red").
+22. **2026-11-30: Rán's Hook's stun is doubled, 0.6 s → 1.2 s** (`hook-3`: "double stun length").
 
 ## Playtest
 
-`docs/playtests/claude-trusting-tesla-f8nozb.md`: 20 steps (`sky-1` … `sky-6`, `fury-1` … `fury-8`, `prc-1` … `prc-5`, `ls-1`), also the phone page's second section, under last round's 21 (`docs/playtests/claude-friendly-feynman-wfriwf.md`). Waiting for Krogon.
+`docs/playtests/claude-trusting-tesla-f8nozb.md`: 20 steps (`sky-1` … `sky-6`, `fury-1` … `fury-8`, `prc-1` … `prc-5`, `ls-1`), also the phone page's second section, under last round's 21 (`docs/playtests/claude-friendly-feynman-wfriwf.md`). **2026-11-30:** Krogon played last round's 21 steps on this branch: **all passed**; changes asked on `jab-2`, `imp-1` and `hook-3` (decisions 20-22), made the same day; `sp-2` (verdict) "see other notes". This round's 20 steps not played yet. Re-test steps `rt-jab`, `rt-imp`, `rt-hook` now head the phone page.
 
 ## Open questions for Krogon
 

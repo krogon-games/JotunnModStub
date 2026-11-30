@@ -76,7 +76,8 @@ namespace CraftingOverhaul.Tests
             Assert.Equal(9f, v.Get("RansHook", "mana_cost", 1));
             Assert.Equal(13.75f, v.Get("RansHook", "mana_cost", 20));
             Assert.Equal(2f, v.Get("RansHook", "stop_m", 5));
-            Assert.Equal(0.6f, v.Get("RansHook", "stun_s", 5), 3);
+            // Doubled after Krogon's play-test (2026-11-30, hook-3).
+            Assert.Equal(1.2f, v.Get("RansHook", "stun_s", 5), 3);
             Assert.Equal(20f, v.Get("RansHook", "pull_mps", 5));
             Assert.DoesNotContain("PoisonJavelin", v.SkillIds);
 
@@ -167,9 +168,24 @@ namespace CraftingOverhaul.Tests
             Assert.Contains("75% of the throw's damage", hook);
             Assert.Contains("within 15 m", hook);
             Assert.Contains("2 m in front of you", hook);
-            Assert.Contains("0.6 s", hook);
+            Assert.Contains("1.2 s", hook);
             Assert.Contains("a boss pulls you to it", hook);
             Assert.Contains("50 m", ActiveSkillRules.Describe("RansHook", v, 20, 1f, 25f));
+        }
+    
+        [Fact]
+        public void HeldJabLoopsTheStretchAroundFullReach()
+        {
+            // Krogon's play-test, 2026-11-30: poke back and forth around full reach instead of replaying the whole thrust.
+            Assert.Equal(-1f, ActiveSkillRules.JabLoopRewind(0.40f, 0.45f));
+            Assert.Equal(-1f, ActiveSkillRules.JabLoopRewind(0.50f, 0.45f));
+            Assert.Equal(0.33f, ActiveSkillRules.JabLoopRewind(0.51f, 0.45f), 3);
+            Assert.Equal(0.33f, ActiveSkillRules.JabLoopRewind(0.9f, 0.45f), 3);
+            // A hit near the clip's start never jumps before it; no hit seen yet: no loop.
+            Assert.Equal(0.001f, ActiveSkillRules.JabLoopRewind(0.2f, 0.05f), 3);
+            Assert.Equal(-1f, ActiveSkillRules.JabLoopRewind(0.9f, 0f));
+            // The pace stays the decided one: one poke takes as long as one 2.5x thrust did.
+            Assert.Equal(0.18f, ActiveSkillRules.JabLoopSpeedScale, 3);
         }
     }
 }

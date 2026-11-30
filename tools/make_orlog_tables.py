@@ -226,7 +226,8 @@ NEW_SKILLS = {
         ("reach_m", "m", ("line", 15, 50, "2026-11-28")),
         ("pull_mps", "m/s", ("flat", 20, "2026-11-28")),
         ("stop_m", "m", ("flat", 2, "2026-11-28")),
-        ("stun_s", "s", ("flat", 0.6, "2026-11-28")),
+        # Krogon's play-test, 2026-11-30 (hook-3): "double stun length", 0.6 s -> 1.2 s.
+        ("stun_s", "s", ("flat", 1.2, "2026-11-30")),
     ]),
     # Venom Strike is the user's own skill (2026-11-16, docs/handoffs/claude-magical-babbage-slwwpn.md, decisions 10 and 11):
     # "25% at level 1, 100% at 20"; eitr "7, +0.5 per level" = Plague Javelin's mana. A poison cloud 3 m in every
