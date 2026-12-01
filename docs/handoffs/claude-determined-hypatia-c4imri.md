@@ -20,6 +20,6 @@
 
 **Next steps:** the coordinator adds #110 to `STATUS.md` and the decision to `docs/DECISIONS.md`.
 
-**Checks:** build SKIPPED (docs only); FEATURES.md not needed (nothing built).
+**Checks:** build SKIPPED (docs only, no code changed) · version SKIPPED · multiplayer sync SKIPPED · assets and names SKIPPED · FEATURES.md SKIPPED (nothing built) · in-game: nothing to test.
 
-**Merge notes:** ready to merge: yes (docs only, no play-test needed). No version bump needed. Shares `docs/ROADMAP.md` and `docs/ideas.md` with other branches: keep both sides.
+**Merge notes:** ready to merge: yes (docs only, no play-test needed). No version bump needed. Not behind `master`. No other open branch changes the same files; if `docs/ROADMAP.md` or `docs/ideas.md` clash later, keep both sides.
