@@ -43,3 +43,7 @@ Full brief: [`storage-quests-design.md`](storage-quests-design.md). Build in thi
 - **Chest tiers add slots:** bigger chests per tier (e.g. 4×4, 6×6, 8×8), no change to stack sizes.
 - **Super chest** (unlocked by a quest): deposits sort themselves into nearby chests that already hold that item.
 - **Mistlands bank and vault** (a Dvergr banker recruited by quest): one shared virtual store whose capacity is the base's total chest slots.
+
+## Just for fun
+
+- **Jukebox** (Krogon, 2026-12-01): a buildable piece for the base; a player picks any of the game's songs and it plays for everyone within about 50 m, like the music when you enter a biome or a location. Medium/low priority. → [#110](https://github.com/krogon-games/JotunnModStub/issues/110), with the open questions.
