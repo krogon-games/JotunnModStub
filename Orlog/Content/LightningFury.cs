@@ -29,8 +29,13 @@ namespace Orlog.Content
         private const string BoltPrefabName = "Orlog_FuryBolt";
         /// <summary>Speed of a bolt where the Dundr staff's own isn't found (m/s).</summary>
         private const float FallbackBoltSpeed = 40f;
-        /// <summary>Half the width of a bolt: it strikes any creature this close to its line.</summary>
-        private const float BoltRadius = 0.35f;
+        /// <summary>
+        ///     Half the width of a bolt: it strikes any creature this close to its line. 1 m since Krogon's play-test of
+        ///     2026-12-03 (ls-1: ten dummies like bowling pins, "some of the dummies wouldnt get hit at all over the course of 10
+        ///     shots or so. Needs better detection or wider arc to hit more nearby enemies"); it was 0.35 m, an arrow's width.
+        ///     A bolt now sweeps a 2 m wide path, so bolts through a pack catch the creatures beside their line too.
+        /// </summary>
+        private const float BoltRadius = 1f;
 
         private static GameObject s_boltPrefab;
         private static float s_boltSpeed = FallbackBoltSpeed;
@@ -178,7 +183,8 @@ namespace Orlog.Content
             {
                 Fire(owner, point, s_candidates[i], struck, lightning, range);
             }
-            Jotunn.Logger.LogInfo($"Orlog: Lightning Fury burst (rank {tag.Level}){(struck ? " on " + struck.m_name : "")}: {targets.Count} bolt(s) " +
+            Jotunn.Logger.LogInfo($"Orlog: Lightning Fury burst (rank {tag.Level}){(struck ? " on " + struck.m_name : "")}: {targets.Count} bolt(s) at " +
+                                  $"{targets.Count} of {s_candidates.Count} enemies near, " +
                                   $"(up to {bolts}, enemies within {radius:0} m), each {v.Get(Id, "bolt_damage_pct", tag.Level):0}% of the throw " +
                                   $"{tag.ShotDamage:0.#} = {lightning:0.#} lightning.");
         }
@@ -334,6 +340,7 @@ namespace Orlog.Content
                     return;
                 }
                 m_done = true;
+                Jotunn.Logger.LogInfo($"Orlog: Lightning Fury bolt at {(Target ? Target.m_name : "?")}: flew {m_travelled:0.#} m, struck {m_hit.Count}.");
                 var view = GetComponent<ZNetView>();
                 if (Networked && view && view.IsValid() && view.IsOwner() && ZNetScene.instance)
                 {

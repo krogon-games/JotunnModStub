@@ -72,3 +72,26 @@ Jab, Impale and Rán's Hook (`docs/playtests/claude-friendly-feynman-wfriwf.md`,
 1. [ ] (`rt-jab`) Jab on F1, hold right click at the dummy: the first thrust goes out as normal, then the spear **pokes back and forth around full reach** (short pokes, not the whole swing), a damage number on each poke, eitr dropping a little each poke. Let go: the spear comes back as a normal thrust ends. Do the pokes look natural, and is their pace right (they're as frequent as the old thrusts; faster is possible)? A friend watching (later, Session 2) should see the same pokes.
 2. [ ] (`rt-imp`) Impale: during the slow wind-up the **whole spear** glows red, brightening, and fades after the hit; no red ball at the tip.
 3. [ ] (`rt-hook`) Rán's Hook a boar: after the drag it stays stunned (swirls) for about **1.2 s**, twice as long as before.
+
+## Play-test of this round and the re-tests (2026-12-03)
+
+### Your feedback (2026-12-03)
+- `sky-1` … `sky-5`, `fury-2` … `fury-8`, `prc-1` … `prc-5`, `rt-hook`: passed.
+- `rt-imp`: passed. "Impale looks amazing now, good."
+- `fury-1`: passed. "skill passes. but pressing F2 brings up the game stats window again."
+- `fury-6`: passed. "yes, works"
+- `sky-6`: passed. "the camera shake happens at the wrong time. it triggers when the javelin gets thrown, not when the bolt hits the ground or enemies."
+- `rt-jab`: not marked. "It doesnt feel like the new jab pokes back and forth around full reach. it actually looks like the animation is still looping in full, but its now faster? i could be wrong. there must be a better way to maybe record it for you to see?"
+- `ls-1` (verdict): not marked. "Lightning fury pierce or bolts that get shot at nearby enemies needs a wider cone of detection. I have placed around 10 dummies, thinking they will all get hit if i hit the middle one thats at the front (imagine a bowling pin set up) and some of the dummies wouldnt get hit at all over the course of 10 shots or so. Needs better detection or wider arc to hit more nearby enemies."
+
+### What changed after the feedback
+- **F2** (`fury-1`): the old fix put the game's network panel back through a field Valheim 1.0.30 removed, so it had switched itself off. Now the panel's update is skipped on the frame F2 goes down (no field needed); Ctrl+F2 still opens it.
+- **Camera shake** (`sky-6`): the javelin's own hit (the game's Dundr lightning impact, added to Lightning Bolt's hit) carries the game's camera shaker, so it shook at the hit, right after the throw. Lightning Bolt's hit now uses a copy of that impact without the shaker; only the sky strike shakes. (Cause read from the game's code, not seen: the log says "camera shake taken off for Lightning Bolt's hit" if the impact had one.)
+- **Jab's loop** (`rt-jab`): most likely it never started. At Jab's speed the hit comes while the animator is still blending into the thrust, and the loop only looked at the state it was in, not the one it was going to. It now checks both. The log now says what the loop did on each held thrust ("the thrust's hit comes at 0.43 of its clip…", "Jab held: 1 pokes…", or why it didn't loop), so `BepInEx/LogOutput.log` after one held Jab shows exactly what happened.
+- **Lightning Fury's bolts** (`ls-1`): each bolt now strikes everything within 1 m of its line (a 2 m wide path; it was 0.35 m, an arrow's width), so bolts through a pack also catch the creatures beside them. Also: the number of bolts per burst is rank + 1 (your design: 6 at rank 5, 21 at rank 20), so with 10 dummies at rank 5 only the 6 nearest are aimed at. The log lists each burst ("6 bolts at 6 of 10 enemies near") and each bolt ("flew 7.2 m, struck 3").
+
+### Re-test checklist
+1. [ ] (`rt2-f2`) With a class, press F2 (a skill slot): the game's stats window doesn't open. Ctrl+F2 opens it.
+2. [ ] (`rt2-shake`) Lightning Bolt at a dummy 10 m away: no shake when the javelin hits; the camera shakes when the bolt from the sky strikes, half a second later.
+3. [ ] (`rt2-jab`) Hold Jab at the dummy for 3–4 seconds, then send `BepInEx/LogOutput.log`. Do you see short pokes around full reach now?
+4. [ ] (`rt2-fury`) Your bowling-pin set-up of 10 dummies, `orlog_skill LightningFury 19` (rank 20, 21 bolts): every dummy is hit on most throws. At rank 5 (6 bolts), more dummies are hit than before (bolts catch their neighbours).

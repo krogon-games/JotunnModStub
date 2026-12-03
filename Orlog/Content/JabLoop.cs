@@ -41,6 +41,8 @@ namespace Orlog.Content
         private int m_state;
         private float m_hitTime = -1f;
         private int m_pokes;
+        private bool m_heldThisThrust;
+        private bool m_reportedNoHit;
 
         private void Awake()
         {
@@ -58,8 +60,10 @@ namespace Orlog.Content
             }
             for (int layer = 0; layer < m_animator.layerCount; layer++)
             {
-                var info = m_animator.GetCurrentAnimatorStateInfo(layer);
-                if (info.tagHash != Humanoid.s_animatorTagAttack)
+                // At Jab's speed the hit can come while the animator is still blending into the thrust: then the thrust is
+                // the state it is going to, not the one it is in (the game's own InAttack checks both). Krogon's re-test,
+                // 2026-12-03: the loop never started ("it actually looks like the animation is still looping in full").
+                if (!AttackState(layer, out var info))
                 {
                     continue;
                 }
@@ -70,9 +74,34 @@ namespace Orlog.Content
                     m_state = info.fullPathHash;
                     m_hitTime = t;
                     m_pokes = 0;
+                    m_reportedNoHit = false;
+                    if (m_character == Player.m_localPlayer)
+                    {
+                        Jotunn.Logger.LogInfo($"Orlog: Jab: the thrust's hit comes at {t:0.00} of its clip (animator layer {layer}); held, it loops from {Mathf.Max(0f, t - ActiveSkillRules.JabLoopBefore):0.00} to {t + ActiveSkillRules.JabLoopAfter:0.00}.");
+                    }
                 }
                 return;
             }
+            if (m_character == Player.m_localPlayer)
+            {
+                Jotunn.Logger.LogInfo("Orlog: Jab: the thrust's hit came, but no animator layer was in or entering an attack; it can't loop.");
+            }
+        }
+
+        /// <summary>The attack state on a layer: the one it is in, or the one it is blending into.</summary>
+        private bool AttackState(int layer, out AnimatorStateInfo info)
+        {
+            info = m_animator.GetCurrentAnimatorStateInfo(layer);
+            if (info.tagHash == Humanoid.s_animatorTagAttack)
+            {
+                return true;
+            }
+            if (m_animator.IsInTransition(layer))
+            {
+                info = m_animator.GetNextAnimatorStateInfo(layer);
+                return info.tagHash == Humanoid.s_animatorTagAttack;
+            }
+            return false;
         }
 
         private void Update()
@@ -91,17 +120,33 @@ namespace Orlog.Content
         private void Step()
         {
             bool local = m_character && m_character == Player.m_localPlayer;
+            if (local && Held)
+            {
+                m_heldThisThrust = true;
+            }
             if (!m_animator || m_layer < 0 || m_layer >= m_animator.layerCount)
             {
                 if (local)
                 {
                     LocalLooping = false;
+                    // Held through a whole thrust that never noted its hit: say so once (for the log Krogon sends).
+                    if (m_heldThisThrust && !Held && !m_reportedNoHit && m_character is Humanoid h && !h.InAttack())
+                    {
+                        m_reportedNoHit = true;
+                        m_heldThisThrust = false;
+                        Jotunn.Logger.LogInfo("Orlog: Jab: a held thrust ended without its hit being noted, so it didn't loop.");
+                    }
                 }
                 return;
             }
-            var info = m_animator.GetCurrentAnimatorStateInfo(m_layer);
-            if (info.fullPathHash != m_state || info.tagHash != Humanoid.s_animatorTagAttack)
+            bool inState = AttackState(m_layer, out var info) && info.fullPathHash == m_state;
+            if (!inState)
             {
+                if (local && m_pokes == 0 && m_heldThisThrust)
+                {
+                    Jotunn.Logger.LogInfo("Orlog: Jab: the thrust ended before it looped (released, or the clip left the thrust).");
+                }
+                m_heldThisThrust = false;
                 // The thrust is over (or another attack began): a new thrust notes its own hit.
                 m_hitTime = -1f;
                 m_layer = -1;
@@ -116,7 +161,7 @@ namespace Orlog.Content
                 // The first thrust plays at Jab's speed; the pokes after it at the loop's (ActiveSkillRules.JabLoopSpeedScale).
                 LocalLooping = Held && m_pokes > 0;
             }
-            if (!Held || m_animator.IsInTransition(m_layer))
+            if (!Held)
             {
                 return;
             }
@@ -133,7 +178,7 @@ namespace Orlog.Content
             }
             m_animator.Play(m_state, m_layer, back);
             m_pokes++;
-            if (local && m_pokes % 10 == 0)
+            if (local && (m_pokes == 1 || m_pokes % 10 == 0))
             {
                 Jotunn.Logger.LogInfo($"Orlog: Jab held: {m_pokes} pokes in this thrust.");
             }

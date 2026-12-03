@@ -45,10 +45,13 @@ Nothing yet.
 20. **2026-11-30: Jab held loops short pokes around full reach** (his play-test note on `jab-2`: "the animation should start and end as normal but the inbetween when the play is essentially channeling jab - the animation should loop where the spear is extended at its furthest to the target and short back and forth, like poking repeatedly instead of doing the full swing"). Claude's choice, open to change: the pace (and so damage a second) stays that of 2.5× thrusts.
 21. **2026-11-30: Impale's red glow covers the whole spear** (`imp-1`: "the red glow is a sphere at the end of the spear. it honestly looks bad. lets change that completely to turning the entire spear to glowing red").
 22. **2026-11-30: Rán's Hook's stun is doubled, 0.6 s → 1.2 s** (`hook-3`: "double stun length").
+23. **2026-12-03: Lightning Fury's bolts catch more of a pack** (`ls-1`: "needs a wider cone of detection … Needs better detection or wider arc to hit more nearby enemies"). Claude's choice of how, open to change: each bolt strikes everything within 1 m of its line (was 0.35 m); the bolt count stays the design's rank + 1.
 
 ## Playtest
 
 `docs/playtests/claude-trusting-tesla-f8nozb.md`: 20 steps (`sky-1` … `sky-6`, `fury-1` … `fury-8`, `prc-1` … `prc-5`, `ls-1`), also the phone page's second section, under last round's 21 (`docs/playtests/claude-friendly-feynman-wfriwf.md`). **2026-11-30:** Krogon played last round's 21 steps on this branch: **all passed**; changes asked on `jab-2`, `imp-1` and `hook-3` (decisions 20-22), made the same day; `sp-2` (verdict) "see other notes". This round's 20 steps not played yet. Re-test steps `rt-jab`, `rt-imp`, `rt-hook` now head the phone page.
+
+**2026-12-03:** this round's 20 steps: all marked passed except the verdict (`ls-1`, a note: Fury's bolts should catch more of a pack); `rt-imp` and `rt-hook` passed; `rt-jab` not marked (the loop didn't seem to work). Notes on F2 (the stats window opens again) and the shake (at the hit, not the strike). All four fixed the same day (decision 23 for Fury); re-test steps `rt2-f2`, `rt2-shake`, `rt2-jab`, `rt2-fury` on the phone page.
 
 ## Open questions for Krogon
 

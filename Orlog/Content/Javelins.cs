@@ -129,7 +129,9 @@ namespace Orlog.Content
             if (variant == Variant.Bolt)
             {
                 // Bursts with the game's lightning on impact (decision 12): the lightning staff's hit, as Forked Lightning's.
-                AddHitEffects(projectile, "StaffLightning");
+                // Without the impact's camera shake: the sky strike shakes, not the hit before it (Krogon's play-test,
+                // 2026-12-03, sky-6: "it triggers when the javelin gets thrown, not when the bolt hits").
+                AddHitEffects(projectile, "StaffLightning", true);
                 // It waits there for the sky strike (Krogon, 2026-11-29, decision 7), then fades.
                 projectile.m_stayTTL = BoltStaySeconds;
             }
@@ -149,7 +151,7 @@ namespace Orlog.Content
             return prefab;
         }
 
-        private static void AddHitEffects(Projectile projectile, string item)
+        private static void AddHitEffects(Projectile projectile, string item, bool withoutShake = false)
         {
             var prefab = PrefabManager.Cache.GetPrefab<GameObject>(item) ?? (ObjectDB.instance ? ObjectDB.instance.GetItemPrefab(item) : null);
             var other = prefab ? prefab.GetComponent<ItemDrop>()?.m_itemData.m_shared.m_attack.m_attackProjectile : null;
@@ -160,8 +162,58 @@ namespace Orlog.Content
                 return;
             }
             var list = new List<EffectList.EffectData>(projectile.m_hitEffects?.m_effectPrefabs ?? new EffectList.EffectData[0]);
-            list.AddRange(effects.m_effectPrefabs);
+            foreach (var e in effects.m_effectPrefabs)
+            {
+                list.Add(withoutShake ? WithoutShake(e) : e);
+            }
             projectile.m_hitEffects = new EffectList { m_effectPrefabs = list.ToArray() };
+        }
+
+        private static readonly Dictionary<string, GameObject> s_calm = new Dictionary<string, GameObject>();
+
+        /// <summary>
+        ///     An effect without its camera shake (the game's <c>CamShaker</c>): a copy of its prefab with the shaker taken off,
+        ///     made once per prefab. Effects with no shaker are used as they are.
+        /// </summary>
+        private static EffectList.EffectData WithoutShake(EffectList.EffectData data)
+        {
+            var prefab = data?.m_prefab;
+            if (!prefab || !prefab.GetComponentInChildren<CamShaker>(true))
+            {
+                return data;
+            }
+            if (!s_calm.TryGetValue(prefab.name, out var calm) || !calm)
+            {
+                calm = PrefabManager.Instance.CreateClonedPrefab("Orlog_Calm_" + prefab.name, prefab);
+                foreach (var shaker in calm.GetComponentsInChildren<CamShaker>(true))
+                {
+                    Object.DestroyImmediate(shaker);
+                }
+                if (calm.GetComponent<ZNetView>())
+                {
+                    PrefabManager.Instance.AddPrefab(new CustomPrefab(calm, true));
+                    if (ZNetScene.instance)
+                    {
+                        PrefabManager.Instance.RegisterToZNetScene(calm);
+                    }
+                }
+                s_calm[prefab.name] = calm;
+                Jotunn.Logger.LogInfo($"Orlog: {prefab.name}'s camera shake taken off for Lightning Bolt's hit (the sky strike shakes instead).");
+            }
+            return new EffectList.EffectData
+            {
+                m_prefab = calm,
+                m_enabled = data.m_enabled,
+                m_variant = data.m_variant,
+                m_attach = data.m_attach,
+                m_follow = data.m_follow,
+                m_inheritParentRotation = data.m_inheritParentRotation,
+                m_inheritParentScale = data.m_inheritParentScale,
+                m_multiplyParentVisualScale = data.m_multiplyParentVisualScale,
+                m_randomRotation = data.m_randomRotation,
+                m_scale = data.m_scale,
+                m_childTransform = data.m_childTransform
+            };
         }
 
         /// <summary>The ghost copy of a spear's throw projectile for a skill (made now if it is missing), or null.</summary>
