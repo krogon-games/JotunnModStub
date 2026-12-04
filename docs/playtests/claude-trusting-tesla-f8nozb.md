@@ -95,3 +95,8 @@ Jab, Impale and Rán's Hook (`docs/playtests/claude-friendly-feynman-wfriwf.md`,
 2. [ ] (`rt2-shake`) Lightning Bolt at a dummy 10 m away: no shake when the javelin hits; the camera shakes when the bolt from the sky strikes, half a second later.
 3. [ ] (`rt2-jab`) Hold Jab at the dummy for 3–4 seconds, then send `BepInEx/LogOutput.log`. Do you see short pokes around full reach now?
 4. [ ] (`rt2-fury`) Your bowling-pin set-up of 10 dummies, `orlog_skill LightningFury 19` (rank 20, 21 bolts): every dummy is hit on most throws. At rank 5 (6 bolts), more dummies are hit than before (bolts catch their neighbours).
+
+### Re-test (2026-12-04)
+- `rt2-f2`, `rt2-shake`, `rt2-fury`, `rt2-jab`: passed. Krogon: "i think everything is good".
+- **From his log (`LogOutput.log`, build `claude/trusting-tesla-f8nozb 55784c8`), checked by Claude:** no errors from our mods; "fx_lightningstaffprojectile_hit's camera shake taken off for Lightning Bolt's hit" (the shake's cause confirmed); "F2 is a skill slot key: the game's network panel stays shut"; Fury at rank 20 sent 9 bolts at the 9 dummies within 9 m.
+- **Jab's loop, from the log:** it now finds the thrust's hit (at 0.87 of the clip), but it waits until 0.93 to send the spear back, and the game has already started ending the thrust by then: in about 40 held thrusts it looped once ("Jab held: 1 pokes"), every other one "ended before it looped". So what passed is still mostly the full thrust repeated.
