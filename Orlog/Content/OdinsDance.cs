@@ -34,6 +34,16 @@ namespace Orlog.Content
         private static Attack s_atgeirSpin;
         private static bool s_looked;
 
+        /// <summary>
+        ///     The player is spinning in Odin's Dance now: no running (the game lets a player run during an attack; the dance
+        ///     walks at 65%, Krogon 2026-12-04, decision 20).
+        /// </summary>
+        public static bool Spinning(Player player)
+        {
+            var shot = player && player.InAttack() ? SkillButton.For(player.m_currentAttack) : null;
+            return shot != null && ActiveSkillRules.IsOdinsDance(shot.Skill.Id);
+        }
+
         /// <summary>The bronze atgeir's secondary attack (the game's spin), or null.</summary>
         public static Attack AtgeirSpin()
         {

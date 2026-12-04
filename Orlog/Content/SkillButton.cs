@@ -101,7 +101,7 @@ namespace Orlog.Content
                 {
                     Apply(__instance, ref attack, ref attackHold, ref secondaryAttack, ref secondaryAttackHold, ref block, ref blockHold);
                     // A crossbow's Strafe stream: no running, as with a drawn bow (Krogon, 2026-11-17).
-                    if (Strafe.NoRunning)
+                    if (Strafe.NoRunning || OdinsDance.Spinning(__instance))
                     {
                         run = false;
                     }
