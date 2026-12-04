@@ -189,7 +189,7 @@ namespace Orlog.Content
             m_pokes++;
             if (local && (m_pokes == 1 || m_pokes % 10 == 0))
             {
-                Jotunn.Logger.LogInfo($"Orlog: Jab held: {m_pokes} pokes in this thrust.");
+                Jotunn.Logger.LogInfo($"Orlog: Jab held: {m_pokes} pokes in this thrust (animation speed {m_animator.speed:0.00}).");
             }
         }
 

@@ -208,6 +208,16 @@ namespace Orlog.Content
                     {
                         return;
                     }
+                    // The game's hit pause (CharacterAnimEvent.FreezeFrame) holds the animator at 0.0001 and then puts back the
+                    // speed it saved, which already carries our factor. Leave the pause alone and don't remember it, so the
+                    // restored speed is recognised as ours and not multiplied again. Before Jab's held loop each thrust hit
+                    // once and the next thrust's clip reset the speed; with 10+ pokes in one clip the factor compounded on
+                    // every poke (Krogon, 2026-12-04: "the pokes start really fast, and then slow down exponentially ... it
+                    // was starting to hitch the game as well").
+                    if (ActiveSkillRules.IsHitPause(__instance.m_animator.speed))
+                    {
+                        return;
+                    }
                     float factor = Factor(c);
                     float lastSet = slow ? slow.LastSet : s_lastSet;
                     float lastFactor = slow ? slow.LastFactor : s_lastFactor;

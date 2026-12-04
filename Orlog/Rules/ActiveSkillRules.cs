@@ -474,6 +474,12 @@ namespace Orlog.Rules
         ///     the factor it was set with. When the speed is still what was last set for the same factor nothing changes;
         ///     when the factor changed (Jab to Impale) the old one is taken back off first; any other value is a new base.
         /// </summary>
+        /// <summary>The game's hit pause: <c>CharacterAnimEvent.FreezeFrame</c> sets the animator's speed to 0.0001 (below 0.01 counts as paused).</summary>
+        public static bool IsHitPause(float animatorSpeed)
+        {
+            return animatorSpeed < 0.01f;
+        }
+
         public static float ThrustAnimSpeed(float current, float lastSet, float lastFactor, float factor)
         {
             if (factor <= 0f)

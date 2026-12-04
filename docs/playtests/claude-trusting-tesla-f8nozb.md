@@ -106,3 +106,10 @@ Jab, Impale and Rán's Hook (`docs/playtests/claude-friendly-feynman-wfriwf.md`,
 
 ### Re-test checklist
 1. [ ] (`rt3-jab`) Hold Jab at the dummy for 3–4 seconds: after the first thrust, short pokes around full reach while you hold; let go and the thrust ends normally. Send `BepInEx/LogOutput.log`: it should now say "Jab held: 1 pokes", "Jab held: 10 pokes" and so on, not "the thrust ended before it looped".
+
+### Re-test of the loop (2026-12-04, later)
+- `rt3-jab`, Krogon: "the pokes start really fast, and then slow down exponentially. there seems to be a bug of some kind. it was starting to hitch the game as well." His log: the loop now runs (10–19 pokes each hold).
+- **Cause (found in our code):** each poke's hit triggers the game's short hit pause, which then puts back the speed it saved; our speed code took that restored speed (already ×2.5, later ×0.45) as a new base and multiplied it again, so the speed compounded every poke. Fixed: the pause is left alone. Unit-tested over 15 hits in a row.
+
+### Re-test checklist
+1. [ ] (`rt4-jab`) Hold Jab for 3–4 seconds: short pokes at a **steady** pace from start to end, no hitching. Send the log: each "Jab held: N pokes" line shows "animation speed", which should stay the same (about 0.45). Say whether the pace feels right.

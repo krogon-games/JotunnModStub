@@ -189,5 +189,40 @@ namespace CraftingOverhaul.Tests
             // The pace stays the decided one: one poke takes as long as one 2.5x thrust did.
             Assert.Equal(0.18f, ActiveSkillRules.JabLoopSpeedScale, 3);
         }
+    
+        [Fact]
+        public void TheHitPauseNeverCompoundsTheThrustSpeed()
+        {
+            // Krogon, 2026-12-04: held Jab's pokes sped up, then slowed down more and more. Simulate a clip with many hits:
+            // each hit pauses the animator (0.0001), then the game puts back the speed it saved before the pause.
+            float factor = 2.5f, lastSet = -1f, lastFactor = 1f, speed = 1f;
+            speed = ActiveSkillRules.ThrustAnimSpeed(speed, lastSet, lastFactor, factor);
+            lastSet = speed;
+            lastFactor = factor;
+            for (int hit = 0; hit < 15; hit++)
+            {
+                float saved = speed;
+                speed = 0.0001f;
+                Assert.True(ActiveSkillRules.IsHitPause(speed)); // the patch leaves the pause alone, remembering nothing
+                speed = saved;                                    // the game restores it
+                speed = ActiveSkillRules.ThrustAnimSpeed(speed, lastSet, lastFactor, factor);
+                lastSet = speed;
+            }
+            Assert.Equal(2.5f, speed, 3);
+            // The loop's own factor change (2.5 -> 0.45) applies once, not per poke.
+            float loop = factor * ActiveSkillRules.JabLoopSpeedScale;
+            speed = ActiveSkillRules.ThrustAnimSpeed(speed, lastSet, lastFactor, loop);
+            lastSet = speed;
+            lastFactor = loop;
+            for (int hit = 0; hit < 15; hit++)
+            {
+                float saved = speed;
+                speed = saved;
+                speed = ActiveSkillRules.ThrustAnimSpeed(speed, lastSet, lastFactor, loop);
+                lastSet = speed;
+            }
+            Assert.Equal(0.45f, speed, 3);
+            Assert.False(ActiveSkillRules.IsHitPause(0.45f));
+        }
     }
 }

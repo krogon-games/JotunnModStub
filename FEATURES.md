@@ -1894,6 +1894,7 @@ Diablo 2-style classes in a separate plugin: the Amazon first (group vote, 2026-
 ## Changelog
 
 ### 2026-12-04 (`claude/trusting-tesla-f8nozb`)
+- **Fixed (Orlog): Jab's held pokes sped up, then slowed down more and more, and hitched the game** (Krogon's re-test; the loop itself now ran, 10–19 pokes a hold). The game's hit pause (`CharacterAnimEvent.FreezeFrame`) restores the speed it saved, which already carried Jab's factor, and `SpearSkills.ThrustSpeed` multiplied it in again on every poke. The `CustomFixedUpdate` postfix now leaves the pause alone (no change to the patch targets). The log's "Jab held: N pokes" line shows the animation speed, which should stay steady (about 0.45)
 - **Re-tested (Orlog): F2, the strike's shake, Lightning Fury's wider bolts and Jab all passed** (Krogon, single player); his log confirms the shake's cause and the F2 fix. **Fixed from the log:** Jab's held loop sends the spear back 2% of the clip after the hit (was 6%, by which time the game had ended the thrust), or as soon as the game starts ending the thrust after the hit. Re-test pending
 
 ### 2026-12-03 (`claude/trusting-tesla-f8nozb`)
