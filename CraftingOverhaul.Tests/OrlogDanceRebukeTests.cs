@@ -37,5 +37,36 @@ namespace CraftingOverhaul.Tests
                 Assert.InRange(a, -0.5f, 1f);
             }
         }
+
+        /// <summary>A clip whose hips turn 720 degrees evenly over its time: the loop starts one turn behind "now".</summary>
+        [Fact]
+        public void TheSpinLoopsOneWholeTurnAroundTheHit()
+        {
+            int n = 101;
+            var times = new float[n];
+            var yaws = new float[n];
+            for (int i = 0; i < n; i++)
+            {
+                times[i] = i / 100f;
+                yaws[i] = 720f * times[i];
+            }
+            // Hit at 0.5; at 0.8 the hips stand at 576 degrees: a turn behind is 216 degrees, at 0.3.
+            float from = ActiveSkillRules.SpinLoopStart(times, yaws, 81, 0.5f, 0.8f, 576f, 0.02f);
+            Assert.Equal(0.3f, from, 3);
+            // Not yet past the hit (plus the margin): no loop.
+            Assert.Equal(-1f, ActiveSkillRules.SpinLoopStart(times, yaws, 51, 0.5f, 0.51f, 367.2f, 0.02f));
+            // Just past the hit: a turn behind 396 degrees is 36, near the clip's start.
+            Assert.Equal(0.05f, ActiveSkillRules.SpinLoopStart(times, yaws, 56, 0.5f, 0.55f, 396f, 0.02f), 3);
+            // A clip that turns less than a whole circle before "now": nothing to loop to.
+            Assert.Equal(-1f, ActiveSkillRules.SpinLoopStart(times, yaws, 56, 0.5f, 0.55f, 300f, 0.02f));
+            // A spin the other way (negative yaw) works the same.
+            for (int i = 0; i < n; i++)
+            {
+                yaws[i] = -yaws[i];
+            }
+            Assert.Equal(0.3f, ActiveSkillRules.SpinLoopStart(times, yaws, 81, 0.5f, 0.8f, -576f, 0.02f), 3);
+            // Never a moment after the hit.
+            Assert.Equal(-1f, ActiveSkillRules.SpinLoopStart(times, yaws, 81, 0.1f, 0.8f, -576f, 0.02f));
+        }
     }
 }

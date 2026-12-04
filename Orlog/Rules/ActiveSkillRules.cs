@@ -447,6 +447,64 @@ namespace Orlog.Rules
         /// </summary>
         public const float OdinsDanceAngle = 360f;
 
+        // ------------------------------------------------------------ Odin's Dance channelled (decisions 19-21)
+
+        /// <summary>
+        ///     Odin's Dance held loops one full turn of the spin's clip (Krogon, 2026-12-04, decision 19: "the character does the
+        ///     initial windup of the spin, and then continues spinning as long as the right click is pressed down"). The clip's
+        ///     turn is read as it plays: <paramref name="times" /> and <paramref name="yaws" /> are the first
+        ///     <paramref name="count" /> samples of this pass (the clip's normalised time and the hips' turn about the body,
+        ///     unwrapped, degrees), the hit comes at <paramref name="hitTime" />, and the clip is now at <paramref name="now" />
+        ///     with the hips at <paramref name="nowYaw" />. Once the clip is at least <paramref name="minAfter" /> past the hit,
+        ///     the loop jumps back to the latest moment before the hit where the hips stood a whole turn (360°) behind where
+        ///     they are now, so the pose matches and each loop passes the hit once. -1 while there is no such moment yet.
+        /// </summary>
+        public static float SpinLoopStart(float[] times, float[] yaws, int count, float hitTime, float now, float nowYaw, float minAfter)
+        {
+            if (times == null || yaws == null || hitTime < 0f || now < hitTime + minAfter)
+            {
+                return -1f;
+            }
+            int n = Math.Min(count, Math.Min(times.Length, yaws.Length));
+            // The latest such moment before the hit: the shortest loop that still passes the hit (and leaves out the
+            // wind-up wherever the clip allows).
+            int last = 0;
+            while (last + 1 < n && times[last + 1] <= hitTime)
+            {
+                last++;
+            }
+            for (int i = last; i >= 1; i--)
+            {
+                foreach (float turn in new[] { 360f, -360f })
+                {
+                    float target = nowYaw - turn;
+                    float a = yaws[i - 1], b = yaws[i];
+                    if (Math.Abs(b - target) < 1e-4f)
+                    {
+                        return times[i];
+                    }
+                    if ((a - target) * (b - target) <= 0f && Math.Abs(b - a) > 1e-4f)
+                    {
+                        float f = (target - a) / (b - a);
+                        return times[i - 1] + (times[i] - times[i - 1]) * f;
+                    }
+                }
+            }
+            return -1f;
+        }
+
+        /// <summary>
+        ///     When the spin's clip turns less than a full circle round its hit (so <see cref="SpinLoopStart" /> finds nothing),
+        ///     the loop falls back to this stretch round the hit, as Jab's pokes do: back this far before it…
+        /// </summary>
+        public const float SpinLoopBefore = 0.2f;
+
+        /// <summary>…from this far after it.</summary>
+        public const float SpinLoopAfter = 0.2f;
+
+        /// <summary>The shortest stretch past the hit before a loop may jump back (so the hit's own frame plays out).</summary>
+        public const float SpinLoopMinAfter = 0.02f;
+
         // ------------------------------------------------------------ God's Rebuke's bash, drawn by code (decision 13)
 
         /// <summary>
@@ -1024,8 +1082,8 @@ namespace Orlog.Rules
                            $"{N(v.Get(id, "durability_loss_chance", level))}% chance to wear the spear twice as much";
                 case OdinsDanceId:
                     return $"Sweep the spear all round you at {N(v.Get(id, "speed_pct", level) / 100f)}× speed: every enemy within {N(v.Get(id, "radius_m", level))} m, behind you too, " +
-                           $"takes {N(v.Get(id, "weapon_damage_pct", level))}% of the thrust's damage. Hold to keep spinning; each spin costs {N(v.Get(id, "mana_cost", level))} eitr " +
-                           "and a thrust's stamina. Attack-speed bonuses add on top";
+                           $"takes {N(v.Get(id, "weapon_damage_pct", level))}% of the thrust's damage. Hold to keep spinning, walking at {N(v.Get(id, "move_pct", level))}% speed; " +
+                           $"each turn costs {N(v.Get(id, "mana_cost", level))} eitr and a thrust's stamina. Attack-speed bonuses add on top";
                 case GodsRebukeId:
                     return $"Hold to brace behind your shield for up to {N(v.Get(id, "duration_s", level))} s, walking at {N(v.Get(id, "move_pct", level))}% speed through creatures: " +
                            $"hits from the front and sides ({N(v.Get(id, "arc_deg", level))}°) lose {N(v.Get(id, "guard_pct", level))}% of their physical damage. " +

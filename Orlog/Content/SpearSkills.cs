@@ -466,6 +466,11 @@ namespace Orlog.Content
                 {
                     look = JabLoop.HeldLook;
                 }
+                // Odin's Dance held: every game loops its spin (DanceLoop; Krogon's play-test, 2026-12-04, proto-2).
+                else if (look == SpearLook.DanceLook && SkillBar.KeyHeld(OrlogConfig.SkillButton.Value))
+                {
+                    look = DanceLoop.HeldLook;
+                }
                 if (look != s_lookSent)
                 {
                     s_lookSent = look;
@@ -494,6 +499,15 @@ namespace Orlog.Content
                 if (loop)
                 {
                     loop.Held = look == JabLoop.HeldLook;
+                }
+                var dance = player ? player.GetComponent<DanceLoop>() : null;
+                if ((look == SpearLook.DanceLook || look == DanceLoop.HeldLook) && !dance)
+                {
+                    dance = player.gameObject.AddComponent<DanceLoop>();
+                }
+                if (dance)
+                {
+                    dance.Held = look == DanceLoop.HeldLook;
                 }
             }
         }

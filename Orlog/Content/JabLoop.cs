@@ -258,6 +258,11 @@ namespace Orlog.Content
                 {
                     Safe.Run("note Jab's hit moment", loop.OnHit);
                 }
+                var dance = character.GetComponent<DanceLoop>();
+                if (dance)
+                {
+                    Safe.Run("note Odin's Dance's hit moment", dance.OnHit);
+                }
             }
         }
     }

@@ -22,7 +22,7 @@ namespace Orlog.Content
         public static float Twist = 35f;
         /// <summary>How far the body leans in at the full shove, degrees.</summary>
         public static float Lean = 15f;
-        /// <summary>How far the shield arm swings forward at the full shove, degrees.</summary>
+        /// <summary>How far the shield arm swings forward (out from the chest) at the full shove, degrees.</summary>
         public static float Arm = 40f;
 
         private Character m_character;
@@ -81,7 +81,10 @@ namespace Orlog.Content
                 m_spine.rotation = Quaternion.AngleAxis(Twist * a, body.up) * Quaternion.AngleAxis(Lean * Mathf.Max(0f, a), body.right) * m_spine.rotation;
                 if (m_arm)
                 {
-                    m_arm.rotation = Quaternion.AngleAxis(Arm * a, body.up) * m_arm.rotation;
+                    // Forward and up, out from the chest: a negative turn about the body's right axis swings a hanging arm
+                    // forward. (A turn about the up axis swung the shield across the body, towards the player: play-test
+                    // proto-6, 2026-12-04.)
+                    m_arm.rotation = Quaternion.AngleAxis(-Arm * a, body.right) * m_arm.rotation;
                 }
             }
             catch (System.Exception ex)

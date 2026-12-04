@@ -21,7 +21,7 @@ namespace Orlog.Content
         /// <summary>Odin's Dance on the player's network object (<see cref="SpearSkills.LookKey" />).</summary>
         public const int DanceLook = 4;
 
-        /// <summary>0 none, 1 Jab, 2 Impale, 3 Jab held, 4 Odin's Dance (set every frame).</summary>
+        /// <summary>0 none, 1 Jab, 2 Impale, 3 Jab held, 4 Odin's Dance, 5 Odin's Dance held (set every frame).</summary>
         public int Look;
         private int m_trailLook = -1;
 
@@ -74,7 +74,7 @@ namespace Orlog.Content
             }
             if (m_trail)
             {
-                bool dance = Look == DanceLook;
+                bool dance = Look == DanceLook || Look == DanceLoop.HeldLook;
                 if (m_trailLook != (dance ? 1 : 0))
                 {
                     // Odin's Dance: a longer, wider amber-to-red streak that draws the spin's arc; Jab: the thin gold one.

@@ -18,3 +18,26 @@
 5. [ ] (`proto-5`) `spawn Boar`, `spawn Troll`, `orlog_ghostwalk` ("on"): you pass through the boar and the troll; a wall or building still blocks you. `orlog_ghostwalk` again ("off"): creatures block you again.
 6. [ ] (`proto-6`) Shield equipped, third person, side view: `orlog_bashpose` → shield up, pulled back a little, shoved forward hard with the shoulder, back. Does it read as a shield bash? Try `orlog_bashpose 0.4 0.3 35 15 40` (seconds, wind-up share, shoulder twist, lean, arm swing: the defaults) with other numbers; note the ones you like, or what looks wrong.
 7. [ ] (`proto-7`, optional, only if step 2 failed) `orlog_anim atgeir_secondary`: does the spin play on its own? Then `orlog_danceanim battleaxe_secondary` and spin again.
+
+### Your feedback (2026-12-04, phone page and `LogOutput.log`)
+- Steps 1, 3, 4, 5: passed. The log has the numbers: your stagger bar tops out at 0.4 × max health (80 of 200); the atgeir's spin is `atgeir_secondary`, 360°, 3 m, height 1, force ×5, stagger ×6; the spear's thrust 40°, 1.9 m, stamina 8 (bronze).
+- Step 2 (`proto-2`): passed, with a change: "its a similar issue as with jab. it loops the whole animation. What i had in mind is the character does the initial windup of the spin, and then continues spinning as long as the right click is pressed down, channeling. The idea behind this skill is the Whirlwind ability of the barbarian. So i would like it to have movement enabled using the normal player movement controls of W A S D. Movement reduced by 65% when channeling". Asked: 65% of normal speed; per turn 5 eitr and a thrust's stamina.
+- Step 6 (`proto-6`): "the swing of the shield goes towards the player, instead of out towards enemies."
+- Step 7: not needed (the spin plays).
+
+### What changed after the feedback
+- Odin's Dance is channelled: the wind-up once, then one full turn of the spin loops while held (each game measures how far the hips turn and loops exactly one turn round the hit), walking with W A S D at 65%; each turn costs 5 eitr and a thrust's stamina and hits everything in reach once.
+- The bash: the shield arm now swings forward, out from the chest (it swung across the body before).
+
+## Re-test: the channelled dance and the bash (2026-12-04)
+
+**Build:** this branch's newest DLLs (a later commit than the first test's `41b209a`).
+**Phone page:** step ids `dance-1` … `dance-4`, `bash-2`.
+
+1. [ ] (`dance-1`) Odin's Dance on F1, hold right click for a few seconds → the wind-up plays **once**, then you **keep spinning** without restarting the whole animation; let go → the spin finishes and you stop. From the side, watch for a jump or snap once per turn and say if you see one.
+2. [ ] (`dance-2`) While spinning, walk with W A S D → you move in any direction at about two thirds of your normal speed.
+3. [ ] (`dance-3`) Four dummies round you, hold for about 4 turns → each dummy shows a number **every turn**; eitr drops by 5 each turn; with little eitr or stamina the spin stops by itself.
+4. [ ] (`dance-4`) Sprint first, then start the dance → no running while spinning.
+5. [ ] (`bash-2`) Shield equipped, side view, `orlog_bashpose` → the shield now **shoves out forward**, away from you. If it still looks wrong, try `orlog_bashpose 0.4 0.3 -35 15 40` (shoulders the other way) or `orlog_bashpose 0.4 0.3 35 15 -40` (arm the other way) and note the numbers you like.
+
+Send `BepInEx/LogOutput.log` afterwards (the dance writes how it loops: "Odin's Dance channelled: … it loops … the hips turned …°").
