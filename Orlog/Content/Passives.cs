@@ -108,13 +108,13 @@ namespace Orlog.Content
             return passive == null ? null : PassiveRules.Describe(passive, level);
         }
 
-        private static bool Roll(float chance)
+        internal static bool Roll(float chance)
         {
             return PassiveRules.Rolls(chance, Random.value);
         }
 
         /// <summary>With devcommands on (testing), a top-left message for each passive that triggers.</summary>
-        private static void Tell(string text)
+        internal static void Tell(string text)
         {
             if (Terminal.m_cheat && Player.m_localPlayer)
             {

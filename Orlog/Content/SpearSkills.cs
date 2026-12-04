@@ -133,7 +133,9 @@ namespace Orlog.Content
                 if (c == Player.m_localPlayer)
                 {
                     var shot = Thrusting((Player)c);
-                    return shot != null ? Mathf.Max(0.05f, ValueOf(shot, "speed_pct", 100f) / 100f) : 1f;
+                    float factor = shot != null ? Mathf.Max(0.05f, ValueOf(shot, "speed_pct", 100f) / 100f) : 1f;
+                    // Jab's held pokes keep the pace of 2.5x thrusts over a shorter stretch of the clip (JabLoop).
+                    return shot != null && JabLoop.LocalLooping ? Mathf.Max(0.05f, factor * ActiveSkillRules.JabLoopSpeedScaleFor(JabLoop.Pace)) : factor;
                 }
                 if (c is Player || !c.InAttack())
                 {
@@ -203,6 +205,16 @@ namespace Orlog.Content
                 {
                     var c = __instance.m_character;
                     if (!c || !__instance.m_animator || !Tracked(c, out var slow))
+                    {
+                        return;
+                    }
+                    // The game's hit pause (CharacterAnimEvent.FreezeFrame) holds the animator at 0.0001 and then puts back the
+                    // speed it saved, which already carries our factor. Leave the pause alone and don't remember it, so the
+                    // restored speed is recognised as ours and not multiplied again. Before Jab's held loop each thrust hit
+                    // once and the next thrust's clip reset the speed; with 10+ pokes in one clip the factor compounded on
+                    // every poke (Krogon, 2026-12-04: "the pokes start really fast, and then slow down exponentially ... it
+                    // was starting to hitch the game as well").
+                    if (ActiveSkillRules.IsHitPause(__instance.m_animator.speed))
                     {
                         return;
                     }
@@ -300,7 +312,14 @@ namespace Orlog.Content
                 try
                 {
                     var shot = ThrustOf(__instance);
-                    if (shot == null || !ActiveSkillRules.IsImpale(shot.Skill.Id))
+                    if (shot != null && !ActiveSkillRules.IsImpale(shot.Skill.Id))
+                    {
+                        // Jab: its hits without the spear's camera shake (Krogon, 2026-12-04: "the screen shake is really
+                        // annoying. please remove screen shake"; with held pokes the hit's shake came 10+ times a hold).
+                        Calm(__instance);
+                        return;
+                    }
+                    if (shot == null)
                     {
                         return;
                     }
@@ -324,10 +343,42 @@ namespace Orlog.Content
                 Jotunn.Logger.LogInfo($"Orlog: Impale wore the spear twice (durability {__state:0.#} → {weapon.m_durability:0.#}).");
             }
 
-            private static void Finalizer()
+            private static void Finalizer(Attack __instance)
             {
                 s_swing = null;
                 s_wearTwice = false;
+                if (s_calmed != null)
+                {
+                    if (s_calmed.m_weapon?.m_shared != null && s_weaponHit != null)
+                    {
+                        s_calmed.m_weapon.m_shared.m_hitEffect = s_weaponHit;
+                    }
+                    if (s_attackHit != null)
+                    {
+                        s_calmed.m_hitEffect = s_attackHit;
+                    }
+                    s_calmed = null;
+                    s_weaponHit = null;
+                    s_attackHit = null;
+                }
+            }
+
+            private static Attack s_calmed;
+            private static EffectList s_weaponHit;
+            private static EffectList s_attackHit;
+
+            /// <summary>For this swing only: the weapon's and the attack's hit effects without their camera shake (put back after).</summary>
+            private static void Calm(Attack attack)
+            {
+                var shared = attack.m_weapon?.m_shared;
+                s_calmed = attack;
+                s_weaponHit = shared?.m_hitEffect;
+                s_attackHit = attack.m_hitEffect;
+                if (shared != null)
+                {
+                    shared.m_hitEffect = Javelins.WithoutShake(shared.m_hitEffect);
+                }
+                attack.m_hitEffect = Javelins.WithoutShake(attack.m_hitEffect);
             }
         }
 
@@ -410,6 +461,11 @@ namespace Orlog.Content
             {
                 var shot = Thrusting(local);
                 int look = shot == null ? 0 : ActiveSkillRules.IsImpale(shot.Skill.Id) ? 2 : 1;
+                // Jab with the skill button still held: every game loops its pokes (JabLoop; Krogon's play-test, 2026-11-30).
+                if (look == 1 && SkillBar.KeyHeld(OrlogConfig.SkillButton.Value))
+                {
+                    look = JabLoop.HeldLook;
+                }
                 if (look != s_lookSent)
                 {
                     s_lookSent = look;
@@ -428,6 +484,16 @@ namespace Orlog.Content
                 if (dress)
                 {
                     dress.Look = look;
+                }
+                // Jab's held loop: on the player's object in every game from the thrust's start, so it sees the hit's moment.
+                var loop = player ? player.GetComponent<JabLoop>() : null;
+                if ((look == 1 || look == JabLoop.HeldLook) && !loop)
+                {
+                    loop = player.gameObject.AddComponent<JabLoop>();
+                }
+                if (loop)
+                {
+                    loop.Held = look == JabLoop.HeldLook;
                 }
             }
         }

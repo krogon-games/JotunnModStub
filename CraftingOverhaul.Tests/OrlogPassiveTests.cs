@@ -33,7 +33,7 @@ namespace CraftingOverhaul.Tests
         {
             // User 2026-11-11: Diablo 2's chances unchanged (data/d2-reference/amazon_levels.csv, levels 1 and 20).
             var t = Amazon();
-            Assert.Equal(5, t.Passives.Count());
+            Assert.Equal(6, t.Passives.Count());
             Assert.Equal(16f, PassiveRules.Chance(t.Find("CriticalStrike"), 1));
             Assert.Equal(68f, PassiveRules.Chance(t.Find("CriticalStrike"), 20));
             Assert.Equal(18f, PassiveRules.Chance(t.Find("Dodge"), 1));
@@ -42,6 +42,9 @@ namespace CraftingOverhaul.Tests
             Assert.Equal(65f, PassiveRules.Chance(t.Find("Avoid"), 20));
             Assert.Equal(18f, PassiveRules.Chance(t.Find("Evade"), 1));
             Assert.Equal(56f, PassiveRules.Chance(t.Find("Evade"), 20));
+            // Pierce (Krogon, 2026-11-29, decision 12): Diablo 2's 23% -> 85%.
+            Assert.Equal(23f, PassiveRules.Chance(t.Find("Pierce"), 1));
+            Assert.Equal(85f, PassiveRules.Chance(t.Find("Pierce"), 20));
         }
 
         [Fact]

@@ -5,8 +5,11 @@ namespace Orlog.Content
     /// <summary>
     ///     Jab's and Impale's look on the spear (Krogon, 2026-11-28, decisions 7, 15 and 26; <c>docs/images/spear_skills_preview.png</c>),
     ///     on every player's game: each player publishes which spear skill it is thrusting with (<see cref="SpearSkills.Tick" />),
-    ///     and this, on that player's object in every game, dresses the spear's tip: a thin, short gold streak for Jab, a red
-    ///     glow for Impale. Engine parts only (no new art), like the ghost javelin's look.
+    ///     and this, on that player's object in every game, dresses the spear: a thin, short gold streak off the tip for Jab,
+    ///     and for Impale the whole spear glowing red (Krogon's play-test, 2026-11-30, step imp-1: "the red glow is a sphere at
+    ///     the end of the spear. it honestly looks bad. lets change that completely to turning the entire spear to glowing
+    ///     red"): a see-through red copy of the spear's own model laid over it, and a red light along it. Engine parts only (no
+    ///     new art), like the ghost javelin's look.
     /// </summary>
     internal sealed class SpearLook : MonoBehaviour
     {
@@ -21,7 +24,8 @@ namespace Orlog.Content
         private GameObject m_tip;
         private TrailRenderer m_trail;
         private Light m_light;
-        private ParticleSystem m_glow;
+        private Material m_shellMaterial;
+        private readonly System.Collections.Generic.List<Renderer> m_shell = new System.Collections.Generic.List<Renderer>();
         private float m_glowLevel;
 
         private void Awake()
@@ -48,11 +52,7 @@ namespace Orlog.Content
             if (item != m_item)
             {
                 m_item = item;
-                if (m_tip)
-                {
-                    Destroy(m_tip);
-                }
-                m_tip = null;
+                Clear();
                 if (item && Look != 0)
                 {
                     Build(item);
@@ -68,7 +68,7 @@ namespace Orlog.Content
             }
             if (m_trail)
             {
-                m_trail.emitting = Look == 1;
+                m_trail.emitting = Look == 1 || Look == JabLoop.HeldLook;
             }
             // Impale's glow comes up over the slow wind-up and fades after it.
             m_glowLevel = Mathf.MoveTowards(m_glowLevel, Look == 2 ? 1f : 0f, Time.deltaTime * (Look == 2 ? 2.5f : 4f));
@@ -77,13 +77,35 @@ namespace Orlog.Content
                 m_light.intensity = 2.2f * m_glowLevel;
                 m_light.enabled = m_glowLevel > 0.01f;
             }
-            if (m_glow)
+            if (m_shellMaterial)
             {
-                var emission = m_glow.emission;
-                emission.enabled = m_glowLevel > 0.05f;
-                var main = m_glow.main;
-                main.startColor = new Color(Red.r, Red.g, Red.b, 0.55f * m_glowLevel);
+                m_shellMaterial.color = new Color(Red.r, Red.g, Red.b, 0.6f * m_glowLevel);
+                bool show = m_glowLevel > 0.01f;
+                foreach (var r in m_shell)
+                {
+                    if (r && r.enabled != show)
+                    {
+                        r.enabled = show;
+                    }
+                }
             }
+        }
+
+        private void Clear()
+        {
+            if (m_tip)
+            {
+                Destroy(m_tip);
+            }
+            m_tip = null;
+            foreach (var r in m_shell)
+            {
+                if (r)
+                {
+                    Destroy(r.gameObject);
+                }
+            }
+            m_shell.Clear();
         }
 
         /// <summary>The tip: the corner of the spear's drawn bounds farthest from the hand.</summary>
@@ -146,46 +168,82 @@ namespace Orlog.Content
                 m_trail.receiveShadows = false;
                 m_trail.emitting = false;
             }
+            // The light sits at the spear's middle and reaches along all of it.
             var lightHolder = new GameObject("Orlog_SpearGlow");
             lightHolder.transform.SetParent(m_tip.transform, false);
+            lightHolder.transform.position = bounds.center;
             m_light = lightHolder.AddComponent<Light>();
             m_light.type = LightType.Point;
             m_light.color = Red;
-            m_light.range = 1.6f;
+            m_light.range = Mathf.Clamp(bounds.size.magnitude, 1.6f, 3.5f);
             m_light.intensity = 0f;
             m_light.enabled = false;
+            Shell(item, line);
+        }
 
-            var soft = GhostSpearLook.SoftMaterial() ?? line;
-            if (soft)
+        /// <summary>
+        ///     Impale's red: each part of the spear's model drawn again over itself, see-through red and a touch larger, hidden
+        ///     until the glow comes up.
+        /// </summary>
+        private void Shell(GameObject item, Material plain)
+        {
+            if (!plain)
             {
-                var go = new GameObject("Orlog_SpearGlowParticles");
-                go.transform.SetParent(m_tip.transform, false);
-                m_glow = go.AddComponent<ParticleSystem>();
-                m_glow.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-                var main = m_glow.main;
-                main.loop = true;
-                main.startLifetime = 0.25f;
-                main.startSpeed = 0f;
-                main.startSize = 0.35f;
-                main.simulationSpace = ParticleSystemSimulationSpace.Local;
-                main.maxParticles = 20;
-                var emission = m_glow.emission;
-                emission.rateOverTime = 40f;
-                emission.enabled = false;
-                var shape = m_glow.shape;
-                shape.enabled = false;
-                var renderer = go.GetComponent<ParticleSystemRenderer>();
-                renderer.sharedMaterial = soft;
-                renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                m_glow.Play();
+                return;
             }
+            if (!m_shellMaterial)
+            {
+                m_shellMaterial = new Material(plain) { name = "Orlog_ImpaleShell", color = new Color(Red.r, Red.g, Red.b, 0f) };
+            }
+            foreach (var filter in item.GetComponentsInChildren<MeshFilter>())
+            {
+                var source = filter.GetComponent<MeshRenderer>();
+                if (!source || !filter.sharedMesh || filter.gameObject.name.StartsWith("Orlog_"))
+                {
+                    continue;
+                }
+                var go = new GameObject("Orlog_ImpaleShell");
+                go.transform.SetParent(filter.transform, false);
+                go.transform.localScale = Vector3.one * 1.04f;
+                go.AddComponent<MeshFilter>().sharedMesh = filter.sharedMesh;
+                var r = go.AddComponent<MeshRenderer>();
+                var materials = new Material[Mathf.Max(1, filter.sharedMesh.subMeshCount)];
+                for (int i = 0; i < materials.Length; i++)
+                {
+                    materials[i] = m_shellMaterial;
+                }
+                r.sharedMaterials = materials;
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                r.receiveShadows = false;
+                r.enabled = false;
+                m_shell.Add(r);
+            }
+            foreach (var skinned in item.GetComponentsInChildren<SkinnedMeshRenderer>())
+            {
+                if (!skinned.sharedMesh || skinned.gameObject.name.StartsWith("Orlog_"))
+                {
+                    continue;
+                }
+                // A skinned spear (rare): a static copy of its mesh, enough for a glow.
+                var go = new GameObject("Orlog_ImpaleShell");
+                go.transform.SetParent(skinned.transform, false);
+                go.transform.localScale = Vector3.one * 1.04f;
+                go.AddComponent<MeshFilter>().sharedMesh = skinned.sharedMesh;
+                var r = go.AddComponent<MeshRenderer>();
+                r.sharedMaterial = m_shellMaterial;
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                r.enabled = false;
+                m_shell.Add(r);
+            }
+
         }
 
         private void OnDestroy()
         {
-            if (m_tip)
+            Clear();
+            if (m_shellMaterial)
             {
-                Destroy(m_tip);
+                Destroy(m_shellMaterial);
             }
         }
     }

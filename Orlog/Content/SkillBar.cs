@@ -351,55 +351,36 @@ namespace Orlog.Content
         ///     The game's F2 toggles its network-stats panel (<c>ConnectPanel.Update</c>). While F2 is a skill slot key and the
         ///     character has a class, plain F2 is the slot's; Ctrl+F2 still opens the panel (Krogon, 2026-11-15: "We need the
         ///     F1 F2 F3 F4 buttons for skills").
+        ///     <para>
+        ///         Since Krogon's play-test of 2026-12-03 ("pressing F2 brings up the game stats window again"): the panel's
+        ///         update is skipped for the one frame F2 goes down. The first version put the panel's root back after the
+        ///         game toggled it, through <c>ConnectPanel.m_root</c>, which Valheim 1.0.30 removed, so it had switched itself
+        ///         off. Skipping that frame needs no field: the panel only misses one refresh of its numbers.
+        ///     </para>
         /// </summary>
         [HarmonyPatch(typeof(ConnectPanel), nameof(ConnectPanel.Update))]
         private static class NoStatsPanelOnSlotKey
         {
-            // Read by name, not compiled in: Valheim 1.0.30 removed ConnectPanel.m_root, and a compiled-in field that's
-            // gone throws on every frame (play-test 2026-11-26). Without it, F2 opens the panel as well as using the slot.
-            private static readonly System.Reflection.FieldInfo RootField = AccessTools.Field(typeof(ConnectPanel), "m_root");
-            private static bool s_reported;
+            private static bool s_logged;
 
-            private static GameObject Root(ConnectPanel panel)
+            private static bool Prefix()
             {
-                if (RootField == null)
-                {
-                    if (!s_reported)
-                    {
-                        s_reported = true;
-                        Jotunn.Logger.LogWarning("Orlog: this Valheim version's network panel (ConnectPanel) has no m_root; " +
-                                                 "F2 will open it as well as using the skill slot.");
-                    }
-                    return null;
-                }
-                var root = RootField.GetValue(panel) as Component;
-                return root ? root.gameObject : null;
-            }
-
-            private static void Prefix(ConnectPanel __instance, out bool __state)
-            {
-                bool open = false;
-                Safe.Run("read the network panel", () =>
-                {
-                    var root = Root(__instance);
-                    open = root && root.activeSelf;
-                });
-                __state = open;
-            }
-
-            private static void Postfix(ConnectPanel __instance, bool __state)
-            {
+                bool run = true;
                 Safe.Run("keep F2 for a skill slot", () =>
                 {
-                    var root = Root(__instance);
-                    if (!root || root.activeSelf == __state || CtrlHeld()
-                        || !ZInput.GetKeyDown(KeyCode.F2) || !IsSlotKey(KeyCode.F2)
+                    if (CtrlHeld() || !ZInput.GetKeyDown(KeyCode.F2) || !IsSlotKey(KeyCode.F2)
                         || !Player.m_localPlayer || Attributes.ClassOf(Player.m_localPlayer) == null)
                     {
                         return;
                     }
-                    root.SetActive(__state);
+                    run = false;
+                    if (!s_logged)
+                    {
+                        s_logged = true;
+                        Jotunn.Logger.LogInfo("Orlog: F2 is a skill slot key: the game's network panel stays shut (Ctrl+F2 opens it).");
+                    }
                 });
+                return run;
             }
         }
 

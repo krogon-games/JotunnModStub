@@ -8,7 +8,7 @@ namespace Orlog.Content
     ///     Rán's Hook (roadmap C6, #41; Krogon, 2026-11-28, <c>docs/handoffs/claude-friendly-feynman-wfriwf.md</c>, decisions
     ///     17-26), in Poison Javelin's place on the spear tab. A sea-green ghost javelin on the throw's arc
     ///     (<see cref="Javelins" />) hits for 75% → 200% of the throw; a creature it hits within the hook's reach (15 → 50 m)
-    ///     is dragged to about 2 m in front of the thrower and stunned for 0.6 s (Shackle Shot's stun); a boss pulls the
+    ///     is dragged to about 2 m in front of the thrower and stunned for 1.2 s (Shackle Shot's stun, doubled after the play-test of 2026-11-30); a boss pulls the
     ///     thrower to it instead.
     ///     <para>
     ///         The drag: the game's own knockback (<c>Character.AddPushbackForce</c>, Character.cs:1888) gives a character

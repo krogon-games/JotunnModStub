@@ -291,6 +291,8 @@ namespace Orlog.Rules
         public const string PlagueJavelinId = "PlagueJavelin";
         /// <summary>Rán's Hook (Krogon, 2026-11-28): Poison Javelin's place on the spear tab.</summary>
         public const string RansHookId = "RansHook";
+        /// <summary>Lightning Fury (Krogon's design, 2026-11-29, <c>docs/class-design.md</c> §5b).</summary>
+        public const string LightningFuryId = "LightningFury";
 
         /// <summary>How long a ghost spear stays where it stuck, fading out (decision 8: "Sticks, then fades", about a second).</summary>
         public const float GhostFadeSeconds = 1f;
@@ -304,7 +306,92 @@ namespace Orlog.Rules
             return string.Equals(skillId, GungnirsThrowId, StringComparison.OrdinalIgnoreCase)
                    || string.Equals(skillId, LightningBoltId, StringComparison.OrdinalIgnoreCase)
                    || string.Equals(skillId, PlagueJavelinId, StringComparison.OrdinalIgnoreCase)
-                   || string.Equals(skillId, RansHookId, StringComparison.OrdinalIgnoreCase);
+                   || string.Equals(skillId, RansHookId, StringComparison.OrdinalIgnoreCase)
+                   || string.Equals(skillId, LightningFuryId, StringComparison.OrdinalIgnoreCase);
+        }
+
+        // ------------------------------------------------------------ the sky strike, Lightning Fury and Pierce (Krogon, 2026-11-29)
+
+        /// <summary>
+        ///     Lightning Bolt's sky strike falls this long after the ghost sticks (decision 7: Krogon approved "about half a
+        ///     second" of gathering static and brightening glow). A constant, not a table row: every player's game draws it.
+        /// </summary>
+        public const float SkyStrikeDelay = 0.5f;
+
+        /// <summary>
+        ///     Players within this many metres of a sky strike feel the camera shake (decision 8: "about 15 m"; 20 m since the stronger shake of 2026-12-04, so it carries a little further; the strike is the
+        ///     one skill effect of ours that shakes since 2026-12-04, decision 28).
+        /// </summary>
+        public const float SkyStrikeShakeRange = 20f;
+
+        /// <summary>
+        ///     The sky strike's shake strength (the game's: it fades by 1 a second, and the camera turns by strength³ degrees,
+        ///     less with distance). 2.5 since Krogon's check of 2026-12-04 ("screenshake is back, but super weak"; it was 1.5).
+        /// </summary>
+        public const float SkyStrikeShakeStrength = 2.5f;
+
+        /// <summary>
+        ///     How bright Lightning Bolt's stuck ghost glows while the sky strike gathers (decision 7: "glow brighter and
+        ///     brighter until it is struck"): 0 when it sticks, rising faster towards the end, 1 at the strike.
+        /// </summary>
+        public static float StrikeCharge(float sinceStuck, float delay)
+        {
+            if (delay <= 0f || sinceStuck >= delay)
+            {
+                return 1f;
+            }
+            if (sinceStuck <= 0f)
+            {
+                return 0f;
+            }
+            float f = sinceStuck / delay;
+            return f * f;
+        }
+
+        /// <summary>
+        ///     Whether a shot can pass through an enemy with Pierce (decision 13: "plain hits"): a plain bow or crossbow
+        ///     shot (no skill), Multishot, Strafe, Snipe, Forked Lightning, Gungnir's Throw and Lightning Fury. Shots built
+        ///     around stopping (the blasts, clouds, Shackle Shot, Lightning Bolt, Rán's Hook) don't, and Wind Lance already
+        ///     passes through everything. <paramref name="skillId" /> is null or empty for a plain shot.
+        /// </summary>
+        public static bool CanPierce(string skillId, bool bowShot)
+        {
+            if (string.IsNullOrEmpty(skillId))
+            {
+                return bowShot;
+            }
+            switch (skillId)
+            {
+                case "MultipleShot":
+                case "Strafe":
+                case "Snipe":
+                case "ForkedLightning":
+                case GungnirsThrowId:
+                case LightningFuryId:
+                    return true;
+                default:
+                    return false;
+            }
+        }
+
+        /// <summary>
+        ///     Lightning Fury's burst (Krogon's design): the enemies it sends a bolt at, by their index in
+        ///     <paramref name="distances" /> (each enemy's distance from the burst): those within <paramref name="radius" />,
+        ///     closest first, at most <paramref name="bolts" /> (rank + 1). The struck creature can be one of them.
+        /// </summary>
+        public static List<int> FuryTargets(IList<float> distances, float radius, int bolts)
+        {
+            return ForkTargets(distances, radius, bolts);
+        }
+
+        /// <summary>
+        ///     Whether a Lightning Fury bolt may hit a creature: never the one the javelin struck at this burst unless that
+        ///     creature is the bolt's own target (Krogon's design: "Handle the impact target explicitly so an overlapping spawn
+        ///     collider can't make every outgoing bolt hit it for free"), and never twice.
+        /// </summary>
+        public static bool FuryBoltMayHit(bool isImpactCreature, bool isBoltsTarget, bool alreadyHit)
+        {
+            return !alreadyHit && (!isImpactCreature || isBoltsTarget);
         }
 
         /// <summary>
@@ -339,6 +426,63 @@ namespace Orlog.Rules
             return string.Equals(skillId, JabId, StringComparison.OrdinalIgnoreCase) || string.Equals(skillId, ImpaleId, StringComparison.OrdinalIgnoreCase);
         }
 
+        // ------------------------------------------------------------ Jab's held loop (Krogon's play-test, 2026-11-30)
+
+        /// <summary>
+        ///     Jab held: the thrust plays as normal up to full reach, then only the stretch around full reach loops (short pokes
+        ///     back and forth), and the thrust ends as normal on release (Krogon: "the animation should loop where the spear
+        ///     is extended at its furthest to the target and short back and forth, like poking repeatedly instead of doing the
+        ///     full swing"). Each loop goes back this far before the hit's moment (a share of the clip)…
+        /// </summary>
+        public const float JabLoopBefore = 0.16f;
+
+        /// <summary>
+        ///     …from this far past it (the spear just starting to come back). 0.02 since Krogon's log of 2026-12-04: the spear's
+        ///     hit comes at 0.87 of its clip and the game starts ending the thrust soon after, so at 0.06 past it (0.93) the
+        ///     thrust had already ended in all but one of about 40 held thrusts.
+        /// </summary>
+        public const float JabLoopAfter = 0.02f;
+
+        /// <summary>
+        ///     The loop's animation speed against the thrust's: the loop covers a smaller stretch of the clip, so it plays slower
+        ///     to keep the decided pace of thrusts a second (Jab's 2.5× full thrusts, decision 3 of the Jab round): one poke
+        ///     takes as long as one 2.5× thrust did, so damage a second is unchanged.
+        /// </summary>
+        public const float JabLoopSpeedScale = (JabLoopBefore + JabLoopAfter) * JabLoopPace;
+
+        /// <summary>The loop's animation speed against the thrust's for a given pace (1 = one poke per 2.5× thrust's time).</summary>
+        public static float JabLoopSpeedScaleFor(float pace)
+        {
+            return (JabLoopBefore + JabLoopAfter) * Math.Max(0.05f, pace);
+        }
+
+        /// <summary>
+        ///     The pokes' pace against one poke per 2.5× thrust: 0.6, Krogon's pick after trying paces in game with
+        ///     <c>orlog_jabpace</c> (2026-12-04, phone page step rt6-pace: "0.6 default"; 0.85 before felt "super fast"). Damage
+        ///     per poke is unchanged, so damage a second is 40% below the old thrusts'.
+        /// </summary>
+        public const float JabLoopPace = 0.6f;
+
+        /// <summary>
+        ///     Where a held Jab's clip goes next: -1 to let it play on, else the normalised time to jump back to. It jumps once
+        ///     the clip is <see cref="JabLoopAfter" /> past the hit (<paramref name="hitTime" />), back to
+        ///     <see cref="JabLoopBefore" /> before it (never before the clip's start).
+        /// </summary>
+        public static float JabLoopRewind(float time, float hitTime)
+        {
+            if (hitTime <= 0f || time < hitTime + JabLoopAfter)
+            {
+                return -1f;
+            }
+            return JabLoopStart(hitTime);
+        }
+
+        /// <summary>Where a held Jab's loop starts: <see cref="JabLoopBefore" /> before the hit, never before the clip's start.</summary>
+        public static float JabLoopStart(float hitTime)
+        {
+            return Math.Max(0.001f, hitTime - JabLoopBefore);
+        }
+
         public static bool IsImpale(string skillId)
         {
             return string.Equals(skillId, ImpaleId, StringComparison.OrdinalIgnoreCase);
@@ -352,6 +496,12 @@ namespace Orlog.Rules
         ///     the factor it was set with. When the speed is still what was last set for the same factor nothing changes;
         ///     when the factor changed (Jab to Impale) the old one is taken back off first; any other value is a new base.
         /// </summary>
+        /// <summary>The game's hit pause: <c>CharacterAnimEvent.FreezeFrame</c> sets the animator's speed to 0.0001 (below 0.01 counts as paused).</summary>
+        public static bool IsHitPause(float animatorSpeed)
+        {
+            return animatorSpeed < 0.01f;
+        }
+
         public static float ThrustAnimSpeed(float current, float lastSet, float lastFactor, float factor)
         {
             if (factor <= 0f)
@@ -795,7 +945,15 @@ namespace Orlog.Rules
                     return "Throws a gold ghost copy of your spear where you aim, for the damage and stamina of the spear's own throw; the spear stays in your hand. No eitr, no skill points";
                 case LightningBoltId:
                     return $"Throws a ghost spear wrapped in lightning at {N(v.Get(id, "speed_pct", level) / 100f)}× a thrown spear's speed: {N(v.Get(id, "weapon_damage_pct", level))}% of the throw's damage, " +
-                           "all of it lightning, to the first enemy it hits. Costs the throw's stamina too; the spear stays in your hand";
+                           $"all of it lightning, to the first enemy it hits. Where it sticks, a bolt from the sky strikes it {N(SkyStrikeDelay)} s later: " +
+                           $"{Share(v, id, "strike_damage_pct", level, damageMultiplier)} of the throw's damage as lightning to every enemy within {N(v.Get(id, "strike_radius_m", level))} m. " +
+                           "Costs the throw's stamina too; the spear stays in your hand";
+                case LightningFuryId:
+                    return $"Throws a blue-white lightning javelin straight ahead at {N(v.Get(id, "speed_pct", level) / 100f)}× a thrown spear's speed, up to {N(v.Get(id, "range_m", level))} m: " +
+                           $"{N(v.Get(id, "weapon_damage_pct", level))}% of the throw's damage to the enemy it hits. Wherever it hits, it sends a bolt at each of up to " +
+                           $"{N(v.Get(id, "bolts", level))} enemies within {N(v.Get(id, "burst_radius_m", level))} m; each bolt flies straight through creatures for " +
+                           $"{N(v.Get(id, "bolt_range_m", level))} m, dealing {Share(v, id, "bolt_damage_pct", level, damageMultiplier)} of the throw's damage as lightning. " +
+                           "With Pierce it can pass through enemies and burst again. Costs the throw's stamina too; the spear stays in your hand";
                 case PlagueJavelinId:
                     return $"Throws a ghost spear for {N(v.Get(id, "weapon_damage_pct", level))}% of the throw's damage; where it lands a poison cloud spreads out to {N(v.Get(id, "radius_m", level))} m " +
                            $"over {N(v.Get(id, "poison_duration_s", level))} s, poisoning everything in it for {Share(v, id, "cloud_damage_pct", level, damageMultiplier)} of the throw's damage each second. " +

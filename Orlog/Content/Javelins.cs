@@ -36,10 +36,18 @@ namespace Orlog.Content
             Bolt = 1,
             Plague = 2,
             /// <summary>Rán's Hook (Krogon, 2026-11-28, decision 25): sea-green.</summary>
-            Hook = 3
+            Hook = 3,
+            /// <summary>Lightning Fury (Krogon, 2026-11-29, decisions 15-18): a straight blue-white bolt.</summary>
+            Fury = 4
         }
 
-        private static readonly string[] Prefixes = { "Orlog_GhostSpear_", "Orlog_BoltSpear_", "Orlog_PlagueSpear_", "Orlog_HookSpear_" };
+        private static readonly string[] Prefixes = { "Orlog_GhostSpear_", "Orlog_BoltSpear_", "Orlog_PlagueSpear_", "Orlog_HookSpear_", "Orlog_FurySpear_" };
+
+        /// <summary>
+        ///     A stuck Lightning Bolt ghost stays this long: the sky strike's half second (decision 7), then the fade. The
+        ///     others stay <see cref="ActiveSkillRules.GhostFadeSeconds" />.
+        /// </summary>
+        private const float BoltStaySeconds = ActiveSkillRules.SkyStrikeDelay + ActiveSkillRules.GhostFadeSeconds + 0.3f;
         /// <summary>The ghost copies of each spear projectile, by the game projectile's name.</summary>
         private static readonly Dictionary<string, GameObject[]> Ghosts = new Dictionary<string, GameObject[]>();
         private static readonly HashSet<string> s_loggedMissing = new HashSet<string>();
@@ -47,7 +55,7 @@ namespace Orlog.Content
         public static Variant VariantOf(string skillId)
         {
             return skillId == ActiveSkillRules.LightningBoltId ? Variant.Bolt : skillId == ActiveSkillRules.PlagueJavelinId ? Variant.Plague :
-                skillId == ActiveSkillRules.RansHookId ? Variant.Hook : Variant.Ghost;
+                skillId == ActiveSkillRules.RansHookId ? Variant.Hook : skillId == ActiveSkillRules.LightningFuryId ? Variant.Fury : Variant.Ghost;
         }
 
         // ------------------------------------------------------------ the ghost projectiles
@@ -69,6 +77,10 @@ namespace Orlog.Content
                 {
                     continue;
                 }
+                // Jab's hits play without the camera shake (Krogon, 2026-12-04): make those copies now, while loading,
+                // not in the middle of a hit.
+                WithoutShake(shared.m_hitEffect);
+                WithoutShake(shared.m_attack?.m_hitEffect);
                 // The throw is the secondary attack, or for the Abyssal Harpoon the main one (it has no other throw).
                 foreach (var attack in new[] { shared.m_secondaryAttack, shared.m_attack })
                 {
@@ -78,6 +90,7 @@ namespace Orlog.Content
                     }
                 }
             }
+            LightningFury.Build();
             Jotunn.Logger.LogInfo($"Orlog: made the ghost javelins for {added} more spear throw{(added == 1 ? "" : "s")} ({Ghosts.Count} in all).");
         }
 
@@ -120,7 +133,18 @@ namespace Orlog.Content
             if (variant == Variant.Bolt)
             {
                 // Bursts with the game's lightning on impact (decision 12): the lightning staff's hit, as Forked Lightning's.
-                AddHitEffects(projectile, "StaffLightning");
+                // Without the impact's camera shake: the sky strike shakes, not the hit before it (Krogon's play-test,
+                // 2026-12-03, sky-6: "it triggers when the javelin gets thrown, not when the bolt hits").
+                AddHitEffects(projectile, "StaffLightning", true);
+                // It waits there for the sky strike (Krogon, 2026-11-29, decision 7), then fades.
+                projectile.m_stayTTL = BoltStaySeconds;
+            }
+            else if (variant == Variant.Fury)
+            {
+                // Straight, with no drop (decision 15); long enough to fly its 50 m (FuryFlight ends it there).
+                projectile.m_gravity = 0f;
+                projectile.m_ttl = Mathf.Max(projectile.m_ttl, 10f);
+                AddHitEffects(projectile, "StaffLightning", true);
             }
             prefab.AddComponent<GhostSpearLook>().Kind = (int)variant;
             PrefabManager.Instance.AddPrefab(new CustomPrefab(prefab, true));
@@ -131,19 +155,99 @@ namespace Orlog.Content
             return prefab;
         }
 
-        private static void AddHitEffects(Projectile projectile, string item)
+        private static void AddHitEffects(Projectile projectile, string item, bool withoutShake = false)
         {
             var prefab = PrefabManager.Cache.GetPrefab<GameObject>(item) ?? (ObjectDB.instance ? ObjectDB.instance.GetItemPrefab(item) : null);
             var other = prefab ? prefab.GetComponent<ItemDrop>()?.m_itemData.m_shared.m_attack.m_attackProjectile : null;
             var effects = other ? other.GetComponent<Projectile>()?.m_hitEffects : null;
             if (effects == null || !effects.HasEffects())
             {
-                Jotunn.Logger.LogInfo($"Orlog: no {item} hit effect found for Lightning Bolt; it bursts with the spear's own.");
+                Jotunn.Logger.LogInfo($"Orlog: no {item} hit effect found for {projectile.name}; it bursts with the spear's own.");
                 return;
             }
             var list = new List<EffectList.EffectData>(projectile.m_hitEffects?.m_effectPrefabs ?? new EffectList.EffectData[0]);
-            list.AddRange(effects.m_effectPrefabs);
+            foreach (var e in effects.m_effectPrefabs)
+            {
+                list.Add(withoutShake ? WithoutShake(e) : e);
+            }
             projectile.m_hitEffects = new EffectList { m_effectPrefabs = list.ToArray() };
+        }
+
+        private static readonly Dictionary<string, GameObject> s_calm = new Dictionary<string, GameObject>();
+
+        /// <summary>
+        ///     An effect without its camera shake (the game's <c>CamShaker</c>): a copy of its prefab with the shaker taken off,
+        ///     made once per prefab. Effects with no shaker are used as they are.
+        /// </summary>
+        internal static EffectList.EffectData WithoutShake(EffectList.EffectData data)
+        {
+            var prefab = data?.m_prefab;
+            if (!prefab || !prefab.GetComponentInChildren<CamShaker>(true))
+            {
+                return data;
+            }
+            if (!s_calm.TryGetValue(prefab.name, out var calm) || !calm)
+            {
+                calm = PrefabManager.Instance.CreateClonedPrefab("Orlog_Calm_" + prefab.name, prefab);
+                // Switched off rather than removed: removing a component isn't allowed while the game is inside a hit's
+                // animation event, and a copy can be first needed there (Krogon's log, 2026-12-04: "Destroying components
+                // immediately is not permitted during … animation event callbacks", and Jab kept shaking). A switched-off
+                // shaker never starts, so it never shakes; its strength is 0 as well.
+                foreach (var shaker in calm.GetComponentsInChildren<CamShaker>(true))
+                {
+                    shaker.m_strength = 0f;
+                    shaker.enabled = false;
+                }
+                if (calm.GetComponent<ZNetView>())
+                {
+                    PrefabManager.Instance.AddPrefab(new CustomPrefab(calm, true));
+                    if (ZNetScene.instance)
+                    {
+                        PrefabManager.Instance.RegisterToZNetScene(calm);
+                    }
+                }
+                s_calm[prefab.name] = calm;
+                Jotunn.Logger.LogInfo($"Orlog: {prefab.name}: a copy without its camera shake made.");
+            }
+            return new EffectList.EffectData
+            {
+                m_prefab = calm,
+                m_enabled = data.m_enabled,
+                m_variant = data.m_variant,
+                m_attach = data.m_attach,
+                m_follow = data.m_follow,
+                m_inheritParentRotation = data.m_inheritParentRotation,
+                m_inheritParentScale = data.m_inheritParentScale,
+                m_multiplyParentVisualScale = data.m_multiplyParentVisualScale,
+                m_randomRotation = data.m_randomRotation,
+                m_scale = data.m_scale,
+                m_childTransform = data.m_childTransform
+            };
+        }
+
+        private static readonly Dictionary<EffectList, EffectList> s_calmLists = new Dictionary<EffectList, EffectList>();
+
+        /// <summary>An effect list with every effect's camera shake taken off (made once per list; the list itself if none shakes).</summary>
+        internal static EffectList WithoutShake(EffectList list)
+        {
+            if (list?.m_effectPrefabs == null)
+            {
+                return list;
+            }
+            if (s_calmLists.TryGetValue(list, out var calm))
+            {
+                return calm;
+            }
+            bool any = false;
+            var effects = new EffectList.EffectData[list.m_effectPrefabs.Length];
+            for (int i = 0; i < effects.Length; i++)
+            {
+                effects[i] = WithoutShake(list.m_effectPrefabs[i]);
+                any |= effects[i] != list.m_effectPrefabs[i];
+            }
+            calm = any ? new EffectList { m_effectPrefabs = effects } : list;
+            s_calmLists[list] = calm;
+            return calm;
         }
 
         /// <summary>The ghost copy of a spear's throw projectile for a skill (made now if it is missing), or null.</summary>
@@ -207,7 +311,12 @@ namespace Orlog.Content
             {
                 attack.m_attackProjectile = ghost;
             }
-            if (variant == Variant.Bolt)
+            if (variant == Variant.Fury)
+            {
+                // Straight where the camera points (decision 15): no upward launch angle.
+                attack.m_launchAngle = 0f;
+            }
+            if (variant == Variant.Bolt || variant == Variant.Fury)
             {
                 var v = SkillBar.ValuesFor(Attributes.ClassOf(Player.m_localPlayer));
                 float speed = (v?.Get(skillId, "speed_pct", level) ?? 100f) / 100f;
@@ -298,6 +407,17 @@ namespace Orlog.Content
                         Jotunn.Logger.LogInfo($"Orlog: Rán's Hook thrown (rank {tag.Level}): the throw's damage {tag.ShotDamage:0.#}, {pct:0}% on the hit.");
                         break;
                     }
+                    case ActiveSkillRules.LightningFuryId:
+                    {
+                        // Krogon's design: 100% of the throw on the creature it hits, the spear's own damage types.
+                        float pct = v.Get(tag.SkillId, "weapon_damage_pct", tag.Level);
+                        damage.Modify(pct / 100f);
+                        Set(projectile, hitData, damage);
+                        LightningFury.Thrown(projectile, tag, v.Get(tag.SkillId, "range_m", tag.Level));
+                        Jotunn.Logger.LogInfo($"Orlog: Lightning Fury thrown (rank {tag.Level}): the throw's damage {tag.ShotDamage:0.#}, {pct:0}% on the hit, " +
+                                              $"{projectile.m_vel.magnitude:0} m/s, straight.");
+                        break;
+                    }
                     default:
                         Jotunn.Logger.LogInfo($"Orlog: Gungnir's Throw: the throw's own damage {tag.ShotDamage:0.#}.");
                         break;
@@ -314,13 +434,40 @@ namespace Orlog.Content
             }
         }
 
-        /// <summary>Plague Javelin's cloud where the ghost lands (decisions 13-14), and Rán's Hook's pull, on the thrower's game.</summary>
+        /// <summary>
+        ///     Plague Javelin's cloud where the ghost lands (decisions 13-14), Rán's Hook's pull, Lightning Bolt's sky strike
+        ///     and Lightning Fury's bursts (Krogon, 2026-11-29), on the thrower's game.
+        /// </summary>
         [HarmonyPatch(typeof(Projectile), nameof(Projectile.OnHit))]
         private static class GhostImpact
         {
             private static void Postfix(Projectile __instance, Collider collider, Vector3 hitPoint)
             {
                 var tag = __instance ? __instance.GetComponent<BowSkills.ShotTag>() : null;
+                if (tag == null || Pierce.Skipping)
+                {
+                    return;
+                }
+                if (tag.SkillId == ActiveSkillRules.LightningFuryId)
+                {
+                    // Every impact bursts, a creature or the ground (a pierced javelin flies on and bursts again).
+                    Safe.Run("burst Lightning Fury", () =>
+                    {
+                        var hitObject = collider ? Projectile.FindHitObject(collider) : null;
+                        LightningFury.Burst(__instance.m_owner, tag, hitPoint, hitObject ? hitObject.GetComponent<Character>() : null);
+                    });
+                    return;
+                }
+                if (!tag.Exploded && tag.SkillId == ActiveSkillRules.LightningBoltId)
+                {
+                    tag.Exploded = true;
+                    Safe.Run("call Lightning Bolt's sky strike", () =>
+                    {
+                        var hitObject = collider ? Projectile.FindHitObject(collider) : null;
+                        SkyStrike.Begin(__instance, tag, hitObject ? hitObject.GetComponent<Character>() : null);
+                    });
+                    return;
+                }
                 if (tag != null && !tag.Exploded && tag.SkillId == ActiveSkillRules.RansHookId)
                 {
                     // Rán's Hook (decisions 17-24): the creature it struck is dragged in, or a boss pulls the thrower.

@@ -105,7 +105,7 @@ AMAZON = [
         ("Evade", "v1", "passive", "", "Chance to avoid any hit while moving"),
         ("Decoy", "later", "cast", "", "A tinted, standing copy of you that creatures attack instead"),
         ("Valkyrie", "later", "cast", "", "A tinted copy of a player character that fights for you"),
-        ("Pierce", "later", "passive", "", "Chance for an arrow or javelin to pass through and hit the next enemy"),
+        ("Pierce", "v1", "passive", "", "Chance for an arrow or javelin to pass through and hit the next enemy"),
     ]),
     ("Javelin and Spear", [
         ("Jab", "v1", "attack", "spear", "A fast series of thrusts"),
@@ -116,7 +116,7 @@ AMAZON = [
         ("Lightning Bolt", "v1", "attack", "spear", "The javelin (a spectral copy) turns into lightning"),
         ("Rán's Hook", "v1", "attack", "spear", "A ghost javelin on a line drags the creature it hits to you; a boss pulls you to it"),
         ("Plague Javelin", "v1", "attack", "spear", "A spreading poison cloud where the javelin (a spectral copy) lands"),
-        ("Lightning Fury", "later", "attack", "spear", "The javelin (a spectral copy) bursts into lightning bolts on impact"),
+        ("Lightning Fury", "v1", "attack", "spear", "A straight blue-white lightning javelin that bursts into lightning bolts at every enemy near each impact"),
     ]),
 ]
 # Basic skills (user, 2026-11-28, docs/handoffs/claude-optimistic-ramanujan-acdyf8.md, decisions 2 and 6): outside the
@@ -226,7 +226,8 @@ NEW_SKILLS = {
         ("reach_m", "m", ("line", 15, 50, "2026-11-28")),
         ("pull_mps", "m/s", ("flat", 20, "2026-11-28")),
         ("stop_m", "m", ("flat", 2, "2026-11-28")),
-        ("stun_s", "s", ("flat", 0.6, "2026-11-28")),
+        # Krogon's play-test, 2026-11-30 (hook-3): "double stun length", 0.6 s -> 1.2 s.
+        ("stun_s", "s", ("flat", 1.2, "2026-11-30")),
     ]),
     # Venom Strike is the user's own skill (2026-11-16, docs/handoffs/claude-magical-babbage-slwwpn.md, decisions 10 and 11):
     # "25% at level 1, 100% at 20"; eitr "7, +0.5 per level" = Plague Javelin's mana. A poison cloud 3 m in every
@@ -262,6 +263,26 @@ WEAPON_SHARES = {
     "Lightning Bolt": (["lightning_damage_min", "lightning_damage_max", "phys_to_elemental_pct", "weapon_damage_pct"], [
         ("weapon_damage_pct", "%", ("line", 75, 200, "2026-11-28")),
         ("speed_pct", "%", ("flat", 200, "2026-11-28")),
+        # The sky strike (user, 2026-11-29, docs/handoffs/claude-trusting-tesla-f8nozb.md, decisions 3-8): wherever the
+        # ghost hits, a bolt from the sky strikes it after about half a second (the approved description, decision 7),
+        # hitting every enemy within "4 m" (Plague Javelin's cloud size) for "25% -> 100%" of the throw as lightning
+        # (Immolation Arrow's blast share). Eitr unchanged. The half second and the camera shake within about 15 m
+        # (decision 8) are part of the look every player's game draws, so they are constants in ActiveSkillRules.
+        ("strike_radius_m", "m", ("flat", 4, "2026-11-29")),
+        ("strike_damage_pct", "%", ("line", 25, 100, "2026-11-29")),
+    ]),
+    # Lightning Fury (Krogon's design, 2026-11-29, docs/class-design.md 5b; decisions 15-18 of
+    # docs/handoffs/claude-trusting-tesla-f8nozb.md): a straight ghost javelin at twice a thrown spear's speed ("Twice a
+    # throw") for up to "50 m", 100% of the throw on the creature it hits; each impact sends one bolt at each enemy within
+    # 9 m, up to D2's bolts (rank + 1), each flying straight up to 9 m through creatures for 25% -> 60% of the throw as
+    # lightning. Eitr: D2R's mana (10 + 0.5 a level).
+    "Lightning Fury": (["lightning_damage_min", "lightning_damage_max"], [
+        ("weapon_damage_pct", "%", ("flat", 100, "2026-11-29")),
+        ("bolt_damage_pct", "%", ("line", 25, 60, "2026-11-29")),
+        ("burst_radius_m", "m", ("flat", 9, "2026-11-29")),
+        ("bolt_range_m", "m", ("flat", 9, "2026-11-29")),
+        ("speed_pct", "%", ("flat", 200, "2026-11-29")),
+        ("range_m", "m", ("flat", 50, "2026-11-29")),
     ]),
     # Jab (user, 2026-11-28, docs/handoffs/claude-friendly-feynman-wfriwf.md, decisions 2-8): thrust after thrust while
     # held ("Keep jabbing while held"), at "2.5x speed", each "85% -> 142%" of the thrust (D2's damage_pct -15 -> +42,
@@ -333,6 +354,10 @@ PASSIVES = [
     ("Penetrate", "penetrate", ("Critical Strike", "crit_chance"),
      "{0}% chance for a hit to ignore the creature's resistances (not immunities)"),
     ("Evade", "evade", ("Evade", "evade_chance"), "{0}% chance to evade any hit while walking or running"),
+    # Pierce (user, 2026-11-29, docs/handoffs/claude-trusting-tesla-f8nozb.md, decisions 12-14): D2's chance, rolled again
+    # at each enemy, full damage; plain hits only (normal arrows, Multishot, Strafe, Snipe, Forked Lightning, Gungnir's
+    # Throw, Lightning Fury).
+    ("Pierce", "pierce", ("Pierce", "pierce_chance"), "{0}% chance for an arrow or javelin to pass through an enemy and fly on to the next"),
 ]
 
 # Each class's line in the class choice window (the classes UI demo's text, seen in the play-tests since 2026-10-30;

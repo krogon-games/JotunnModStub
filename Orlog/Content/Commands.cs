@@ -17,6 +17,8 @@ namespace Orlog.Content
             CommandManager.Instance.AddConsoleCommand(new ClassCommand());
             CommandManager.Instance.AddConsoleCommand(new StatCommand());
             CommandManager.Instance.AddConsoleCommand(new RespecCommand());
+            CommandManager.Instance.AddConsoleCommand(new JabPaceCommand());
+            CommandManager.Instance.AddConsoleCommand(new StrikeShakeCommand());
             CommandManager.Instance.AddConsoleCommand(new SkillCommand());
             CommandManager.Instance.AddConsoleCommand(new PassiveCommand());
             CommandManager.Instance.AddConsoleCommand(new SlotCommand());
@@ -210,11 +212,11 @@ namespace Orlog.Content
 
         private sealed class PassiveCommand : ConsoleCommand
         {
-            private static readonly string[] Effects = { "crit", "penetrate", "dodge", "avoid", "evade" };
+            private static readonly string[] Effects = { "crit", "penetrate", "dodge", "avoid", "evade", "pierce" };
 
             public override string Name => "orlog_passive";
 
-            public override string Help => "Orlog: test a passive with a set chance until you quit, e.g. orlog_passive crit 100 (crit, penetrate, dodge, avoid, evade); orlog_passive off";
+            public override string Help => "Orlog: test a passive with a set chance until you quit, e.g. orlog_passive crit 100 (crit, penetrate, dodge, avoid, evade, pierce); orlog_passive off";
 
             public override bool IsCheat => true;
 
@@ -286,6 +288,66 @@ namespace Orlog.Content
                 }
                 Attributes.Respec(player);
                 Print(player);
+            }
+        }
+
+        /// <summary>
+        ///     Tries Jab's held-poke pace in game, this session only (Krogon, 2026-12-04: "jab still feels super fast"): 1 = one poke
+        ///     per 2.5× thrust's time, 0.5 = half as many. Damage per poke stays the same.
+        /// </summary>
+        private sealed class JabPaceCommand : ConsoleCommand
+        {
+            public override string Name => "orlog_jabpace";
+
+            public override string Help => "Orlog: try Jab's held-poke pace, e.g. orlog_jabpace 0.5 (1 = one poke per old 2.5x thrust; default " +
+                                           ActiveSkillRules.JabLoopPace.ToString("0.##", CultureInfo.InvariantCulture) + "). This session only";
+
+            public override bool IsCheat => true;
+
+            public override void Run(string[] args)
+            {
+                if (args.Length == 1 && float.TryParse(args[0], NumberStyles.Float, CultureInfo.InvariantCulture, out float pace) && pace >= 0.1f && pace <= 2f)
+                {
+                    JabLoop.Pace = pace;
+                }
+                else if (args.Length > 0)
+                {
+                    Console.instance.Print("Usage: orlog_jabpace <0.1 to 2>, e.g. orlog_jabpace 0.5");
+                    return;
+                }
+                string text = $"Jab's held pokes: pace {JabLoop.Pace.ToString("0.##", CultureInfo.InvariantCulture)} " +
+                              $"(animation speed {(2.5f * ActiveSkillRules.JabLoopSpeedScaleFor(JabLoop.Pace)).ToString("0.00", CultureInfo.InvariantCulture)} while poking; default " +
+                              $"{ActiveSkillRules.JabLoopPace.ToString("0.##", CultureInfo.InvariantCulture)}).";
+                Console.instance.Print(text);
+                Jotunn.Logger.LogInfo("Orlog: " + text);
+            }
+        }
+
+        /// <summary>Tries the sky strike's camera shake strength in game, this session only (Krogon, 2026-12-04: "super weak").</summary>
+        private sealed class StrikeShakeCommand : ConsoleCommand
+        {
+            public override string Name => "orlog_strikeshake";
+
+            public override string Help => "Orlog: try the sky strike's screen shake, e.g. orlog_strikeshake 3 (default " +
+                                           ActiveSkillRules.SkyStrikeShakeStrength.ToString("0.##", CultureInfo.InvariantCulture) + "; the camera turns by strength^3 degrees up close, fading by 1 a second). This session only";
+
+            public override bool IsCheat => true;
+
+            public override void Run(string[] args)
+            {
+                if (args.Length == 1 && float.TryParse(args[0], NumberStyles.Float, CultureInfo.InvariantCulture, out float strength) && strength >= 0f && strength <= 5f)
+                {
+                    SkyBoltLook.ShakeStrength = strength;
+                }
+                else if (args.Length > 0)
+                {
+                    Console.instance.Print("Usage: orlog_strikeshake <0 to 5>, e.g. orlog_strikeshake 3");
+                    return;
+                }
+                string text = $"Sky strike shake: strength {SkyBoltLook.ShakeStrength.ToString("0.##", CultureInfo.InvariantCulture)} " +
+                              $"(default {ActiveSkillRules.SkyStrikeShakeStrength.ToString("0.##", CultureInfo.InvariantCulture)}).";
+                Console.instance.Print(text);
+                Jotunn.Logger.LogInfo("Orlog: " + text);
             }
         }
 
