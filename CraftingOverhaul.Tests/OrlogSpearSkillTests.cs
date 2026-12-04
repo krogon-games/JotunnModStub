@@ -76,7 +76,8 @@ namespace CraftingOverhaul.Tests
             Assert.Equal(9f, v.Get("RansHook", "mana_cost", 1));
             Assert.Equal(13.75f, v.Get("RansHook", "mana_cost", 20));
             Assert.Equal(2f, v.Get("RansHook", "stop_m", 5));
-            Assert.Equal(0.6f, v.Get("RansHook", "stun_s", 5), 3);
+            // Doubled after Krogon's play-test (2026-11-30, hook-3).
+            Assert.Equal(1.2f, v.Get("RansHook", "stun_s", 5), 3);
             Assert.Equal(20f, v.Get("RansHook", "pull_mps", 5));
             Assert.DoesNotContain("PoisonJavelin", v.SkillIds);
 
@@ -167,9 +168,62 @@ namespace CraftingOverhaul.Tests
             Assert.Contains("75% of the throw's damage", hook);
             Assert.Contains("within 15 m", hook);
             Assert.Contains("2 m in front of you", hook);
-            Assert.Contains("0.6 s", hook);
+            Assert.Contains("1.2 s", hook);
             Assert.Contains("a boss pulls you to it", hook);
             Assert.Contains("50 m", ActiveSkillRules.Describe("RansHook", v, 20, 1f, 25f));
+        }
+    
+        [Fact]
+        public void HeldJabLoopsTheStretchAroundFullReach()
+        {
+            // Krogon's play-test, 2026-11-30: poke back and forth around full reach instead of replaying the whole thrust.
+            // His log, 2026-12-04: the spear's hit comes at 0.87 of its clip, and the thrust ends soon after.
+            Assert.Equal(-1f, ActiveSkillRules.JabLoopRewind(0.80f, 0.87f));
+            Assert.Equal(-1f, ActiveSkillRules.JabLoopRewind(0.88f, 0.87f));
+            Assert.Equal(0.71f, ActiveSkillRules.JabLoopRewind(0.89f, 0.87f), 3);
+            Assert.Equal(0.71f, ActiveSkillRules.JabLoopRewind(0.95f, 0.87f), 3);
+            Assert.Equal(0.71f, ActiveSkillRules.JabLoopStart(0.87f), 3);
+            // A hit near the clip's start never jumps before it; no hit seen yet: no loop.
+            Assert.Equal(0.001f, ActiveSkillRules.JabLoopRewind(0.2f, 0.05f), 3);
+            Assert.Equal(-1f, ActiveSkillRules.JabLoopRewind(0.9f, 0f));
+            // Krogon's pace, picked in game (2026-12-04): 0.6 of one poke per 2.5x thrust.
+            Assert.Equal(0.6f, ActiveSkillRules.JabLoopPace, 3);
+            Assert.Equal(0.108f, ActiveSkillRules.JabLoopSpeedScale, 3);
+        }
+    
+        [Fact]
+        public void TheHitPauseNeverCompoundsTheThrustSpeed()
+        {
+            // Krogon, 2026-12-04: held Jab's pokes sped up, then slowed down more and more. Simulate a clip with many hits:
+            // each hit pauses the animator (0.0001), then the game puts back the speed it saved before the pause.
+            float factor = 2.5f, lastSet = -1f, lastFactor = 1f, speed = 1f;
+            speed = ActiveSkillRules.ThrustAnimSpeed(speed, lastSet, lastFactor, factor);
+            lastSet = speed;
+            lastFactor = factor;
+            for (int hit = 0; hit < 15; hit++)
+            {
+                float saved = speed;
+                speed = 0.0001f;
+                Assert.True(ActiveSkillRules.IsHitPause(speed)); // the patch leaves the pause alone, remembering nothing
+                speed = saved;                                    // the game restores it
+                speed = ActiveSkillRules.ThrustAnimSpeed(speed, lastSet, lastFactor, factor);
+                lastSet = speed;
+            }
+            Assert.Equal(2.5f, speed, 3);
+            // The loop's own factor change (2.5 -> 0.45) applies once, not per poke.
+            float loop = factor * ActiveSkillRules.JabLoopSpeedScale;
+            speed = ActiveSkillRules.ThrustAnimSpeed(speed, lastSet, lastFactor, loop);
+            lastSet = speed;
+            lastFactor = loop;
+            for (int hit = 0; hit < 15; hit++)
+            {
+                float saved = speed;
+                speed = saved;
+                speed = ActiveSkillRules.ThrustAnimSpeed(speed, lastSet, lastFactor, loop);
+                lastSet = speed;
+            }
+            Assert.Equal(2.5f * ActiveSkillRules.JabLoopSpeedScale, speed, 3);
+            Assert.False(ActiveSkillRules.IsHitPause(speed));
         }
     }
 }

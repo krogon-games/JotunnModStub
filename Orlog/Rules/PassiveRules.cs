@@ -12,12 +12,12 @@ namespace Orlog.Rules
     {
         public const int Levels = 20;
 
-        private static readonly string[] Effects = { "crit", "dodge", "avoid", "evade", "penetrate" };
+        private static readonly string[] Effects = { "crit", "dodge", "avoid", "evade", "penetrate", "pierce" };
 
         public sealed class Passive
         {
             public string Id;
-            /// <summary><c>crit</c>, <c>dodge</c>, <c>avoid</c>, <c>evade</c> or <c>penetrate</c>.</summary>
+            /// <summary><c>crit</c>, <c>dodge</c>, <c>avoid</c>, <c>evade</c>, <c>penetrate</c> or <c>pierce</c>.</summary>
             public string Effect;
             /// <summary>Tooltip text; <c>{0}</c> is the chance.</summary>
             public string Text;

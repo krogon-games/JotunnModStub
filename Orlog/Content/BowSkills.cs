@@ -237,7 +237,7 @@ namespace Orlog.Content
             private static void Postfix(Projectile __instance, Collider collider, Vector3 hitPoint)
             {
                 var tag = __instance ? __instance.GetComponent<ShotTag>() : null;
-                if (tag == null || tag.Exploded)
+                if (tag == null || tag.Exploded || Pierce.Skipping)
                 {
                     return;
                 }
@@ -503,7 +503,7 @@ namespace Orlog.Content
         }
 
         /// <summary>A burst of lightning at a point: the Dundr staff's impact, else a flash of our own.</summary>
-        private static void LightningEffect(Vector3 point)
+        internal static void LightningEffect(Vector3 point)
         {
             if (!ImpactEffect("StaffLightning", null, point))
             {
@@ -625,7 +625,8 @@ namespace Orlog.Content
                 var effects = projectile ? projectile.GetComponent<Projectile>()?.m_hitEffects : null;
                 if (effects != null && effects.HasEffects())
                 {
-                    effects.Create(point, Quaternion.identity);
+                    // The skills' impacts don't shake the camera (Krogon, 2026-12-04: "please remove screen shake").
+                    Javelins.WithoutShake(effects).Create(point, Quaternion.identity);
                     return true;
                 }
             }
