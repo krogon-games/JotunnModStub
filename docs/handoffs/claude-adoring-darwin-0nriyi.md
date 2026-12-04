@@ -4,7 +4,7 @@
 
 ## Stage
 
-Building (prototypes first).
+Waiting for Krogon's prototype play-test (Odin's Dance built; God's Rebuke's parts prototyped).
 
 ## Purpose
 
@@ -16,7 +16,8 @@ Nothing yet.
 
 ## Half-done and known issues
 
-- Nothing built yet.
+- Built, untested: the tables (Fend → Odin's Dance, Charged Strike → God's Rebuke), both icons, the redrawn preview, Odin's Dance's spin (`Orlog/Content/OdinsDance.cs`), the code-drawn bash (`RebukeBash.cs`) and the prototype commands `orlog_anim`, `orlog_proto`, `orlog_ghostwalk`, `orlog_bashpose`, `orlog_danceanim`.
+- God's Rebuke is learnable but not built: the skill button says "God's Rebuke: not built yet".
 
 ## Decisions
 
@@ -41,7 +42,7 @@ Nothing yet.
 
 ## Playtest
 
-Not written yet: `docs/playtests/claude-adoring-darwin-0nriyi.md`.
+Prototype steps `proto-1` … `proto-7` in `docs/playtests/claude-adoring-darwin-0nriyi.md` and on the phone page. Waiting for Krogon.
 
 ## Open questions for Krogon
 
@@ -49,9 +50,9 @@ Not written yet: `docs/playtests/claude-adoring-darwin-0nriyi.md`.
 
 ## Next steps
 
-1. Finish the questions.
-2. Prototypes: `orlog_anim`, the atgeir spin with a spear, walking through creatures, logging the missing numbers.
-3. Build Odin's Dance, then God's Rebuke.
+1. Krogon plays the prototype steps.
+2. Build God's Rebuke (stance, guard, bar, bash, look, cooldown) with the prototype's results and the logged numbers.
+3. Full checklist for both skills.
 
 ## Checks
 
