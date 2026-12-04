@@ -4,7 +4,9 @@
 
 ## Stage
 
-Ready to merge.
+**Merged** (PR #111, 2026-12-04, Orlog 0.13.0).
+
+**Coordinator update (2026-12-04):** merged into `master` as PR #111 on Krogon's word after his play-test passed; the branch was level with `master`. Orlog raised to 0.13.0 on the branch before the PR; decisions 1–30 copied into `docs/DECISIONS.md`; `PLAYTEST.md` (2j steps 11–12, Orlog 0.13.0) and the phone page brought in line; `STATUS.md`, `CURRENT_STATE.md`, `ROADMAP.md`, `GAME_DESIGN.md` updated; #41 kept open (Odin's Dance, God's Rebuke, Lightning Strike) and #44 updated.
 
 ## Purpose
 
@@ -69,7 +71,7 @@ Tested in game by Krogon (single player, 2026-11-30 to 2026-12-04), final word "
 
 ## Next steps
 
-1. Pull request into `master` (Krogon asks for it), coordinator merges and raises Orlog's version.
+1. ~~Pull request into `master`~~ Done (PR #111, Orlog 0.13.0).
 2. Next classes round: Odin's Dance and God's Rebuke from `docs/plan-odins-dance-gods-rebuke.md`.
 
 ## Checks
