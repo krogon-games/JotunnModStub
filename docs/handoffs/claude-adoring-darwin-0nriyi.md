@@ -4,7 +4,7 @@
 
 ## Stage
 
-Waiting for Krogon's prototype play-test (Odin's Dance built; God's Rebuke's parts prototyped).
+Waiting for Krogon's re-test of the channelled Odin's Dance (smoothed after his video: the loop is the spin's quickest whole turn, each jump blended) and the bash's direction (`dance-1`…`dance-4`, `bash-2`). Then God's Rebuke gets built.
 
 ## Purpose
 

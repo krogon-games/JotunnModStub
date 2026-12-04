@@ -40,4 +40,12 @@
 4. [ ] (`dance-4`) Sprint first, then start the dance → no running while spinning.
 5. [ ] (`bash-2`) Shield equipped, side view, `orlog_bashpose` → the shield now **shoves out forward**, away from you. If it still looks wrong, try `orlog_bashpose 0.4 0.3 -35 15 40` (shoulders the other way) or `orlog_bashpose 0.4 0.3 35 15 -40` (arm the other way) and note the numbers you like.
 
-Send `BepInEx/LogOutput.log` afterwards (the dance writes how it loops: "Odin's Dance channelled: … it loops … the hips turned …°").
+Send `BepInEx/LogOutput.log` afterwards (the dance writes how it loops: "Odin's Dance channelled: … it loops …").
+
+### Your feedback so far (2026-12-04)
+- A video of `dance-1` (held about 5 s among dummies): "needs smoothing out". Frame by frame: after the first spin the character stood still for about a third of a second before the loop started, then each turn snapped to a new pose, with short stalls inside some turns.
+
+### What changed after the video
+- The loop is now picked from the spin itself: the quickest stretch where the hips turn exactly once (and the hit lands), chosen when the first spin slows, so the wind-up and the clip's slow finish are left out. Each jump back blends over 0.1 s instead of cutting.
+- New dev command `orlog_danceblend <seconds>` (session only) to try a longer or shorter blend: `orlog_danceblend 0.2` softer, `orlog_danceblend 0` a hard cut. Say which looks best.
+- Re-test: `dance-1` again (and the others not yet done). A short video like the last one is the best evidence.

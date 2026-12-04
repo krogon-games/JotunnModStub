@@ -38,35 +38,87 @@ namespace CraftingOverhaul.Tests
             }
         }
 
-        /// <summary>A clip whose hips turn 720 degrees evenly over its time: the loop starts one turn behind "now".</summary>
+        /// <summary>
+        ///     A clip like the atgeir's spin: a slow wind-up (0 to 0.2, 30 degrees), a fast spin (0.2 to 0.6, 540 degrees),
+        ///     a slow settle (0.6 to 1, 20 degrees). The loop is the quickest whole turn that holds the hit, inside the fast spin.
+        /// </summary>
         [Fact]
-        public void TheSpinLoopsOneWholeTurnAroundTheHit()
+        public void TheSpinLoopsItsQuickestWholeTurnHoldingTheHit()
         {
             int n = 101;
             var times = new float[n];
             var yaws = new float[n];
             for (int i = 0; i < n; i++)
             {
-                times[i] = i / 100f;
-                yaws[i] = 720f * times[i];
+                float t = i / 100f;
+                times[i] = t;
+                yaws[i] = t < 0.2f ? 150f * t : t < 0.6f ? 30f + 1350f * (t - 0.2f) : 570f + 50f * (t - 0.6f);
             }
-            // Hit at 0.5; at 0.8 the hips stand at 576 degrees: a turn behind is 216 degrees, at 0.3.
-            float from = ActiveSkillRules.SpinLoopStart(times, yaws, 81, 0.5f, 0.8f, 576f, 0.02f);
-            Assert.Equal(0.3f, from, 3);
-            // Not yet past the hit (plus the margin): no loop.
-            Assert.Equal(-1f, ActiveSkillRules.SpinLoopStart(times, yaws, 51, 0.5f, 0.51f, 367.2f, 0.02f));
-            // Just past the hit: a turn behind 396 degrees is 36, near the clip's start.
-            Assert.Equal(0.05f, ActiveSkillRules.SpinLoopStart(times, yaws, 56, 0.5f, 0.55f, 396f, 0.02f), 3);
-            // A clip that turns less than a whole circle before "now": nothing to loop to.
-            Assert.Equal(-1f, ActiveSkillRules.SpinLoopStart(times, yaws, 56, 0.5f, 0.55f, 300f, 0.02f));
-            // A spin the other way (negative yaw) works the same.
+            Assert.True(ActiveSkillRules.SpinLoop(times, yaws, n, 0.4f, out float from, out float to));
+            // A whole turn at 1350 degrees per unit takes 0.2667; it must hold the hit at 0.4 and sit inside the fast spin.
+            Assert.InRange(to - from, 0.26f, 0.28f);
+            Assert.True(from <= 0.4f && to >= 0.4f);
+            Assert.True(from >= 0.2f - 1e-3f && to <= 0.6f + 1e-3f);
+            // The hip turn over the loop is one whole turn.
+            Assert.InRange(Yaw(times, yaws, to) - Yaw(times, yaws, from), 355f, 365f);
+
+            // Not yet a whole turn recorded (only up to 0.4): nothing.
+            Assert.False(ActiveSkillRules.SpinLoop(times, yaws, 41, 0.3f, out _, out _));
+            // A hit before any whole turn could start (in the wind-up at 0.05, with only 30 degrees turned by 0.2): the
+            // loop must hold it, so it starts at or before 0.05.
+            Assert.True(ActiveSkillRules.SpinLoop(times, yaws, n, 0.05f, out from, out to));
+            Assert.True(from <= 0.05f && to >= 0.05f);
+            // No hit noted: nothing.
+            Assert.False(ActiveSkillRules.SpinLoop(times, yaws, n, -1f, out _, out _));
+
+            // A spin the other way works the same.
             for (int i = 0; i < n; i++)
             {
                 yaws[i] = -yaws[i];
             }
-            Assert.Equal(0.3f, ActiveSkillRules.SpinLoopStart(times, yaws, 81, 0.5f, 0.8f, -576f, 0.02f), 3);
-            // Never a moment after the hit.
-            Assert.Equal(-1f, ActiveSkillRules.SpinLoopStart(times, yaws, 81, 0.1f, 0.8f, -576f, 0.02f));
+            Assert.True(ActiveSkillRules.SpinLoop(times, yaws, n, 0.4f, out from, out to));
+            Assert.InRange(to - from, 0.26f, 0.28f);
+        }
+
+        [Fact]
+        public void TheLoopCarriesOnByWhatTheClipOverran()
+        {
+            Assert.Equal(0.3f, ActiveSkillRules.LoopOn(0.3f, 0.6f, 0.6f), 4);
+            Assert.Equal(0.32f, ActiveSkillRules.LoopOn(0.3f, 0.6f, 0.62f), 4);
+            // Overran by more than a loop: wraps.
+            Assert.Equal(0.35f, ActiveSkillRules.LoopOn(0.3f, 0.6f, 0.95f), 4);
+            // Before the end, or an empty loop: the start.
+            Assert.Equal(0.3f, ActiveSkillRules.LoopOn(0.3f, 0.6f, 0.5f), 4);
+            Assert.Equal(0.3f, ActiveSkillRules.LoopOn(0.3f, 0.3f, 0.5f), 4);
+        }
+
+        [Fact]
+        public void TheSpinLoopsOnceItsTurnSlowsPastTheHit()
+        {
+            // Before the hit: never.
+            Assert.False(ActiveSkillRules.SpinLoopReady(0.3f, 0.4f, 0f, 1000f));
+            // Past the hit, still turning fast: not yet.
+            Assert.False(ActiveSkillRules.SpinLoopReady(0.5f, 0.4f, 900f, 1000f));
+            // Slowed to a third: now (either direction).
+            Assert.True(ActiveSkillRules.SpinLoopReady(0.5f, 0.4f, 300f, 1000f));
+            Assert.True(ActiveSkillRules.SpinLoopReady(0.5f, 0.4f, -300f, 1000f));
+            // The clip nearly over: now, however fast.
+            Assert.True(ActiveSkillRules.SpinLoopReady(0.96f, 0.4f, 900f, 1000f));
+            // No hit noted: never.
+            Assert.False(ActiveSkillRules.SpinLoopReady(0.96f, -1f, 0f, 1000f));
+        }
+
+        private static float Yaw(float[] times, float[] yaws, float t)
+        {
+            for (int i = 1; i < times.Length; i++)
+            {
+                if (times[i] >= t)
+                {
+                    float f = (t - times[i - 1]) / (times[i] - times[i - 1]);
+                    return yaws[i - 1] + (yaws[i] - yaws[i - 1]) * f;
+                }
+            }
+            return yaws[yaws.Length - 1];
         }
     }
 }

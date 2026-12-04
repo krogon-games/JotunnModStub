@@ -454,56 +454,92 @@ namespace Orlog.Rules
         ///     initial windup of the spin, and then continues spinning as long as the right click is pressed down"). The clip's
         ///     turn is read as it plays: <paramref name="times" /> and <paramref name="yaws" /> are the first
         ///     <paramref name="count" /> samples of this pass (the clip's normalised time and the hips' turn about the body,
-        ///     unwrapped, degrees), the hit comes at <paramref name="hitTime" />, and the clip is now at <paramref name="now" />
-        ///     with the hips at <paramref name="nowYaw" />. Once the clip is at least <paramref name="minAfter" /> past the hit,
-        ///     the loop jumps back to the latest moment before the hit where the hips stood a whole turn (360°) behind where
-        ///     they are now, so the pose matches and each loop passes the hit once. -1 while there is no such moment yet.
+        ///     unwrapped, degrees), and the hit comes at <paramref name="hitTime" />. The loop is the quickest stretch of the
+        ///     clip over which the hips turn exactly one whole turn (360°) and that holds the hit: so the pose at its end matches
+        ///     its start, each loop passes the hit once, and the wind-up and the clip's slow settle at the end are left out (they
+        ///     made the loop stall: play-test video, 2026-12-04, "needs smoothing out"). False when the clip has no such stretch
+        ///     yet.
         /// </summary>
-        public static float SpinLoopStart(float[] times, float[] yaws, int count, float hitTime, float now, float nowYaw, float minAfter)
+        public static bool SpinLoop(float[] times, float[] yaws, int count, float hitTime, out float from, out float to)
         {
-            if (times == null || yaws == null || hitTime < 0f || now < hitTime + minAfter)
+            from = -1f;
+            to = -1f;
+            if (times == null || yaws == null || hitTime < 0f)
             {
-                return -1f;
+                return false;
             }
             int n = Math.Min(count, Math.Min(times.Length, yaws.Length));
-            // The latest such moment before the hit: the shortest loop that still passes the hit (and leaves out the
-            // wind-up wherever the clip allows).
-            int last = 0;
-            while (last + 1 < n && times[last + 1] <= hitTime)
+            float best = float.MaxValue;
+            for (int j = 1; j < n; j++)
             {
-                last++;
-            }
-            for (int i = last; i >= 1; i--)
-            {
-                foreach (float turn in new[] { 360f, -360f })
+                if (times[j] < hitTime)
                 {
-                    float target = nowYaw - turn;
-                    float a = yaws[i - 1], b = yaws[i];
-                    if (Math.Abs(b - target) < 1e-4f)
+                    continue;
+                }
+                // The latest sample a whole turn behind this one, then the exact moment between it and the next.
+                for (int k = j - 1; k >= 0; k--)
+                {
+                    float turned = yaws[j] - yaws[k];
+                    if (Math.Abs(turned) < 360f)
                     {
-                        return times[i];
+                        continue;
                     }
-                    if ((a - target) * (b - target) <= 0f && Math.Abs(b - a) > 1e-4f)
+                    float target = yaws[j] - (turned > 0f ? 360f : -360f);
+                    float a = yaws[k], b = yaws[k + 1];
+                    float f = Math.Abs(b - a) > 1e-4f ? (target - a) / (b - a) : 0f;
+                    float start = times[k] + (times[k + 1] - times[k]) * Math.Max(0f, Math.Min(1f, f));
+                    if (start <= hitTime && times[j] - start < best)
                     {
-                        float f = (target - a) / (b - a);
-                        return times[i - 1] + (times[i] - times[i - 1]) * f;
+                        best = times[j] - start;
+                        from = start;
+                        to = times[j];
                     }
+                    break;
                 }
             }
-            return -1f;
+            return from >= 0f;
         }
 
         /// <summary>
-        ///     When the spin's clip turns less than a full circle round its hit (so <see cref="SpinLoopStart" /> finds nothing),
+        ///     Where a loop from <paramref name="from" /> to <paramref name="to" /> carries on when the clip is at
+        ///     <paramref name="now" /> (at or past <paramref name="to" />): as far into the loop as the clip has run past its end,
+        ///     so a late frame does not add a hitch.
+        /// </summary>
+        public static float LoopOn(float from, float to, float now)
+        {
+            float length = to - from;
+            if (length <= 1e-4f || now < to)
+            {
+                return from;
+            }
+            float over = (now - to) % length;
+            return from + over;
+        }
+
+        /// <summary>
+        ///     The first spin has turned its last full turn and the clip should loop now: past the hit, and the hips have slowed
+        ///     to <see cref="SpinSlowShare" /> of their quickest turn (or the clip is nearly over).
+        /// </summary>
+        public static bool SpinLoopReady(float now, float hitTime, float turnRate, float peakRate)
+        {
+            if (hitTime < 0f || now < hitTime)
+            {
+                return false;
+            }
+            return now >= 0.95f || (peakRate > 0f && Math.Abs(turnRate) <= SpinSlowShare * peakRate);
+        }
+
+        /// <summary>How far the hips' turn has to slow (share of its quickest) to count as the spin's end.</summary>
+        public const float SpinSlowShare = 0.35f;
+
+        /// <summary>
+        ///     When the spin's clip turns less than a full circle round its hit (so <see cref="SpinLoop" /> finds nothing),
         ///     the loop falls back to this stretch round the hit, as Jab's pokes do: back this far before it…
         /// </summary>
         public const float SpinLoopBefore = 0.2f;
 
         /// <summary>…from this far after it.</summary>
         public const float SpinLoopAfter = 0.2f;
-
-        /// <summary>The shortest stretch past the hit before a loop may jump back (so the hit's own frame plays out).</summary>
-        public const float SpinLoopMinAfter = 0.02f;
 
         // ------------------------------------------------------------ God's Rebuke's bash, drawn by code (decision 13)
 

@@ -12,10 +12,12 @@ namespace Orlog.Content
     ///         As with Jab's held pokes (<see cref="JabLoop" />), the spin's clip is sent back while the skill button is held:
     ///         the wind-up plays once, then one full turn of the spin loops, and on release the clip plays on to its end. To
     ///         make the loop seamless, this game's copy of the player records how far the hips have turned about the body as
-    ///         the clip plays, and the loop jumps back to the moment before the hit where the hips stood exactly one turn
-    ///         behind (<see cref="ActiveSkillRules.SpinLoopStart" />); each loop passes the hit once, so the game sweeps every
-    ///         enemy in reach once per turn with the dance's own attack. If the clip turns less than a full circle, it falls
-    ///         back to a fixed stretch round the hit.
+    ///         the clip plays; when the first spin slows past its hit, the loop is set to the quickest stretch where the hips
+    ///         turn exactly one whole turn and that holds the hit (<see cref="ActiveSkillRules.SpinLoop" />), so the pose at
+    ///         its end matches its start and each loop sweeps every enemy in reach once with the dance's own attack. Each
+    ///         jump back is a short cross-fade (<see cref="BlendSeconds" />), not a cut, and carries on by however far the
+    ///         clip ran past the loop's end (play-test video, 2026-12-04: "needs smoothing out"). If the clip turns less
+    ///         than a full circle, it falls back to a fixed stretch round the hit.
     ///     </para>
     ///     <para>
     ///         Every game runs the loop on its own copy of the player: the player publishes "Odin's Dance, held" on its
@@ -28,6 +30,9 @@ namespace Orlog.Content
     {
         public const int HeldLook = 5;
         private const int MaxSamples = 512;
+
+        /// <summary>How long each jump back blends from the old pose to the new, seconds (session-tunable: <c>orlog_danceblend</c>).</summary>
+        public static float BlendSeconds = 0.1f;
 
         /// <summary>Set each frame from the player's network object (<see cref="SpearSkills.Tick" />).</summary>
         public bool Held;
@@ -46,6 +51,8 @@ namespace Orlog.Content
         private int m_count;
         private float m_lastYawRaw;
         private float m_yaw;
+        private float m_rate;
+        private float m_peakRate;
         private bool m_logged;
 
         private void Awake()
@@ -82,17 +89,18 @@ namespace Orlog.Content
 
         private bool AttackState(int layer, out AnimatorStateInfo info)
         {
-            info = m_animator.GetCurrentAnimatorStateInfo(layer);
-            if (info.tagHash == Humanoid.s_animatorTagAttack)
-            {
-                return true;
-            }
+            // During a transition the state being blended in is the one that counts (the loop's own cross-fade back into
+            // the spin, or the game's blend into the attack).
             if (m_animator.IsInTransition(layer))
             {
                 info = m_animator.GetNextAnimatorStateInfo(layer);
-                return info.tagHash == Humanoid.s_animatorTagAttack;
+                if (info.tagHash == Humanoid.s_animatorTagAttack)
+                {
+                    return true;
+                }
             }
-            return false;
+            info = m_animator.GetCurrentAnimatorStateInfo(layer);
+            return info.tagHash == Humanoid.s_animatorTagAttack;
         }
 
         private void Update()
@@ -149,6 +157,8 @@ namespace Orlog.Content
             m_loopTo = -1f;
             m_turns = 0;
             m_count = 0;
+            m_rate = 0f;
+            m_peakRate = 0f;
         }
 
         private void Step()
@@ -186,7 +196,7 @@ namespace Orlog.Content
             }
             float time = Mathf.Min(info.normalizedTime, 0.999f);
             Record(time);
-            if (!Held || m_hitTime < 0f)
+            if (!Held || m_hitTime < 0f || m_animator.IsInTransition(layer))
             {
                 return;
             }
@@ -195,27 +205,31 @@ namespace Orlog.Content
             {
                 if (time >= m_loopTo)
                 {
-                    back = m_loopFrom;
+                    back = ActiveSkillRules.LoopOn(m_loopFrom, m_loopTo, time);
                 }
             }
-            else
+            else if (ActiveSkillRules.SpinLoopReady(time, m_hitTime, m_rate, m_peakRate))
             {
-                float from = ActiveSkillRules.SpinLoopStart(m_times, m_yaws, m_count, m_hitTime, time, m_yaw, ActiveSkillRules.SpinLoopMinAfter);
-                if (from < 0f && time >= Mathf.Min(0.98f, m_hitTime + ActiveSkillRules.SpinLoopAfter))
+                bool turned = ActiveSkillRules.SpinLoop(m_times, m_yaws, m_count, m_hitTime, out float from, out float to);
+                if (!turned)
                 {
                     from = Mathf.Max(0.001f, m_hitTime - ActiveSkillRules.SpinLoopBefore);
+                    to = Mathf.Min(0.98f, Mathf.Max(time, m_hitTime + ActiveSkillRules.SpinLoopAfter));
                 }
-                if (from >= 0f)
+                m_loopFrom = from;
+                m_loopTo = Mathf.Max(to, from + 0.01f);
+                if (time >= m_loopTo)
                 {
-                    m_loopFrom = from;
-                    m_loopTo = time;
-                    back = from;
-                    if (m_character == Player.m_localPlayer && !m_logged)
-                    {
-                        m_logged = true;
-                        Jotunn.Logger.LogInfo($"Orlog: Odin's Dance channelled: the spin's hit at {m_hitTime:0.00} of its clip; it loops {m_loopFrom:0.00} → {m_loopTo:0.00} " +
-                                              $"(the hips turned {m_yaw - Sample(m_loopFrom):0}° over it; a full turn is 360°).");
-                    }
+                    // The first jump goes to the loop's start (the first spin may have settled for a while; carrying on by
+                    // that much could skip the hit).
+                    back = m_loopFrom;
+                }
+                if (m_character == Player.m_localPlayer && !m_logged)
+                {
+                    m_logged = true;
+                    Jotunn.Logger.LogInfo($"Orlog: Odin's Dance channelled: the spin's hit at {m_hitTime:0.00} of its clip; it loops {m_loopFrom:0.00} → {m_loopTo:0.00} " +
+                                          (turned ? $"(the hips' quickest whole turn; the first spin ended at {time:0.00}, blend {BlendSeconds:0.00} s)."
+                                                  : "(the hips never turned a whole circle: a fixed stretch round the hit)."));
                 }
             }
             if (back < 0f)
@@ -227,7 +241,16 @@ namespace Orlog.Content
                 Held = false;
                 return;
             }
-            m_animator.Play(m_state, m_layer, back);
+            float length = info.length > 0.01f ? info.length : 1f;
+            float blend = Mathf.Clamp(BlendSeconds / length, 0f, 0.5f);
+            if (blend > 0f)
+            {
+                m_animator.CrossFade(m_state, blend, m_layer, back);
+            }
+            else
+            {
+                m_animator.Play(m_state, m_layer, back);
+            }
             m_turns++;
             if (m_character == Player.m_localPlayer && (m_turns == 1 || m_turns % 10 == 0))
             {
@@ -251,7 +274,15 @@ namespace Orlog.Content
             }
             else
             {
-                m_yaw += Mathf.DeltaAngle(m_lastYawRaw, raw);
+                float step = Mathf.DeltaAngle(m_lastYawRaw, raw);
+                m_yaw += step;
+                float dt = time - m_times[m_count - 1];
+                if (m_loopFrom < 0f && dt > 1e-4f)
+                {
+                    // How fast the hips turn, degrees per whole clip, smoothed over a couple of frames.
+                    m_rate = Mathf.Lerp(m_rate, step / dt, 0.5f);
+                    m_peakRate = Mathf.Max(m_peakRate, Mathf.Abs(m_rate));
+                }
             }
             m_lastYawRaw = raw;
             if (m_loopFrom >= 0f || m_count >= MaxSamples || (m_count > 0 && time <= m_times[m_count - 1]))
@@ -261,18 +292,6 @@ namespace Orlog.Content
             m_times[m_count] = time;
             m_yaws[m_count] = m_yaw;
             m_count++;
-        }
-
-        private float Sample(float time)
-        {
-            for (int i = 1; i < m_count; i++)
-            {
-                if (m_times[i] >= time)
-                {
-                    return m_yaws[i - 1];
-                }
-            }
-            return m_count > 0 ? m_yaws[0] : 0f;
         }
 
         /// <summary>The next turn's cost on the player's own game: the dance's eitr and a thrust's stamina.</summary>

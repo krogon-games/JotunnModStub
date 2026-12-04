@@ -11,7 +11,8 @@ namespace Orlog.Content
     ///     Dev commands for the Odin's Dance and God's Rebuke round (<c>docs/plan-odins-dance-gods-rebuke.md</c> → Prototypes),
     ///     cheats, this session only: watch any animator trigger on your character (<c>orlog_anim</c>), log the game numbers
     ///     the round needs (<c>orlog_proto</c>), walk through creatures (<c>orlog_ghostwalk</c>), try the code-drawn shield bash
-    ///     (<c>orlog_bashpose</c>) and another animation for Odin's Dance (<c>orlog_danceanim</c>).
+    ///     (<c>orlog_bashpose</c>), another animation for Odin's Dance (<c>orlog_danceanim</c>) and its loop's blend
+    ///     (<c>orlog_danceblend</c>).
     /// </summary>
     internal static class PrototypeCommands
     {
@@ -22,6 +23,7 @@ namespace Orlog.Content
             CommandManager.Instance.AddConsoleCommand(new GhostWalkCommand());
             CommandManager.Instance.AddConsoleCommand(new BashPoseCommand());
             CommandManager.Instance.AddConsoleCommand(new DanceAnimCommand());
+            CommandManager.Instance.AddConsoleCommand(new DanceBlendCommand());
         }
 
         private static void Say(string text)
@@ -209,6 +211,25 @@ namespace Orlog.Content
                 OdinsDance.AnimationOverride = args.Length == 0 || args[0] == "clear" ? null : args[0];
                 Say("Odin's Dance animation: " + (OdinsDance.AnimationOverride ?? "the atgeir's spin (default)") + ".");
             }
+        }
+    }
+
+    /// <summary>orlog_danceblend: how long each of Odin's Dance's held turns blends into the next (session only).</summary>
+    internal sealed class DanceBlendCommand : ConsoleCommand
+    {
+        public override string Name => "orlog_danceblend";
+        public override string Help => "Orlog: how long Odin's Dance blends each held turn into the next, seconds, e.g. orlog_danceblend 0.1 (0 = a cut). This session only";
+        public override bool IsCheat => true;
+
+        public override void Run(string[] args)
+        {
+            if (args.Length > 0 && float.TryParse(args[0], NumberStyles.Float, CultureInfo.InvariantCulture, out float v))
+            {
+                DanceLoop.BlendSeconds = Mathf.Clamp(v, 0f, 0.5f);
+            }
+            string text = "Odin's Dance blend: " + DanceLoop.BlendSeconds.ToString("0.###", CultureInfo.InvariantCulture) + " s.";
+            Console.instance?.Print(text);
+            Jotunn.Logger.LogInfo("Orlog: " + text);
         }
     }
 
