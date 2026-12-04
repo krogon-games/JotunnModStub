@@ -319,10 +319,16 @@ namespace Orlog.Rules
         public const float SkyStrikeDelay = 0.5f;
 
         /// <summary>
-        ///     Players within this many metres of a sky strike feel the camera shake (decision 8: "about 15 m"; the strike is the
+        ///     Players within this many metres of a sky strike feel the camera shake (decision 8: "about 15 m"; 20 m since the stronger shake of 2026-12-04, so it carries a little further; the strike is the
         ///     one skill effect of ours that shakes since 2026-12-04, decision 28).
         /// </summary>
-        public const float SkyStrikeShakeRange = 15f;
+        public const float SkyStrikeShakeRange = 20f;
+
+        /// <summary>
+        ///     The sky strike's shake strength (the game's: it fades by 1 a second, and the camera turns by strength³ degrees,
+        ///     less with distance). 2.5 since Krogon's check of 2026-12-04 ("screenshake is back, but super weak"; it was 1.5).
+        /// </summary>
+        public const float SkyStrikeShakeStrength = 2.5f;
 
         /// <summary>
         ///     How bright Lightning Bolt's stuck ghost glows while the sky strike gathers (decision 7: "glow brighter and

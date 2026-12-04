@@ -18,6 +18,7 @@ namespace Orlog.Content
             CommandManager.Instance.AddConsoleCommand(new StatCommand());
             CommandManager.Instance.AddConsoleCommand(new RespecCommand());
             CommandManager.Instance.AddConsoleCommand(new JabPaceCommand());
+            CommandManager.Instance.AddConsoleCommand(new StrikeShakeCommand());
             CommandManager.Instance.AddConsoleCommand(new SkillCommand());
             CommandManager.Instance.AddConsoleCommand(new PassiveCommand());
             CommandManager.Instance.AddConsoleCommand(new SlotCommand());
@@ -317,6 +318,34 @@ namespace Orlog.Content
                 string text = $"Jab's held pokes: pace {JabLoop.Pace.ToString("0.##", CultureInfo.InvariantCulture)} " +
                               $"(animation speed {(2.5f * ActiveSkillRules.JabLoopSpeedScaleFor(JabLoop.Pace)).ToString("0.00", CultureInfo.InvariantCulture)} while poking; default " +
                               $"{ActiveSkillRules.JabLoopPace.ToString("0.##", CultureInfo.InvariantCulture)}).";
+                Console.instance.Print(text);
+                Jotunn.Logger.LogInfo("Orlog: " + text);
+            }
+        }
+
+        /// <summary>Tries the sky strike's camera shake strength in game, this session only (Krogon, 2026-12-04: "super weak").</summary>
+        private sealed class StrikeShakeCommand : ConsoleCommand
+        {
+            public override string Name => "orlog_strikeshake";
+
+            public override string Help => "Orlog: try the sky strike's screen shake, e.g. orlog_strikeshake 3 (default " +
+                                           ActiveSkillRules.SkyStrikeShakeStrength.ToString("0.##", CultureInfo.InvariantCulture) + "; the camera turns by strength^3 degrees up close, fading by 1 a second). This session only";
+
+            public override bool IsCheat => true;
+
+            public override void Run(string[] args)
+            {
+                if (args.Length == 1 && float.TryParse(args[0], NumberStyles.Float, CultureInfo.InvariantCulture, out float strength) && strength >= 0f && strength <= 5f)
+                {
+                    SkyBoltLook.ShakeStrength = strength;
+                }
+                else if (args.Length > 0)
+                {
+                    Console.instance.Print("Usage: orlog_strikeshake <0 to 5>, e.g. orlog_strikeshake 3");
+                    return;
+                }
+                string text = $"Sky strike shake: strength {SkyBoltLook.ShakeStrength.ToString("0.##", CultureInfo.InvariantCulture)} " +
+                              $"(default {ActiveSkillRules.SkyStrikeShakeStrength.ToString("0.##", CultureInfo.InvariantCulture)}).";
                 Console.instance.Print(text);
                 Jotunn.Logger.LogInfo("Orlog: " + text);
             }

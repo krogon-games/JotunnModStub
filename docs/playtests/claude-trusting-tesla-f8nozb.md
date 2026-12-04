@@ -136,3 +136,5 @@ Jab, Impale and Rán's Hook (`docs/playtests/claude-friendly-feynman-wfriwf.md`,
 - `rt6-shake`: passed. Krogon: "better. there is still some screen shake, which is present with every weapon attack inc vanilla and thats fine. previous jab had lots of screenshake, its fine now. however, lightning bolt has no screen shake now when bolt lands. it deminishes the feeling of weigh of the skill"
 - `rt6-pace`: passed, "0.6 default" (his log: tried 0.3, 0.5, 0.6, 0.55, 0.65).
 - Changed: the sky strike shakes again (decision 28); Jab's pace default 0.6 (decision 27). Last look: `rt7-final`.
+
+- Krogon (2026-12-04): "screenshake is back, but super weak." Changed: strength 2.5 (was 1.5), within 20 m (was 15); `orlog_strikeshake <0 to 5>` to try others. Check: `rt8-shake`.

@@ -21,7 +21,12 @@ namespace Orlog.Content
         private const float Height = 60f;
         private const int Points = 22;
         private const int Branches = 4;
-        private const float ShakeStrength = 1.5f;
+        /// <summary>
+        ///     The shake's strength. The game fades a shake by 1 a second and turns the camera by strength³ degrees, scaled down with
+        ///     distance (GameCamera.AddShake/UpdateCameraShake). 1.5 was about a 1° wobble a few metres away, "super weak" (Krogon,
+        ///     2026-12-04); 2.5 is about 6°, fading over about 2 s. <c>orlog_strikeshake</c> tries others this session.
+        /// </summary>
+        public static float ShakeStrength = ActiveSkillRules.SkyStrikeShakeStrength;
 
         private LineRenderer m_main;
         private LineRenderer[] m_branches;
@@ -64,6 +69,7 @@ namespace Orlog.Content
             if (GameCamera.instance)
             {
                 GameCamera.instance.AddShake(point, ActiveSkillRules.SkyStrikeShakeRange, ShakeStrength, false);
+                Jotunn.Logger.LogInfo($"Orlog: sky strike shake: strength {ShakeStrength:0.##} within {ActiveSkillRules.SkyStrikeShakeRange:0} m.");
             }
         }
 

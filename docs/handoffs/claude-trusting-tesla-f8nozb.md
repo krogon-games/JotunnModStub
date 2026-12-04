@@ -51,6 +51,7 @@ Nothing yet.
 26. **2026-12-04: no screen shake from our skills** ("the screen shake is really annoying. please remove screen shake"). Reverses decision 8: the sky strike no longer shakes, and every game impact effect our skills play (Jab's hits, Lightning Fury's and Forked Lightning's lightning, the blasts, the strike's thunder) has its camera shake taken off. Vanilla hits (a plain poke, the game's own throw) are unchanged.
 27. **2026-12-04: Jab's held-poke pace is 0.6** (phone page `rt6-pace`: "0.6 default", picked in game with `orlog_jabpace` after 0.3, 0.5, 0.55, 0.6 and 0.65): 0.6 of one poke per old 2.5× thrust (animation speed 0.27 while poking). Replaces decision 25's 0.85. Damage per poke unchanged, so damage a second is 40% below the old thrusts'. `orlog_jabpace` stays as a dev command.
 28. **2026-12-04: the sky strike shakes the camera again** ("lightning bolt has no screen shake now when bolt lands. it deminishes the feeling of weigh of the skill"): decision 8's shake within 15 m and the lightning-strike staff's own thunder impact (with its shake) are back, for the sky strike only. Every other skill effect stays without shake (decision 26); the shake on any weapon hit, vanilla included, is the game's and stays ("thats fine").
+29. **2026-12-04: the sky strike's shake made stronger** ("screenshake is back, but super weak"). Claude's numbers, open to change: strength 1.5 → 2.5 (about a 6° jolt a few metres away, fading over about 2 s), range 15 → 20 m; `orlog_strikeshake` to try others.
 
 ## Playtest
 
