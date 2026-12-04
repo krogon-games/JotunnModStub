@@ -1893,6 +1893,9 @@ Diablo 2-style classes in a separate plugin: the Amazon first (group vote, 2026-
 
 ## Changelog
 
+### 2026-12-04 (coordinator, PR #111)
+- **Version bump for the sky strike, Lightning Fury and Pierce round (`claude/trusting-tesla-f8nozb`):** **Orlog 0.12.0 → 0.13.0** in `Orlog.csproj`, `OrlogPlugin.cs` and `Package/manifest.json`; CraftingOverhaul 0.8.0 and Corruption 0.14.0 unchanged. Everyone and the server need the new build. Merged after Krogon's single-player play-test passed; two players in `PLAYTEST.md` → Session 2, 2j steps 11–12
+
 ### 2026-12-04 (`claude/trusting-tesla-f8nozb`)
 - **Changed (Orlog): the sky strike's shake is stronger** ("screenshake is back, but super weak"): strength 1.5 → 2.5 (the game turns the camera by strength³ degrees, fading by 1 a second: about 1° → about 6° a few metres away), range 15 → 20 m. **New dev command `orlog_strikeshake <0 to 5>`** (cheat, this session only) to try strengths
 - **Changed (Orlog), Krogon's final check: no shake from Jab and the other skills passed**; **the sky strike shakes again** (its own 15 m shake and the lightning-strike staff's thunder, "it deminishes the feeling of weigh of the skill"); **Jab's held-poke pace is 0.6**, his pick in game with `orlog_jabpace` (animation speed 0.27 while poking; damage a second 40% below the old thrusts')
