@@ -24,6 +24,9 @@ Nothing yet.
 2. **2026-12-04: Odin's Dance wears the spear once per spin** (plan D1: "Once per spin", the game's own rule), over the recommended once per enemy hit. Changes the design's "Normal durability wear per enemy hit".
 3. **2026-12-04: holding right click keeps Odin's Dance spinning** (plan D2: "Repeat while held", like Jab), over the recommended one spin per click. Each spin pays its own eitr and stamina.
 4. **2026-12-04: attack-speed bonuses (Swift, Skald's, Fenrir) multiply with the spin's 1.1×** (plan D3: "Yes", recommended).
+5. **2026-12-04: Odin's Dance hits creatures only** (plan D4: "Creatures only", recommended): trees, rocks and buildings round you are untouched, over everything like the atgeir.
+6. **2026-12-04: Odin's Dance's look is the amber-and-red streak only, no ground ring** (plan D5: "Streak only"), over the recommended short thin ring. Changes the design's "a brief glowing ground ring at the sweep's edge".
+7. **2026-12-04: if the atgeir spin doesn't play with a spear in hand, Claude picks the closest other vanilla animation** (plan D6: "You pick for me"), over a test command for Krogon to choose.
 
 ## Playtest
 
@@ -31,7 +34,7 @@ Not written yet: `docs/playtests/claude-adoring-darwin-0nriyi.md`.
 
 ## Open questions for Krogon
 
-1. The rest of the plan's questions (D4–D6, R1–R10, B2).
+1. The rest of the plan's questions (R1–R10, B2).
 
 ## Next steps
 
