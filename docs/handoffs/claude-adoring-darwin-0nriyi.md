@@ -39,6 +39,10 @@ Nothing yet.
 16. **2026-12-04: the hit that fills the bar is guarded too (50%), then the bash fires instead of the stagger** (plan R9: "Yes", recommended).
 17. **2026-12-04: the block key does nothing during the stance** (plan R10: "Does nothing", recommended).
 18. **2026-12-04: Claude draws both icons in `tools/make_skill_icons.py`**: a spear sweeping a gold circle (Odin's Dance), a shield with a gold burst (God's Rebuke) (plan B2: "Claude draws them", recommended).
+19. **2026-12-04: Odin's Dance is channelled, like Diablo 2's Whirlwind** (prototype step `proto-2`: "its a similar issue as with jab. it loops the whole animation. What i had in mind is the character does the initial windup of the spin, and then continues spinning as long as the right click is pressed down, channeling. The idea behind this skill is the Whirlwind ability of the barbarian. So i would like it to have movement enabled using the normal player movement controls of W A S D. Movement reduced by 65% when channeling"). Replaces decision 3's spin after spin: the wind-up plays once, the spinning part loops while held, the end plays on release.
+20. **2026-12-04: while channelling you walk with W A S D at 65% of normal speed** (asked what "reduced by 65%" meant: "65% of normal speed", God's Rebuke's walk), over 35%.
+21. **2026-12-04: while channelling, each full turn costs 5 eitr and one thrust's stamina and hits every enemy in reach once** ("Per turn", recommended); it stops when either runs out. Over paying only on the start.
+22. **2026-12-04 (play-test `proto-6`): the code-drawn bash swung the wrong way** ("the swing of the shield goes towards the player, instead of out towards enemies"). Claude's fix: the shield arm now swings forward (out from the chest) instead of across the body; still tunable with `orlog_bashpose`.
 
 ## Playtest
 
