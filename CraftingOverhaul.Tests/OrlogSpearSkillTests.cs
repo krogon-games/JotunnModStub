@@ -177,10 +177,12 @@ namespace CraftingOverhaul.Tests
         public void HeldJabLoopsTheStretchAroundFullReach()
         {
             // Krogon's play-test, 2026-11-30: poke back and forth around full reach instead of replaying the whole thrust.
-            Assert.Equal(-1f, ActiveSkillRules.JabLoopRewind(0.40f, 0.45f));
-            Assert.Equal(-1f, ActiveSkillRules.JabLoopRewind(0.50f, 0.45f));
-            Assert.Equal(0.33f, ActiveSkillRules.JabLoopRewind(0.51f, 0.45f), 3);
-            Assert.Equal(0.33f, ActiveSkillRules.JabLoopRewind(0.9f, 0.45f), 3);
+            // His log, 2026-12-04: the spear's hit comes at 0.87 of its clip, and the thrust ends soon after.
+            Assert.Equal(-1f, ActiveSkillRules.JabLoopRewind(0.80f, 0.87f));
+            Assert.Equal(-1f, ActiveSkillRules.JabLoopRewind(0.88f, 0.87f));
+            Assert.Equal(0.71f, ActiveSkillRules.JabLoopRewind(0.89f, 0.87f), 3);
+            Assert.Equal(0.71f, ActiveSkillRules.JabLoopRewind(0.95f, 0.87f), 3);
+            Assert.Equal(0.71f, ActiveSkillRules.JabLoopStart(0.87f), 3);
             // A hit near the clip's start never jumps before it; no hit seen yet: no loop.
             Assert.Equal(0.001f, ActiveSkillRules.JabLoopRewind(0.2f, 0.05f), 3);
             Assert.Equal(-1f, ActiveSkillRules.JabLoopRewind(0.9f, 0f));

@@ -46,6 +46,7 @@ Nothing yet.
 21. **2026-11-30: Impale's red glow covers the whole spear** (`imp-1`: "the red glow is a sphere at the end of the spear. it honestly looks bad. lets change that completely to turning the entire spear to glowing red").
 22. **2026-11-30: Rán's Hook's stun is doubled, 0.6 s → 1.2 s** (`hook-3`: "double stun length").
 23. **2026-12-03: Lightning Fury's bolts catch more of a pack** (`ls-1`: "needs a wider cone of detection … Needs better detection or wider arc to hit more nearby enemies"). Claude's choice of how, open to change: each bolt strikes everything within 1 m of its line (was 0.35 m); the bolt count stays the design's rank + 1.
+24. **2026-12-04: fix Jab's held loop before merging, with one more quick re-test** ("Fix it, one quick re-test", recommended), over merging with the loop as a known issue. His re-tests had all passed ("i think everything is good"), but his log showed the loop ran once in about 40 held thrusts.
 
 ## Playtest
 

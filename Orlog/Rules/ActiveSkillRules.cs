@@ -425,10 +425,14 @@ namespace Orlog.Rules
         ///     is extended at its furthest to the target and short back and forth, like poking repeatedly instead of doing the
         ///     full swing"). Each loop goes back this far before the hit's moment (a share of the clip)…
         /// </summary>
-        public const float JabLoopBefore = 0.12f;
+        public const float JabLoopBefore = 0.16f;
 
-        /// <summary>…from this far past it (the spear just starting to come back).</summary>
-        public const float JabLoopAfter = 0.06f;
+        /// <summary>
+        ///     …from this far past it (the spear just starting to come back). 0.02 since Krogon's log of 2026-12-04: the spear's
+        ///     hit comes at 0.87 of its clip and the game starts ending the thrust soon after, so at 0.06 past it (0.93) the
+        ///     thrust had already ended in all but one of about 40 held thrusts.
+        /// </summary>
+        public const float JabLoopAfter = 0.02f;
 
         /// <summary>
         ///     The loop's animation speed against the thrust's: the loop covers a smaller stretch of the clip, so it plays slower
@@ -448,6 +452,12 @@ namespace Orlog.Rules
             {
                 return -1f;
             }
+            return JabLoopStart(hitTime);
+        }
+
+        /// <summary>Where a held Jab's loop starts: <see cref="JabLoopBefore" /> before the hit, never before the clip's start.</summary>
+        public static float JabLoopStart(float hitTime)
+        {
             return Math.Max(0.001f, hitTime - JabLoopBefore);
         }
 

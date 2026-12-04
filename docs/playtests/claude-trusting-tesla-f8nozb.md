@@ -100,3 +100,9 @@ Jab, Impale and Rán's Hook (`docs/playtests/claude-friendly-feynman-wfriwf.md`,
 - `rt2-f2`, `rt2-shake`, `rt2-fury`, `rt2-jab`: passed. Krogon: "i think everything is good".
 - **From his log (`LogOutput.log`, build `claude/trusting-tesla-f8nozb 55784c8`), checked by Claude:** no errors from our mods; "fx_lightningstaffprojectile_hit's camera shake taken off for Lightning Bolt's hit" (the shake's cause confirmed); "F2 is a skill slot key: the game's network panel stays shut"; Fury at rank 20 sent 9 bolts at the 9 dummies within 9 m.
 - **Jab's loop, from the log:** it now finds the thrust's hit (at 0.87 of the clip), but it waits until 0.93 to send the spear back, and the game has already started ending the thrust by then: in about 40 held thrusts it looped once ("Jab held: 1 pokes"), every other one "ended before it looped". So what passed is still mostly the full thrust repeated.
+
+### What changed after the log (2026-12-04)
+- Jab's loop now sends the spear back 2% of the clip after the hit (was 6%), and also as soon as the game starts ending the thrust after the hit; each loop starts 16% before the hit (was 12%), so the poke keeps the same length.
+
+### Re-test checklist
+1. [ ] (`rt3-jab`) Hold Jab at the dummy for 3–4 seconds: after the first thrust, short pokes around full reach while you hold; let go and the thrust ends normally. Send `BepInEx/LogOutput.log`: it should now say "Jab held: 1 pokes", "Jab held: 10 pokes" and so on, not "the thrust ended before it looped".

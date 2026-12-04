@@ -67,7 +67,7 @@ namespace Orlog.Content
                 {
                     continue;
                 }
-                float t = info.normalizedTime % 1f;
+                float t = Mathf.Min(info.normalizedTime, 0.999f);
                 if (m_layer != layer || m_state != info.fullPathHash || m_hitTime < 0f)
                 {
                     m_layer = layer;
@@ -165,7 +165,16 @@ namespace Orlog.Content
             {
                 return;
             }
-            float back = ActiveSkillRules.JabLoopRewind(info.normalizedTime % 1f, m_hitTime);
+            // The thrust's clip doesn't loop: its time runs 0 to 1 (and past 1 once it's over).
+            float time = Mathf.Min(info.normalizedTime, 0.999f);
+            float back = ActiveSkillRules.JabLoopRewind(time, m_hitTime);
+            // Once past the hit, the game blending out of the thrust also sends it back (Krogon's log, 2026-12-04: the
+            // thrust ended before the loop's moment came).
+            if (back < 0f && time >= m_hitTime && m_animator.IsInTransition(m_layer)
+                && m_animator.GetCurrentAnimatorStateInfo(m_layer).fullPathHash == m_state)
+            {
+                back = ActiveSkillRules.JabLoopStart(m_hitTime);
+            }
             if (back < 0f)
             {
                 return;
