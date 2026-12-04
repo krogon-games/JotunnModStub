@@ -29,6 +29,13 @@ namespace Orlog.Content
     {
         public const int HeldLook = 3;
 
+        /// <summary>
+        ///     The pokes' pace, 1 = one poke per 2.5× thrust's time (<see cref="ActiveSkillRules.JabLoopPace" /> by default). Set
+        ///     for this session with <c>orlog_jabpace</c>, so Krogon can try paces in game (2026-12-04: "jab still feels super
+        ///     fast"); the one he picks becomes the default.
+        /// </summary>
+        public static float Pace = ActiveSkillRules.JabLoopPace;
+
         /// <summary>Whether the local player's Jab is looping now (read for the animation speed).</summary>
         public static bool LocalLooping { get; private set; }
 

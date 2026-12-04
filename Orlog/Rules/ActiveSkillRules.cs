@@ -438,6 +438,12 @@ namespace Orlog.Rules
         /// </summary>
         public const float JabLoopSpeedScale = (JabLoopBefore + JabLoopAfter) * JabLoopPace;
 
+        /// <summary>The loop's animation speed against the thrust's for a given pace (1 = one poke per 2.5× thrust's time).</summary>
+        public static float JabLoopSpeedScaleFor(float pace)
+        {
+            return (JabLoopBefore + JabLoopAfter) * Math.Max(0.05f, pace);
+        }
+
         /// <summary>
         ///     The pokes' pace against one poke per 2.5× thrust: 0.85 since Krogon's re-test of 2026-12-04 ("looks really good.
         ///     feels maybe a touch too fast"), about 15% slower. Damage per poke is unchanged, so damage a second is 15% lower.

@@ -123,3 +123,11 @@ Jab, Impale and Rán's Hook (`docs/playtests/claude-friendly-feynman-wfriwf.md`,
 
 ### Final check
 1. [ ] (`rt5-final`) Hold Jab: pokes a little slower than before, no screen shake. Throw Lightning Bolt and Lightning Fury into a pack: no screen shake. If all good, type `/handoff`.
+
+### Final check, first try (2026-12-04)
+- Krogon: "pretty sure there is still screenshakes. jab still feels super fast". His log: the game refused to make Jab's shake-free hit effect mid-hit ("Destroying components immediately is not permitted during … animation event callbacks"), so it kept shaking; the pokes ran at 0.38 (pace 0.85).
+- Fixed: the copies switch the shaker off instead, and the spears' are made while loading. For the pace: `orlog_jabpace` to try paces live.
+
+### Final check
+1. [ ] (`rt6-shake`) Hold Jab, throw Lightning Bolt and Lightning Fury into a pack: no screen shake. If you still feel one, say which skill and send the log.
+2. [ ] (`rt6-pace`) F5, `devcommands`, then hold Jab and try `orlog_jabpace 0.6`, `0.5`, `0.4` … (lower is slower; 1 was the first loop's pace, 0.85 now). Tell me the number that feels right; it becomes the default.

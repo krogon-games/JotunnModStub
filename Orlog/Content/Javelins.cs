@@ -77,6 +77,10 @@ namespace Orlog.Content
                 {
                     continue;
                 }
+                // Jab's hits play without the camera shake (Krogon, 2026-12-04): make those copies now, while loading,
+                // not in the middle of a hit.
+                WithoutShake(shared.m_hitEffect);
+                WithoutShake(shared.m_attack?.m_hitEffect);
                 // The throw is the secondary attack, or for the Abyssal Harpoon the main one (it has no other throw).
                 foreach (var attack in new[] { shared.m_secondaryAttack, shared.m_attack })
                 {
@@ -185,9 +189,14 @@ namespace Orlog.Content
             if (!s_calm.TryGetValue(prefab.name, out var calm) || !calm)
             {
                 calm = PrefabManager.Instance.CreateClonedPrefab("Orlog_Calm_" + prefab.name, prefab);
+                // Switched off rather than removed: removing a component isn't allowed while the game is inside a hit's
+                // animation event, and a copy can be first needed there (Krogon's log, 2026-12-04: "Destroying components
+                // immediately is not permitted during … animation event callbacks", and Jab kept shaking). A switched-off
+                // shaker never starts, so it never shakes; its strength is 0 as well.
                 foreach (var shaker in calm.GetComponentsInChildren<CamShaker>(true))
                 {
-                    Object.DestroyImmediate(shaker);
+                    shaker.m_strength = 0f;
+                    shaker.enabled = false;
                 }
                 if (calm.GetComponent<ZNetView>())
                 {

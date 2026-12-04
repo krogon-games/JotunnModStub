@@ -135,7 +135,7 @@ namespace Orlog.Content
                     var shot = Thrusting((Player)c);
                     float factor = shot != null ? Mathf.Max(0.05f, ValueOf(shot, "speed_pct", 100f) / 100f) : 1f;
                     // Jab's held pokes keep the pace of 2.5x thrusts over a shorter stretch of the clip (JabLoop).
-                    return shot != null && JabLoop.LocalLooping ? Mathf.Max(0.05f, factor * ActiveSkillRules.JabLoopSpeedScale) : factor;
+                    return shot != null && JabLoop.LocalLooping ? Mathf.Max(0.05f, factor * ActiveSkillRules.JabLoopSpeedScaleFor(JabLoop.Pace)) : factor;
                 }
                 if (c is Player || !c.InAttack())
                 {
