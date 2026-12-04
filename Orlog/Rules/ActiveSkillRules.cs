@@ -416,14 +416,71 @@ namespace Orlog.Rules
 
         public const string JabId = "Jab";
         public const string ImpaleId = "Impale";
+        public const string OdinsDanceId = "OdinsDance";
+        public const string GodsRebukeId = "GodsRebuke";
 
         /// <summary>
         ///     A skill that rides the spear's own thrust (its main attack) from the skill button: Jab (thrust after thrust
-        ///     while held, decision 2) and Impale (one heavy thrust, decision 12).
+        ///     while held, decision 2), Impale (one heavy thrust, decision 12) and Odin's Dance (the thrust replaced by the
+        ///     atgeir's spin, spin after spin while held: Krogon, 2026-12-04, docs/handoffs/claude-adoring-darwin-0nriyi.md
+        ///     decision 3).
         /// </summary>
         public static bool Thrusts(string skillId)
         {
-            return string.Equals(skillId, JabId, StringComparison.OrdinalIgnoreCase) || string.Equals(skillId, ImpaleId, StringComparison.OrdinalIgnoreCase);
+            return string.Equals(skillId, JabId, StringComparison.OrdinalIgnoreCase) || string.Equals(skillId, ImpaleId, StringComparison.OrdinalIgnoreCase) ||
+                   IsOdinsDance(skillId);
+        }
+
+        public static bool IsOdinsDance(string skillId)
+        {
+            return string.Equals(skillId, OdinsDanceId, StringComparison.OrdinalIgnoreCase);
+        }
+
+        public static bool IsGodsRebuke(string skillId)
+        {
+            return string.Equals(skillId, GodsRebukeId, StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>
+        ///     Odin's Dance's sweep: the full circle (Krogon's design: "a 360° sweep"). The game's melee sweep skips its
+        ///     "in front" test from 180° up (Attack.DoMeleeAttack), so enemies behind are hit too.
+        /// </summary>
+        public const float OdinsDanceAngle = 360f;
+
+        // ------------------------------------------------------------ God's Rebuke's bash, drawn by code (decision 13)
+
+        /// <summary>
+        ///     The shield bash's pose over its time, -0.5 to 1: the share of the full shove the spine and shield arm are bent
+        ///     to at <paramref name="t" /> (0 to 1 of the bash). A wind-up pulls back to -0.5 over the first
+        ///     <paramref name="windUp" /> of the time (smoothly), the shove snaps to 1 over the next quarter (fast, slowing at
+        ///     the end) and the rest eases back to 0, the block pose. Krogon, 2026-12-04 (decision 13): "Code-drawn bash".
+        /// </summary>
+        public static float BashPose(float t, float windUp)
+        {
+            windUp = Math.Max(0.05f, Math.Min(0.6f, windUp));
+            const float shove = 0.25f;
+            if (t <= 0f || t >= 1f)
+            {
+                return 0f;
+            }
+            if (t < windUp)
+            {
+                return -0.5f * Smooth(t / windUp);
+            }
+            if (t < windUp + shove)
+            {
+                float u = (t - windUp) / shove;
+                float eased = 1f - (1f - u) * (1f - u);
+                return -0.5f + 1.5f * eased;
+            }
+            float back = (t - windUp - shove) / Math.Max(0.0001f, 1f - windUp - shove);
+            return 1f - Smooth(back);
+        }
+
+        private static float Smooth(float x)
+        {
+            x = Math.Max(0f, Math.Min(1f, x));
+            return x * x * (3f - 2f * x);
         }
 
         // ------------------------------------------------------------ Jab's held loop (Krogon's play-test, 2026-11-30)
@@ -965,6 +1022,16 @@ namespace Orlog.Rules
                     return $"One heavy thrust at {N(v.Get(id, "speed_pct", level) / 100f)}× speed that nothing interrupts: {N(v.Get(id, "weapon_damage_pct", level))}% of the thrust's damage, " +
                            $"and the creature hit is slowed by {N(v.Get(id, "slow_pct", level))}% for {N(v.Get(id, "slow_duration_s", level))} s. Costs {N(v.Get(id, "stamina_pct", level))}% of the thrust's stamina; " +
                            $"{N(v.Get(id, "durability_loss_chance", level))}% chance to wear the spear twice as much";
+                case OdinsDanceId:
+                    return $"Sweep the spear all round you at {N(v.Get(id, "speed_pct", level) / 100f)}× speed: every enemy within {N(v.Get(id, "radius_m", level))} m, behind you too, " +
+                           $"takes {N(v.Get(id, "weapon_damage_pct", level))}% of the thrust's damage. Hold to keep spinning; each spin costs {N(v.Get(id, "mana_cost", level))} eitr " +
+                           "and a thrust's stamina. Attack-speed bonuses add on top";
+                case GodsRebukeId:
+                    return $"Hold to brace behind your shield for up to {N(v.Get(id, "duration_s", level))} s, walking at {N(v.Get(id, "move_pct", level))}% speed through creatures: " +
+                           $"hits from the front and sides ({N(v.Get(id, "arc_deg", level))}°) lose {N(v.Get(id, "guard_pct", level))}% of their physical damage. " +
+                           $"When a guarded hit fills your stagger bar, you bash everything within {N(v.Get(id, "bash_range_m", level))} m in front for " +
+                           $"{N(v.Get(id, "bash_min_pct", level))}% to {N(v.Get(id, "bash_max_pct", level))}% of the thrust's damage as blunt, a sure critical hit, " +
+                           $"growing with the damage you held off. {N(v.Get(id, "cooldown_s", level))} s cooldown";
                 case RansHookId:
                     return $"Throws a sea-green ghost spear on a line for {N(v.Get(id, "weapon_damage_pct", level))}% of the throw's damage: a creature it hits within {N(v.Get(id, "reach_m", level))} m " +
                            $"is dragged to about {N(v.Get(id, "stop_m", level))} m in front of you and stunned for {N(v.Get(id, "stun_s", level))} s; a boss pulls you to it instead. " +

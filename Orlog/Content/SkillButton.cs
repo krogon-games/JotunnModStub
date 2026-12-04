@@ -242,6 +242,16 @@ namespace Orlog.Content
                 s_pendingSince = Time.time;
                 block = false;
                 blockHold = false;
+                if (ActiveSkillRules.IsGodsRebuke(skill.Id))
+                {
+                    // Not built yet (this round builds it after its prototype).
+                    if (pressed)
+                    {
+                        player.Message(MessageHud.MessageType.Center, "God's Rebuke: not built yet");
+                    }
+                    s_pending = null;
+                    return;
+                }
                 if (ActiveSkillRules.Throws(skill.Id))
                 {
                     // The spear's own throw, made a ghost javelin when it starts (StartAttack). Held: throw after throw.

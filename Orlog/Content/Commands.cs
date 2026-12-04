@@ -22,6 +22,7 @@ namespace Orlog.Content
             CommandManager.Instance.AddConsoleCommand(new SkillCommand());
             CommandManager.Instance.AddConsoleCommand(new PassiveCommand());
             CommandManager.Instance.AddConsoleCommand(new SlotCommand());
+            PrototypeCommands.Register();
         }
 
         private static Player LocalPlayer()

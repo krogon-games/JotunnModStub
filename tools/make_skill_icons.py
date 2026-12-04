@@ -965,16 +965,25 @@ def icon_lightning_bolt(cv):
     sparkle(cv, tip, 5, (1, 1, 1), GLOW_SPARK)
 
 
-def icon_charged_strike(cv):
-    aura(cv, GLOW_SPARK, 0.22)
-    tip = V(50, 46)
-    for i, (a, ln) in enumerate(((-165, 25), (-128, 30), (-90, 30), (-52, 30), (-15, 25))):
-        bolt(cv, bolt_points(tip, polar(tip, a, ln), 4, 2.8, 20 + i), 3.0, 0.7)
-    spear(cv, (50, 86), tip, head_len=25, head_w=15, shaft=4.4, glow_colour=GLOW_SPARK, glow_s=0.7)
-    orb = m_circle(tip, 5)
-    glow(cv, orb, GLOW_SPARK, 3, 1.8)
-    fill(cv, orb, SPARK, depth=1.5, bias=0.3)
-    sparkle(cv, tip, 8, (1, 1, 1), None)
+def icon_odins_dance(cv):
+    """Odin's Dance (2026-12-04): the spear sweeps a full gold circle round the dancer; an amber-to-red streak
+    trails the sweep."""
+    aura(cv, GLOW_FIRE, 0.2)
+    c = (50, 50)
+    pts = arc_points(c, 30, 200, 520, 72)
+    t = np.linspace(0, 1, len(pts))
+    trail = m_stroke(pts, 1.4 + 7.5 * t ** 1.3)
+    glow(cv, trail, GLOW_FIRE, 3.0, 1.2)
+    outline(cv, trail, 1.0, FIRE_EDGE, 0.8)
+    cols = [pal("#5a0e04", "#A8200A", "#E04418", "#FF8A3A"), FIRE_OUT, pal("#7a3a08", "#D8801A", "#FFC048", "#FFF0B0")]
+    for i, st in enumerate(cols):
+        seg = m_stroke(pts[i * 24:(i + 1) * 24 + 1], (1.4 + 7.5 * t ** 1.3)[i * 24:(i + 1) * 24 + 1])
+        fill(cv, seg, st, depth=0.6, bias=0.15, gloss=0.3, shade=0.2)
+    ring = m_ring(V(*c), 30.8, 29.2)
+    flat(cv, ring, hexc("#FFE6A0"), 0.35)
+    spear(cv, polar(V(*c), 160, 24), polar(V(*c), -20, 30), head_len=19, head_w=11, shaft=4.2,
+          glow_colour=GLOW_GOLD, glow_s=0.7)
+    sparkle(cv, polar(V(*c), -20, 30), 5, (1, 1, 1), GLOW_GOLD)
 
 
 def icon_plague_javelin(cv):
@@ -995,16 +1004,26 @@ def icon_plague_javelin(cv):
     poison_cloud(cv, c + V(-1, 9), 11, 6, 23, glow_s=0.3)
 
 
-def icon_fend(cv):
-    aura(cv, GLOW_STEEL, 0.14)
-    c = V(50, 66)
-    sweep = crescent(c, 22, -170, -10, 5)
-    glow(cv, sweep, GLOW_STEEL, 2, 0.8)
-    fill(cv, sweep, STEEL, 0.5, depth=0.5, bias=0.2)
-    for a in (-162, -18, -126, -54, -90):
-        spear(cv, polar(c, a, 4), polar(c, a, 35 if a == -90 else 32), head_len=16, head_w=10, shaft=2.8, socket=False)
-    solid(cv, m_circle(c, 5.5), BRONZE, depth=1.5)
-    solid(cv, m_circle(c, 2.2), GOLD, depth=0.6, line=0.8)
+def icon_gods_rebuke(cv):
+    """God's Rebuke (2026-12-04): the Amazon's own round shield glows warm gold; a bright burst is the bash."""
+    aura(cv, GLOW_GOLD, 0.24)
+    c = V(42, 57)
+    burst = m_burst(V(64, 38), 27, 9, 10, deg=-90, jitter=0.3, seed=31)
+    glow(cv, burst, hexc("#FFE6A0"), 3.0, 1.4)
+    outline(cv, burst, 1.0, alpha=0.6)
+    fill(cv, burst, pal("#E8C46A", "#FFF0B0", "#FFFFFF", "#FFFFFF"), depth=0.8, bias=0.2, gloss=0.1)
+    shield = m_circle(c, 23)
+    glow(cv, shield, GLOW_GOLD, 3.5, 1.4)
+    solid(cv, shield, GOLD, depth=1.4)
+    face = m_circle(c, 18.5)
+    fill(cv, face, pal("#5a3a12", "#8a6020", "#C8962E", "#F0C860"), depth=3, gloss=0.3)
+    planks = np.zeros((S, S))
+    for dx in (-10, 0, 10):
+        planks = union(planks, m_line([c + V(dx, -18), c + V(dx, 18)], 0.9))
+    flat(cv, planks * face, hexc("#3a240a"), 0.6)
+    solid(cv, m_circle(c, 7), BRONZE, depth=1.2)
+    solid(cv, m_circle(c, 3.2), GOLD, depth=0.6, line=0.8)
+    sparkle(cv, V(66, 38), 7, (1, 1, 1), GLOW_GOLD)
 
 
 def icon_lightning_strike(cv):
@@ -1138,8 +1157,8 @@ TABS = [
         ("Dodge", icon_dodge), ("Avoid", icon_avoid), ("Evade", icon_evade),
         ("Decoy", icon_decoy), ("Valkyrie", icon_valkyrie), ("Pierce", icon_pierce)]),
     ("Javelin and Spear", [
-        ("Jab", icon_jab), ("Impale", icon_impale), ("Fend", icon_fend),
-        ("ChargedStrike", icon_charged_strike), ("LightningStrike", icon_lightning_strike), ("LightningBolt", icon_lightning_bolt),
+        ("Jab", icon_jab), ("Impale", icon_impale), ("OdinsDance", icon_odins_dance),
+        ("GodsRebuke", icon_gods_rebuke), ("LightningStrike", icon_lightning_strike), ("LightningBolt", icon_lightning_bolt),
         ("RansHook", icon_rans_hook), ("PlagueJavelin", icon_plague_javelin), ("LightningFury", icon_lightning_fury)]),
 ]
 CLASS_ICON = ("Amazon", icon_amazon)

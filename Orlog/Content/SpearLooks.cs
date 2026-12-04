@@ -15,9 +15,15 @@ namespace Orlog.Content
     {
         private static readonly Color Gold = new Color(1f, 0.78f, 0.35f);
         private static readonly Color Red = new Color(0.9f, 0.18f, 0.12f);
+        /// <summary>Odin's Dance's streak: amber at the tip fading to red (Krogon's design, 2026-11-29: "a short amber-and-red streak from the spear tip").</summary>
+        private static readonly Color Amber = new Color(1f, 0.62f, 0.12f);
 
-        /// <summary>0 none, 1 Jab, 2 Impale (set every frame).</summary>
+        /// <summary>Odin's Dance on the player's network object (<see cref="SpearSkills.LookKey" />).</summary>
+        public const int DanceLook = 4;
+
+        /// <summary>0 none, 1 Jab, 2 Impale, 3 Jab held, 4 Odin's Dance (set every frame).</summary>
         public int Look;
+        private int m_trailLook = -1;
 
         private VisEquipment m_vis;
         private GameObject m_item;
@@ -68,7 +74,17 @@ namespace Orlog.Content
             }
             if (m_trail)
             {
-                m_trail.emitting = Look == 1 || Look == JabLoop.HeldLook;
+                bool dance = Look == DanceLook;
+                if (m_trailLook != (dance ? 1 : 0))
+                {
+                    // Odin's Dance: a longer, wider amber-to-red streak that draws the spin's arc; Jab: the thin gold one.
+                    m_trailLook = dance ? 1 : 0;
+                    m_trail.time = dance ? 0.3f : 0.15f;
+                    m_trail.startWidth = dance ? 0.12f : 0.05f;
+                    m_trail.startColor = dance ? new Color(Amber.r, Amber.g, Amber.b, 0.85f) : new Color(Gold.r, Gold.g, Gold.b, 0.6f);
+                    m_trail.endColor = dance ? new Color(Red.r, Red.g, Red.b, 0f) : new Color(Gold.r, Gold.g, Gold.b, 0f);
+                }
+                m_trail.emitting = Look == 1 || Look == JabLoop.HeldLook || dance;
             }
             // Impale's glow comes up over the slow wind-up and fades after it.
             m_glowLevel = Mathf.MoveTowards(m_glowLevel, Look == 2 ? 1f : 0f, Time.deltaTime * (Look == 2 ? 2.5f : 4f));
@@ -167,6 +183,7 @@ namespace Orlog.Content
                 m_trail.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 m_trail.receiveShadows = false;
                 m_trail.emitting = false;
+                m_trailLook = -1;
             }
             // The light sits at the spear's middle and reaches along all of it.
             var lightHolder = new GameObject("Orlog_SpearGlow");

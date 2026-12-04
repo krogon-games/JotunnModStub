@@ -460,7 +460,7 @@ namespace Orlog.Content
             if (local && local.m_nview && local.m_nview.IsValid() && local.m_nview.IsOwner())
             {
                 var shot = Thrusting(local);
-                int look = shot == null ? 0 : ActiveSkillRules.IsImpale(shot.Skill.Id) ? 2 : 1;
+                int look = shot == null ? 0 : ActiveSkillRules.IsImpale(shot.Skill.Id) ? 2 : ActiveSkillRules.IsOdinsDance(shot.Skill.Id) ? SpearLook.DanceLook : 1;
                 // Jab with the skill button still held: every game loops its pokes (JabLoop; Krogon's play-test, 2026-11-30).
                 if (look == 1 && SkillBar.KeyHeld(OrlogConfig.SkillButton.Value))
                 {
