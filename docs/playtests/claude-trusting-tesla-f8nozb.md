@@ -138,3 +138,6 @@ Jab, Impale and Rán's Hook (`docs/playtests/claude-friendly-feynman-wfriwf.md`,
 - Changed: the sky strike shakes again (decision 28); Jab's pace default 0.6 (decision 27). Last look: `rt7-final`.
 
 - Krogon (2026-12-04): "screenshake is back, but super weak." Changed: strength 2.5 (was 1.5), within 20 m (was 15); `orlog_strikeshake <0 to 5>` to try others. Check: `rt8-shake`.
+
+### Final play-test (2026-12-04)
+- Passed. Krogon: "very happy with the results." Sky strike shake kept at 2.5 within 20 m; Jab's pace 0.6.

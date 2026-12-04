@@ -1,25 +1,30 @@
 # Handoff: `claude/trusting-tesla-f8nozb`
 
-**Written:** 2026-11-29. Started from `master` (`ec7e8e5`). No pull request yet.
+**Written:** 2026-12-04 by `/handoff`. Started from `master` (`ec7e8e5`); 23 commits ahead with this one, 0 behind. No pull request yet.
 
 ## Stage
 
-Ready for `/handoff` once the last small change (sky strike shake back, Jab pace 0.6) is confirmed. Before that: fixing feedback: last round's 21 steps passed (2026-11-30) with three changes, made; their re-test and this round's 20 steps are waiting for Krogon.
+Ready to merge.
 
 ## Purpose
 
-C6 continued ([#41](https://github.com/krogon-games/JotunnModStub/issues/41)): the spear skills Krogon designed (`docs/class-design.md` §5b): Lightning Bolt's sky strike and Lightning Fury, with the Pierce passive. Also play-test last round's Jab, Impale and Rán's Hook (merged untested in PR #108) on this branch and fix what fails.
+C6 continued ([#41](https://github.com/krogon-games/JotunnModStub/issues/41)): Lightning Bolt's sky strike, Lightning Fury and the Pierce passive (Krogon's design, `docs/class-design.md` §5b), plus the play-test and fixes of last round's Jab, Impale and Rán's Hook (merged untested in PR #108).
 
 ## Done
 
-Nothing yet.
+Tested in game by Krogon (single player, 2026-11-30 to 2026-12-04), final word "very happy with the results":
+- **Lightning Bolt's sky strike:** ghost sticks, glows 0.5 s, a bolt from the sky hits every enemy within 4 m for 25% → 100% of the throw; screen shake on the strike (strength 2.5, 20 m).
+- **Lightning Fury:** straight blue-white javelin (2× speed, 50 m, 100% of the throw); each impact sends up to rank + 1 Dundr bolts at enemies within 9 m, each 2 m wide, through creatures, 25% → 60%.
+- **Pierce:** 23% → 85% for plain shots to pass through at full damage.
+- **Jab:** held, short pokes looping around full reach at pace 0.6, no screen shake. **Impale:** the whole spear glows red. **Rán's Hook:** 1.2 s stun.
+- **F2** no longer opens the game's network panel (fixed for Valheim 1.0.30+); no screen shake from our other skill effects.
 
 ## Half-done and known issues
 
-- **Built 2026-11-29, untested:** Lightning Bolt's sky strike, Lightning Fury and Pierce (detail: `FEATURES.md` → Sky strike, Lightning Fury and Pierce). Tests pass (836); Orlog builds.
-- New patch: `Projectile.OnHit` prefix (`Priority.First`, can skip repeat hits) and finalizer (`Pierce.PassThrough`). New prefabs `Orlog_FurySpear_*` and `Orlog_FuryBolt` (the Dundr projectile, its own flight off).
-- Claude's choices, open to change: the strike's look on every game, its sparks and Fury's flash of light on the thrower's only; a pierced Forked Lightning forks only once; a Fury bolt that misses its target by a hair still hits it; the strike's 0.5 s and 15 m are constants (every game draws the look).
-- Not verified in game: the lightning-strike staff's impact effect is found by name (`StaffThunderBlood`), else the Dundr's; the log names what it found.
+- Two players untested (to add to `PLAYTEST.md` → Session 2 at merge, coordinator): others seeing Jab's pokes (each game loops its own copy of the player), the strike's look and shake, Fury's bolts; Pierce and the bursts on creatures another game runs.
+- Jab does about 40% less damage a second than the old full thrusts (pace 0.6, damage per poke unchanged): Krogon's pick; revisit if it feels weak.
+- Dev commands added: `orlog_jabpace`, `orlog_strikeshake` (session only), `orlog_passive pierce`.
+- Odin's Dance and God's Rebuke: planned, not built (`docs/plan-odins-dance-gods-rebuke.md`, preview `docs/images/odins_dance_gods_rebuke_preview.png`).
 
 ## Decisions
 
@@ -52,27 +57,30 @@ Nothing yet.
 27. **2026-12-04: Jab's held-poke pace is 0.6** (phone page `rt6-pace`: "0.6 default", picked in game with `orlog_jabpace` after 0.3, 0.5, 0.55, 0.6 and 0.65): 0.6 of one poke per old 2.5× thrust (animation speed 0.27 while poking). Replaces decision 25's 0.85. Damage per poke unchanged, so damage a second is 40% below the old thrusts'. `orlog_jabpace` stays as a dev command.
 28. **2026-12-04: the sky strike shakes the camera again** ("lightning bolt has no screen shake now when bolt lands. it deminishes the feeling of weigh of the skill"): decision 8's shake within 15 m and the lightning-strike staff's own thunder impact (with its shake) are back, for the sky strike only. Every other skill effect stays without shake (decision 26); the shake on any weapon hit, vanilla included, is the game's and stays ("thats fine").
 29. **2026-12-04: the sky strike's shake made stronger** ("screenshake is back, but super weak"). Claude's numbers, open to change: strength 1.5 → 2.5 (about a 6° jolt a few metres away, fading over about 2 s), range 15 → 20 m; `orlog_strikeshake` to try others.
+30. **2026-12-04: the round is accepted as played** ("very happy with the results. /handoff"), with the sky strike's shake at Claude's 2.5 within 20 m (decision 29) and Jab's pace 0.6.
 
 ## Playtest
 
-`docs/playtests/claude-trusting-tesla-f8nozb.md`: 20 steps (`sky-1` … `sky-6`, `fury-1` … `fury-8`, `prc-1` … `prc-5`, `ls-1`), also the phone page's second section, under last round's 21 (`docs/playtests/claude-friendly-feynman-wfriwf.md`). **2026-11-30:** Krogon played last round's 21 steps on this branch: **all passed**; changes asked on `jab-2`, `imp-1` and `hook-3` (decisions 20-22), made the same day; `sp-2` (verdict) "see other notes". This round's 20 steps not played yet. Re-test steps `rt-jab`, `rt-imp`, `rt-hook` now head the phone page.
-
-**2026-12-03:** this round's 20 steps: all marked passed except the verdict (`ls-1`, a note: Fury's bolts should catch more of a pack); `rt-imp` and `rt-hook` passed; `rt-jab` not marked (the loop didn't seem to work). Notes on F2 (the stats window opens again) and the shake (at the hit, not the strike). All four fixed the same day (decision 23 for Fury); re-test steps `rt2-f2`, `rt2-shake`, `rt2-jab`, `rt2-fury` on the phone page.
+`docs/playtests/claude-trusting-tesla-f8nozb.md`: this round's 20 steps, last round's 21, and the re-tests (`rt-*` … `rt8-shake`) with Krogon's notes and what changed. All passed. This round's steps are off the phone page (passed).
 
 ## Open questions for Krogon
 
-1. None open; the verdict steps (`ls-1`, `sp-2`) ask for changes.
+1. None. Next round: Odin's Dance and God's Rebuke (18 questions with recommended answers in the plan).
 
 ## Next steps
 
-1. Krogon play-tests both rounds (41 steps) from this branch's DLLs; fix what fails here.
-2. Two-player steps for Session 2 at merge (coordinator).
-3. Later round: Odin's Dance and God's Rebuke (`docs/class-design.md` §5b). **Planned 2026-11-29 at Krogon's request, nothing decided:** `docs/plan-odins-dance-gods-rebuke.md` (game facts read from the decompiled game, 18 questions with recommended answers, prototypes, build steps) and the preview `docs/images/odins_dance_gods_rebuke_preview.png` (God's Rebuke's look drawn both ways).
+1. Pull request into `master` (Krogon asks for it), coordinator merges and raises Orlog's version.
+2. Next classes round: Odin's Dance and God's Rebuke from `docs/plan-odins-dance-gods-rebuke.md`.
 
 ## Checks
 
-Not run yet.
+- Build: PASS (`dotnet test CraftingOverhaul.Tests`: 838 passed; Orlog builds, 0 errors). CraftingOverhaul and Corruption not changed (only test files).
+- Version: gameplay changed: version bump needed at merge (Orlog). The branch changed no version.
+- Multiplayer sync: PASS, read in code, not tested. No new settings. New networked prefabs (`Orlog_FurySpear_*`, `Orlog_FuryBolt`, shake-free effect copies `Orlog_Calm_*`) registered through Jötunn; Jab's held state on the player's ZDO (`orlog_spear_skill` = 3); tables sync through the version bump.
+- Assets and names: PASS (no new embedded files; `StaffLightning`, `StaffThunderBlood` in the game dump; effect prefabs found at runtime and logged; no new `$` tokens).
+- FEATURES.md: PASS (row, section, changelog).
+- In-game: PASS, Krogon: "very happy with the results" (single player).
 
 ## Merge notes
 
-Not ready.
+**Ready to merge: yes.** Krogon's final play-test passed, no check failed, 0 commits behind `master`, everything pushed. **Gameplay changed: version bump needed at merge: Orlog.** The one other open branch with unmerged commits (`claude/determined-hypatia-c4imri`) changes only `docs/ROADMAP.md`, its handoff and `docs/ideas.md`: no overlap. Shared docs touched (add-only): `FEATURES.md`, `docs/CURRENT_STATE.md`, `docs/class-design.md`, `docs/mod-compatibility.md`.
