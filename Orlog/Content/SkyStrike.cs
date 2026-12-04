@@ -118,8 +118,9 @@ namespace Orlog.Content
             }
             if (projectile && projectile.m_hitEffects != null && projectile.m_hitEffects.HasEffects())
             {
-                // Without its camera shake (Krogon, 2026-12-04: "please remove screen shake").
-                Javelins.WithoutShake(projectile.m_hitEffects).Create(point, Quaternion.identity);
+                // With its own camera shake: the strike's weight (Krogon, 2026-12-04: "lightning bolt has no screen shake now
+                // when bolt lands. it deminishes the feeling of weigh of the skill"); every other skill effect stays calm.
+                projectile.m_hitEffects.Create(point, Quaternion.identity);
                 return;
             }
             BowSkills.ImpactEffect("StaffLightning", null, point);

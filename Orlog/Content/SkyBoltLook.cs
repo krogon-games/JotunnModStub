@@ -8,7 +8,7 @@ namespace Orlog.Content
     ///     <c>docs/handoffs/claude-trusting-tesla-f8nozb.md</c>; <c>docs/images/lightning_skills_preview.png</c>), drawn on every
     ///     player's game by <see cref="GhostSpearLook" />: a thick, jagged white-and-blue bolt from high above with side
     ///     branches, flickering for a moment; a bright flash of light; a dark scorch on the ground that fades over a few
-    ///     seconds; no camera shake (Krogon, 2026-12-04: "please remove screen shake"). Engine
+    ///     seconds; and a short camera shake for players within <see cref="ActiveSkillRules.SkyStrikeShakeRange" /> (the only skill effect of ours that shakes, decision 28). Engine
     ///     parts only (lines, a light, one particle), like the other looks; the thunder is the game's own staff impact
     ///     (<see cref="SkyStrike" />).
     /// </summary>
@@ -21,6 +21,7 @@ namespace Orlog.Content
         private const float Height = 60f;
         private const int Points = 22;
         private const int Branches = 4;
+        private const float ShakeStrength = 1.5f;
 
         private LineRenderer m_main;
         private LineRenderer[] m_branches;
@@ -57,8 +58,13 @@ namespace Orlog.Content
             m_light.color = BoltBlue;
             m_light.range = 25f;
             m_light.intensity = 10f;
-            // No camera shake since Krogon's play-test of 2026-12-04 ("the screen shake is really annoying. please remove
-            // screen shake"), which reverses decision 8.
+            // The strike shakes the camera of players close to it (decision 8). Removed with every other skill shake on
+            // 2026-12-04, then put back for the strike alone the same day (decision 28: "it deminishes the feeling of weigh of
+            // the skill").
+            if (GameCamera.instance)
+            {
+                GameCamera.instance.AddShake(point, ActiveSkillRules.SkyStrikeShakeRange, ShakeStrength, false);
+            }
         }
 
         private LineRenderer Line(Material material, float start, float end)
