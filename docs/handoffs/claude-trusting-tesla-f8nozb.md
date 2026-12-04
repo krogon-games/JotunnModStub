@@ -47,6 +47,8 @@ Nothing yet.
 22. **2026-11-30: Rán's Hook's stun is doubled, 0.6 s → 1.2 s** (`hook-3`: "double stun length").
 23. **2026-12-03: Lightning Fury's bolts catch more of a pack** (`ls-1`: "needs a wider cone of detection … Needs better detection or wider arc to hit more nearby enemies"). Claude's choice of how, open to change: each bolt strikes everything within 1 m of its line (was 0.35 m); the bolt count stays the design's rank + 1.
 24. **2026-12-04: fix Jab's held loop before merging, with one more quick re-test** ("Fix it, one quick re-test", recommended), over merging with the loop as a known issue. His re-tests had all passed ("i think everything is good"), but his log showed the loop ran once in about 40 held thrusts.
+25. **2026-12-04: Jab's held pokes about 15% slower** ("looks really good. feels maybe a touch too fast"). Claude's reading of "a touch": 15%; damage per poke unchanged, so damage a second is 15% lower. Open to change.
+26. **2026-12-04: no screen shake from our skills** ("the screen shake is really annoying. please remove screen shake"). Reverses decision 8: the sky strike no longer shakes, and every game impact effect our skills play (Jab's hits, Lightning Fury's and Forked Lightning's lightning, the blasts, the strike's thunder) has its camera shake taken off. Vanilla hits (a plain poke, the game's own throw) are unchanged.
 
 ## Playtest
 

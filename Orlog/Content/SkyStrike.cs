@@ -118,7 +118,8 @@ namespace Orlog.Content
             }
             if (projectile && projectile.m_hitEffects != null && projectile.m_hitEffects.HasEffects())
             {
-                projectile.m_hitEffects.Create(point, Quaternion.identity);
+                // Without its camera shake (Krogon, 2026-12-04: "please remove screen shake").
+                Javelins.WithoutShake(projectile.m_hitEffects).Create(point, Quaternion.identity);
                 return;
             }
             BowSkills.ImpactEffect("StaffLightning", null, point);

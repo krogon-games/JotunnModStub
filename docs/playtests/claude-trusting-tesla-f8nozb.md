@@ -113,3 +113,13 @@ Jab, Impale and Rán's Hook (`docs/playtests/claude-friendly-feynman-wfriwf.md`,
 
 ### Re-test checklist
 1. [ ] (`rt4-jab`) Hold Jab for 3–4 seconds: short pokes at a **steady** pace from start to end, no hitching. Send the log: each "Jab held: N pokes" line shows "animation speed", which should stay the same (about 0.45). Say whether the pace feels right.
+
+### Re-test of the steady pace (2026-12-04, later)
+- `rt4-jab`, Krogon: "i think its fixed. looks really good. feels maybe a touch too fast. also, the screen shake is really annoying. please remove screen shake". His log: the animation speed stays at 0.45 on every line.
+
+### What changed
+- Jab's pokes about 15% slower (decision 25).
+- No screen shake from our skills (decision 26): the sky strike's own shake is gone, and the game's impact effects our skills play are copies without their camera shake (Jab's hits, the lightning skills, the blasts, the strike's thunder).
+
+### Final check
+1. [ ] (`rt5-final`) Hold Jab: pokes a little slower than before, no screen shake. Throw Lightning Bolt and Lightning Fury into a pack: no screen shake. If all good, type `/handoff`.

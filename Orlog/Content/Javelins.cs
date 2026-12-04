@@ -140,7 +140,7 @@ namespace Orlog.Content
                 // Straight, with no drop (decision 15); long enough to fly its 50 m (FuryFlight ends it there).
                 projectile.m_gravity = 0f;
                 projectile.m_ttl = Mathf.Max(projectile.m_ttl, 10f);
-                AddHitEffects(projectile, "StaffLightning");
+                AddHitEffects(projectile, "StaffLightning", true);
             }
             prefab.AddComponent<GhostSpearLook>().Kind = (int)variant;
             PrefabManager.Instance.AddPrefab(new CustomPrefab(prefab, true));
@@ -175,7 +175,7 @@ namespace Orlog.Content
         ///     An effect without its camera shake (the game's <c>CamShaker</c>): a copy of its prefab with the shaker taken off,
         ///     made once per prefab. Effects with no shaker are used as they are.
         /// </summary>
-        private static EffectList.EffectData WithoutShake(EffectList.EffectData data)
+        internal static EffectList.EffectData WithoutShake(EffectList.EffectData data)
         {
             var prefab = data?.m_prefab;
             if (!prefab || !prefab.GetComponentInChildren<CamShaker>(true))
@@ -198,7 +198,7 @@ namespace Orlog.Content
                     }
                 }
                 s_calm[prefab.name] = calm;
-                Jotunn.Logger.LogInfo($"Orlog: {prefab.name}'s camera shake taken off for Lightning Bolt's hit (the sky strike shakes instead).");
+                Jotunn.Logger.LogInfo($"Orlog: {prefab.name}: a copy without its camera shake made.");
             }
             return new EffectList.EffectData
             {
@@ -214,6 +214,31 @@ namespace Orlog.Content
                 m_scale = data.m_scale,
                 m_childTransform = data.m_childTransform
             };
+        }
+
+        private static readonly Dictionary<EffectList, EffectList> s_calmLists = new Dictionary<EffectList, EffectList>();
+
+        /// <summary>An effect list with every effect's camera shake taken off (made once per list; the list itself if none shakes).</summary>
+        internal static EffectList WithoutShake(EffectList list)
+        {
+            if (list?.m_effectPrefabs == null)
+            {
+                return list;
+            }
+            if (s_calmLists.TryGetValue(list, out var calm))
+            {
+                return calm;
+            }
+            bool any = false;
+            var effects = new EffectList.EffectData[list.m_effectPrefabs.Length];
+            for (int i = 0; i < effects.Length; i++)
+            {
+                effects[i] = WithoutShake(list.m_effectPrefabs[i]);
+                any |= effects[i] != list.m_effectPrefabs[i];
+            }
+            calm = any ? new EffectList { m_effectPrefabs = effects } : list;
+            s_calmLists[list] = calm;
+            return calm;
         }
 
         /// <summary>The ghost copy of a spear's throw projectile for a skill (made now if it is missing), or null.</summary>

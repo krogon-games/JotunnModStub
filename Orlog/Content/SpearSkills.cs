@@ -312,7 +312,14 @@ namespace Orlog.Content
                 try
                 {
                     var shot = ThrustOf(__instance);
-                    if (shot == null || !ActiveSkillRules.IsImpale(shot.Skill.Id))
+                    if (shot != null && !ActiveSkillRules.IsImpale(shot.Skill.Id))
+                    {
+                        // Jab: its hits without the spear's camera shake (Krogon, 2026-12-04: "the screen shake is really
+                        // annoying. please remove screen shake"; with held pokes the hit's shake came 10+ times a hold).
+                        Calm(__instance);
+                        return;
+                    }
+                    if (shot == null)
                     {
                         return;
                     }
@@ -336,10 +343,42 @@ namespace Orlog.Content
                 Jotunn.Logger.LogInfo($"Orlog: Impale wore the spear twice (durability {__state:0.#} → {weapon.m_durability:0.#}).");
             }
 
-            private static void Finalizer()
+            private static void Finalizer(Attack __instance)
             {
                 s_swing = null;
                 s_wearTwice = false;
+                if (s_calmed != null)
+                {
+                    if (s_calmed.m_weapon?.m_shared != null && s_weaponHit != null)
+                    {
+                        s_calmed.m_weapon.m_shared.m_hitEffect = s_weaponHit;
+                    }
+                    if (s_attackHit != null)
+                    {
+                        s_calmed.m_hitEffect = s_attackHit;
+                    }
+                    s_calmed = null;
+                    s_weaponHit = null;
+                    s_attackHit = null;
+                }
+            }
+
+            private static Attack s_calmed;
+            private static EffectList s_weaponHit;
+            private static EffectList s_attackHit;
+
+            /// <summary>For this swing only: the weapon's and the attack's hit effects without their camera shake (put back after).</summary>
+            private static void Calm(Attack attack)
+            {
+                var shared = attack.m_weapon?.m_shared;
+                s_calmed = attack;
+                s_weaponHit = shared?.m_hitEffect;
+                s_attackHit = attack.m_hitEffect;
+                if (shared != null)
+                {
+                    shared.m_hitEffect = Javelins.WithoutShake(shared.m_hitEffect);
+                }
+                attack.m_hitEffect = Javelins.WithoutShake(attack.m_hitEffect);
             }
         }
 

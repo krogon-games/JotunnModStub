@@ -318,9 +318,6 @@ namespace Orlog.Rules
         /// </summary>
         public const float SkyStrikeDelay = 0.5f;
 
-        /// <summary>Players within this many metres of a sky strike feel the camera shake (decision 8: "about 15 m").</summary>
-        public const float SkyStrikeShakeRange = 15f;
-
         /// <summary>
         ///     How bright Lightning Bolt's stuck ghost glows while the sky strike gathers (decision 7: "glow brighter and
         ///     brighter until it is struck"): 0 when it sticks, rising faster towards the end, 1 at the strike.
@@ -439,7 +436,13 @@ namespace Orlog.Rules
         ///     to keep the decided pace of thrusts a second (Jab's 2.5× full thrusts, decision 3 of the Jab round): one poke
         ///     takes as long as one 2.5× thrust did, so damage a second is unchanged.
         /// </summary>
-        public const float JabLoopSpeedScale = JabLoopBefore + JabLoopAfter;
+        public const float JabLoopSpeedScale = (JabLoopBefore + JabLoopAfter) * JabLoopPace;
+
+        /// <summary>
+        ///     The pokes' pace against one poke per 2.5× thrust: 0.85 since Krogon's re-test of 2026-12-04 ("looks really good.
+        ///     feels maybe a touch too fast"), about 15% slower. Damage per poke is unchanged, so damage a second is 15% lower.
+        /// </summary>
+        public const float JabLoopPace = 0.85f;
 
         /// <summary>
         ///     Where a held Jab's clip goes next: -1 to let it play on, else the normalised time to jump back to. It jumps once

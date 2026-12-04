@@ -186,8 +186,8 @@ namespace CraftingOverhaul.Tests
             // A hit near the clip's start never jumps before it; no hit seen yet: no loop.
             Assert.Equal(0.001f, ActiveSkillRules.JabLoopRewind(0.2f, 0.05f), 3);
             Assert.Equal(-1f, ActiveSkillRules.JabLoopRewind(0.9f, 0f));
-            // The pace stays the decided one: one poke takes as long as one 2.5x thrust did.
-            Assert.Equal(0.18f, ActiveSkillRules.JabLoopSpeedScale, 3);
+            // One poke takes as long as one 2.5x thrust did, then 15% slower (Krogon, 2026-12-04: "a touch too fast").
+            Assert.Equal(0.153f, ActiveSkillRules.JabLoopSpeedScale, 3);
         }
     
         [Fact]
@@ -221,8 +221,8 @@ namespace CraftingOverhaul.Tests
                 speed = ActiveSkillRules.ThrustAnimSpeed(speed, lastSet, lastFactor, loop);
                 lastSet = speed;
             }
-            Assert.Equal(0.45f, speed, 3);
-            Assert.False(ActiveSkillRules.IsHitPause(0.45f));
+            Assert.Equal(2.5f * ActiveSkillRules.JabLoopSpeedScale, speed, 3);
+            Assert.False(ActiveSkillRules.IsHitPause(speed));
         }
     }
 }
