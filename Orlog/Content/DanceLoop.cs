@@ -40,6 +40,9 @@ namespace Orlog.Content
         /// <summary>Session only (<c>orlog_dancehold</c>): how far past the hit (share of the clip) the held pose is.</summary>
         public static float HoldAfterHit = 0.01f;
 
+        /// <summary>Session only (<c>orlog_dancedamage</c>): each held turn's share of the spin's damage, percent; 0 = <see cref="ActiveSkillRules.HeldTurnShare" />.</summary>
+        public static float DamageOverride;
+
         /// <summary>Set each frame from the player's network object (<see cref="SpearSkills.Tick" />).</summary>
         public bool Held;
 
@@ -65,6 +68,8 @@ namespace Orlog.Content
         private float m_spin;
         private float m_spinFor;
         private bool m_paidTurn;
+        private float m_turnShare = 1f;
+        private float m_wearDue;
         private bool m_spent;
         private int m_turns;
         private bool m_logged;
@@ -245,7 +250,7 @@ namespace Orlog.Content
             // A whole turn: its sweep (the player's own game, a paid turn), then the next turn or the end.
             if (Local && m_paidTurn)
             {
-                ((Player)m_character).m_currentAttack?.OnAttackTrigger();
+                Sweep(((Player)m_character).m_currentAttack);
                 m_turns++;
                 if (m_turns == 1 || m_turns % 10 == 0)
                 {
@@ -280,6 +285,8 @@ namespace Orlog.Content
             float sign = turned ? Mathf.Sign(Sample(to) - Sample(from)) : m_peakSign;
             m_spinDir = sign == 0f ? 1f : sign;
             m_spinRate = SpinOverride > 0f ? SpinOverride : ActiveSkillRules.DanceSpinRate(turned ? to - from : -1f, m_peakRate, clipSeconds, animSpeed);
+            m_turnShare = DamageOverride > 0f ? DamageOverride / 100f : ActiveSkillRules.HeldTurnShare(360f / m_spinRate, clipSeconds, animSpeed);
+            m_wearDue = 0f;
             m_holdTime = Mathf.Min(m_hitTime + HoldAfterHit, 0.98f);
             m_spin = 0f;
             m_spinFor = 0f;
@@ -289,7 +296,42 @@ namespace Orlog.Content
                 m_logged = true;
                 Jotunn.Logger.LogInfo($"Orlog: Odin's Dance channelled: the spin's hit at {m_hitTime:0.00} of its {clipSeconds:0.00} s clip (speed {animSpeed:0.00}); " +
                                       (turned ? $"its quickest whole turn {from:0.00} → {to:0.00}" : $"no whole turn (peak {m_peakRate:0} ° per clip)") +
-                                      $"; held at {m_holdTime:0.00}, turning {m_spinRate:0} ° a second ({(m_spinDir > 0 ? "clockwise" : "anticlockwise")}).");
+                                      $"; held at {m_holdTime:0.00}, turning {m_spinRate:0} ° a second ({(m_spinDir > 0 ? "clockwise" : "anticlockwise")}); " +
+                                      $"each turn deals and wears {m_turnShare * 100f:0}% of a spin.");
+            }
+        }
+
+        /// <summary>
+        ///     One held turn's sweep on the player's own game: the attack's own hit at the turn's share of its damage, and the
+        ///     spear worn only once a whole spin's worth of turns has added up (the game wears it on every hit that lands).
+        /// </summary>
+        private void Sweep(Attack attack)
+        {
+            if (attack == null)
+            {
+                return;
+            }
+            var weapon = attack.m_weapon;
+            float durability = weapon != null ? weapon.m_durability : 0f;
+            m_wearDue += m_turnShare;
+            bool wear = m_wearDue >= 1f;
+            if (wear)
+            {
+                m_wearDue -= 1f;
+            }
+            float multiplier = attack.m_damageMultiplier;
+            attack.m_damageMultiplier = multiplier * m_turnShare;
+            try
+            {
+                attack.OnAttackTrigger();
+            }
+            finally
+            {
+                attack.m_damageMultiplier = multiplier;
+                if (!wear && weapon != null && weapon.m_durability < durability)
+                {
+                    weapon.m_durability = durability;
+                }
             }
         }
 

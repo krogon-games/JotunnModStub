@@ -70,3 +70,17 @@ Send `BepInEx/LogOutput.log` afterwards (the dance writes how it loops: "Odin's 
 2. [ ] (`bash-3`) Shield equipped. Type `orlog_anims` → the console lists the animations your character can play (the log also says which weapon uses which). Try candidates as the bash with `orlog_bashpose <name>` (the block pose, then that animation): start with ones whose names contain `secondary`, `unarmed`, `punch` or `kick` (`orlog_anims secondary` filters). Note the one that reads best as a shield bash, or "none".
 
 Send `BepInEx/LogOutput.log` afterwards (the dance writes its measured speed: "Odin's Dance channelled: … turning … ° a second").
+
+### Your third try (2026-12-05, video and log)
+- `dance-5`: "i actually really like the animation this way, whatever you did. BUT, it does way too much damage now and wears the durability super fast. Dont change how often it does damage, change the damage multiplier". The log: the spin turned at 1440° a second (four turns a second, the most the code allows; the spin's own speed measured higher), and every turn dealt the full 110% and wore the spear once.
+- `bash-3`: not done yet.
+
+### What changed
+- Each held turn now deals, and wears, its share of one spin attack by time: a turn takes 0.25 s and the spin attack 0.445 s, so 56% of the spin's damage. Holding the dance now does as much damage per second as spinning again and again. The spear wears once for every whole spin's worth of turns, instead of every turn. How often it hits is unchanged.
+- New dev command `orlog_dancedamage <percent>`: each held turn's share of a spin's damage and wear (0 = the default above), from your next dance.
+
+## Fourth try: the held spin's damage (2026-12-05)
+
+**Phone page:** `dance-6`, plus `bash-3` from the third try.
+
+1. [ ] (`dance-6`) Note a dummy's number from a single spin (tap right click). Then hold the dance on the dummies for a few seconds → each held turn's number is about half of that, still four a second; the spear's durability drops about half as fast as before. Still too strong or too weak? Try `orlog_dancedamage 30` or `orlog_dancedamage 75` (percent of a spin per turn) and note the one you like.

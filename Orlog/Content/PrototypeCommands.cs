@@ -26,6 +26,7 @@ namespace Orlog.Content
             CommandManager.Instance.AddConsoleCommand(new DanceSpinCommand());
             CommandManager.Instance.AddConsoleCommand(new AnimListCommand());
             CommandManager.Instance.AddConsoleCommand(new DanceHoldCommand());
+            CommandManager.Instance.AddConsoleCommand(new DanceDamageCommand());
         }
 
         private static void Say(string text)
@@ -318,6 +319,23 @@ namespace Orlog.Content
         {
             Console.instance?.Print(text);
             Jotunn.Logger.LogInfo("Orlog: " + text);
+        }
+    }
+
+    /// <summary>orlog_dancedamage: each held turn's share of the spin's damage (session only).</summary>
+    internal sealed class DanceDamageCommand : ConsoleCommand
+    {
+        public override string Name => "orlog_dancedamage";
+        public override string Help => "Orlog: each held turn of Odin's Dance deals this percent of a spin's damage (and wears that share), e.g. orlog_dancedamage 40 (0 = the default, by the turn's speed). This session only";
+        public override bool IsCheat => true;
+
+        public override void Run(string[] args)
+        {
+            if (args.Length > 0 && float.TryParse(args[0], NumberStyles.Float, CultureInfo.InvariantCulture, out float v))
+            {
+                DanceLoop.DamageOverride = v <= 0f ? 0f : Mathf.Clamp(v, 1f, 100f);
+            }
+            DanceSpinCommand.Tell("Odin's Dance held turns: " + (DanceLoop.DamageOverride > 0f ? DanceLoop.DamageOverride.ToString("0", CultureInfo.InvariantCulture) + "% of a spin's damage each." : "the default share, by the turn's speed (see the log's \"Odin's Dance channelled\" line).") + " Applies from your next dance.");
         }
     }
 
