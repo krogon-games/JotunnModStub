@@ -1913,6 +1913,9 @@ Diablo 2-style classes in a separate plugin: the Amazon first (group vote, 2026-
 
 ## Changelog
 
+### 2026-12-05 (coordinator, PR #115)
+- **Version bump for the Odin's Dance and God's Rebuke round (`claude/adoring-darwin-0nriyi`):** **Orlog 0.13.0 → 0.14.0** and **CraftingOverhaul 0.8.0 → 0.9.0** (its two new skill icons) in each `.csproj`, main `.cs` and `Package/manifest.json`; Corruption 0.14.0 unchanged. Everyone and the server need the new build. Merged after Krogon's single-player play-test passed; two players in `PLAYTEST.md` → Session 2, 2j step 13
+
 ### 2026-12-05 (`claude/adoring-darwin-0nriyi`, God's Rebuke)
 - **God's Rebuke's glow: no copies of the shield's distant models** (decision 32): the gold layers copy only the close-up model (`LODGroup` level 0), whose overlapping copies flickered.
 - **God's Rebuke's look after the play-test:** the shockwave drawn twice as big (decision 30); the shield's glow in two layers clear of its surface (no flicker) with rising gold sparks (decision 31).
