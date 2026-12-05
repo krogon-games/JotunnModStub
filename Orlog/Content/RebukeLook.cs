@@ -19,8 +19,19 @@ namespace Orlog.Content
         private ZNetView m_nview;
         private GameObject m_item;
         private Light m_light;
-        private Material m_shellMaterial;
+        /// <summary>
+        ///     Two see-through gold layers over the shield (Krogon's play-test, 2026-12-05: "the shield glow flickers ... maybe
+        ///     make it more thick and consistent"): each a copy of the shield's model grown out from its middle, so it sits
+        ///     clear of the shield's surface (a copy laid on the surface fought it for which shows, and flickered); the outer
+        ///     one wider and fainter, for a thicker halo.
+        /// </summary>
+        private static readonly float[] LayerScale = { 1.06f, 1.14f };
+        private static readonly float[] LayerAlpha = { 0.45f, 0.22f };
+        private readonly Material[] m_layerMaterials = new Material[2];
         private readonly System.Collections.Generic.List<Renderer> m_shell = new System.Collections.Generic.List<Renderer>();
+        /// <summary>Gold sparks drifting up off the shield while braced, more as the bash charges (Krogon, 2026-12-05: "light particles coming off it").</summary>
+        private ParticleSystem m_sparks;
+        private static Material s_sparkMaterial;
         private int m_hits = -1;
         private int m_bashes = -1;
         private float m_flash;
@@ -105,9 +116,25 @@ namespace Orlog.Content
                 m_light.intensity = 1.8f * glow;
                 m_light.enabled = glow > 0.01f;
             }
-            if (m_shellMaterial)
+            for (int i = 0; i < m_layerMaterials.Length; i++)
             {
-                m_shellMaterial.color = new Color(Gold.r, Gold.g, Gold.b, Mathf.Clamp01(0.45f * glow));
+                if (m_layerMaterials[i])
+                {
+                    m_layerMaterials[i].color = new Color(Gold.r, Gold.g, Gold.b, Mathf.Clamp01(LayerAlpha[i] * glow));
+                }
+            }
+            if (m_sparks)
+            {
+                var emission = m_sparks.emission;
+                emission.rateOverTime = charge > 0 ? 12f + 40f * m_level : 0f;
+                if (m_flash > 0.5f && charge > 0)
+                {
+                    // A guarded hit or the bash throws a puff of sparks.
+                    m_sparks.Emit(Mathf.RoundToInt(6f * m_flash));
+                }
+            }
+            if (m_shell.Count > 0)
+            {
                 bool show = glow > 0.01f;
                 foreach (var r in m_shell)
                 {
@@ -126,6 +153,11 @@ namespace Orlog.Content
                 Destroy(m_light.gameObject);
             }
             m_light = null;
+            if (m_sparks)
+            {
+                Destroy(m_sparks.gameObject);
+            }
+            m_sparks = null;
             foreach (var r in m_shell)
             {
                 if (r)
@@ -171,33 +203,103 @@ namespace Orlog.Content
             {
                 return;
             }
-            if (!m_shellMaterial)
+            for (int layer = 0; layer < LayerScale.Length; layer++)
             {
-                m_shellMaterial = new Material(plain) { name = "Orlog_RebukeShell", color = new Color(Gold.r, Gold.g, Gold.b, 0f) };
+                if (!m_layerMaterials[layer])
+                {
+                    m_layerMaterials[layer] = new Material(plain) { name = "Orlog_RebukeShell" + layer, color = new Color(Gold.r, Gold.g, Gold.b, 0f), renderQueue = 3000 + layer };
+                }
+                foreach (var filter in item.GetComponentsInChildren<MeshFilter>())
+                {
+                    var source = filter.GetComponent<MeshRenderer>();
+                    if (!source || !filter.sharedMesh || filter.gameObject.name.StartsWith("Orlog_"))
+                    {
+                        continue;
+                    }
+                    var go = new GameObject("Orlog_RebukeShell");
+                    go.transform.SetParent(filter.transform, false);
+                    // Grown out from the mesh's own middle, so the layer sits clear of the shield all round.
+                    float scale = LayerScale[layer];
+                    go.transform.localScale = Vector3.one * scale;
+                    go.transform.localPosition = filter.sharedMesh.bounds.center * (1f - scale);
+                    go.AddComponent<MeshFilter>().sharedMesh = filter.sharedMesh;
+                    var r = go.AddComponent<MeshRenderer>();
+                    var materials = new Material[Mathf.Max(1, filter.sharedMesh.subMeshCount)];
+                    for (int k = 0; k < materials.Length; k++)
+                    {
+                        materials[k] = m_layerMaterials[layer];
+                    }
+                    r.sharedMaterials = materials;
+                    r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    r.receiveShadows = false;
+                    r.enabled = false;
+                    m_shell.Add(r);
+                }
             }
-            foreach (var filter in item.GetComponentsInChildren<MeshFilter>())
+            Sparks(holder.transform, any ? bounds.extents.magnitude : 0.4f);
+        }
+
+        /// <summary>The sparks: small soft gold dots rising and fading off the shield, in the world (they trail as she moves).</summary>
+        private void Sparks(Transform at, float radius)
+        {
+            if (!s_sparkMaterial)
             {
-                var source = filter.GetComponent<MeshRenderer>();
-                if (!source || !filter.sharedMesh || filter.gameObject.name.StartsWith("Orlog_"))
+                var shader = Shader.Find("Sprites/Default");
+                if (!shader)
                 {
-                    continue;
+                    return;
                 }
-                var go = new GameObject("Orlog_RebukeShell");
-                go.transform.SetParent(filter.transform, false);
-                go.transform.localScale = Vector3.one * 1.04f;
-                go.AddComponent<MeshFilter>().sharedMesh = filter.sharedMesh;
-                var r = go.AddComponent<MeshRenderer>();
-                var materials = new Material[Mathf.Max(1, filter.sharedMesh.subMeshCount)];
-                for (int i = 0; i < materials.Length; i++)
-                {
-                    materials[i] = m_shellMaterial;
-                }
-                r.sharedMaterials = materials;
-                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                r.receiveShadows = false;
-                r.enabled = false;
-                m_shell.Add(r);
+                s_sparkMaterial = new Material(shader) { name = "Orlog_RebukeSpark", mainTexture = SoftDot() };
             }
+            var go = new GameObject("Orlog_RebukeSparks");
+            go.transform.SetParent(at, false);
+            var ps = go.AddComponent<ParticleSystem>();
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            var main = ps.main;
+            main.loop = true;
+            main.duration = 1f;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(0.5f, 1f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(0.1f, 0.4f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.03f, 0.08f);
+            main.startColor = new ParticleSystem.MinMaxGradient(Gold, new Color(1f, 0.95f, 0.7f));
+            main.gravityModifier = -0.08f;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.maxParticles = 150;
+            var emission = ps.emission;
+            emission.rateOverTime = 0f;
+            var shape = ps.shape;
+            shape.shapeType = ParticleSystemShapeType.Sphere;
+            shape.radius = Mathf.Clamp(radius * 0.7f, 0.15f, 0.6f);
+            var colour = ps.colorOverLifetime;
+            colour.enabled = true;
+            var fade = new Gradient();
+            fade.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+                new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.15f), new GradientAlphaKey(0f, 1f) });
+            colour.color = fade;
+            var renderer = go.GetComponent<ParticleSystemRenderer>();
+            renderer.sharedMaterial = s_sparkMaterial;
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
+            ps.Play();
+            m_sparks = ps;
+        }
+
+        /// <summary>A small round soft-edged white dot (the sparks' texture).</summary>
+        private static Texture2D SoftDot()
+        {
+            const int size = 32;
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { name = "Orlog_SoftDot", wrapMode = TextureWrapMode.Clamp };
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    float dx = (x + 0.5f) / size * 2f - 1f, dy = (y + 0.5f) / size * 2f - 1f;
+                    float a = Mathf.Clamp01(1f - Mathf.Sqrt(dx * dx + dy * dy));
+                    tex.SetPixel(x, y, new Color(1f, 1f, 1f, a * a));
+                }
+            }
+            tex.Apply();
+            return tex;
         }
 
         private void OnDestroy()

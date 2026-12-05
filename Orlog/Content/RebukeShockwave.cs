@@ -6,7 +6,7 @@ namespace Orlog.Content
     ///     God's Rebuke's bash: a golden shockwave that radiates out from the shield across the bash's reach (Krogon,
     ///     2026-12-05, decision 27: "the golden shockwave blast as well that radiates out from the shield bash at the end of
     ///     the skill"). Two arcs of the bash's width (120° in front), one at the shield's height and one low along the ground,
-    ///     sweep out from the shield to the bash's 3 m in about a third of a second, a bright edge leading a wider glowing band,
+    ///     sweep out from the shield to twice the bash's 3 m (gr-10, 2026-12-05) in about a third of a second, a bright edge leading a wider glowing band,
     ///     fading as they go; a gold light travels with them. Engine parts only (lines and a light, as the forks and the ground
     ///     rings), on every game that draws the player (<see cref="RebukeLook" /> starts it from the bash count).
     /// </summary>
@@ -18,6 +18,8 @@ namespace Orlog.Content
         /// <summary>The bash's arc and reach (the table's <c>bash_arc_deg</c> and <c>bash_range_m</c>, the same at every rank).</summary>
         public const float ArcDeg = 120f;
         public const float Range = 3f;
+        /// <summary>The shockwave is drawn twice the bash's size (Krogon's play-test, 2026-12-05, gr-10: "Too small. scale both shockwaves and double them in size").</summary>
+        public const float Scale = 2f;
         private const float Seconds = 0.35f;
         private const float Start = 0.4f;
         private const int Points = 25;
@@ -56,7 +58,7 @@ namespace Orlog.Content
             wave.m_light = lightHolder.AddComponent<Light>();
             wave.m_light.type = LightType.Point;
             wave.m_light.color = Gold;
-            wave.m_light.range = 4f;
+            wave.m_light.range = 4f * Scale;
             wave.Draw(0f);
         }
 
@@ -97,11 +99,11 @@ namespace Orlog.Content
         {
             // Out fast, slowing at the edge; fading as it goes.
             float eased = 1f - (1f - t) * (1f - t);
-            float radius = Mathf.Lerp(Start, Range, eased);
+            float radius = Mathf.Lerp(Start, Range * Scale, eased);
             float fade = Mathf.Pow(1f - t, 1.5f);
-            Arc(m_band, radius - 0.12f, m_shieldHeight, 0.45f * (1f - 0.5f * t), new Color(Gold.r, Gold.g, Gold.b, 0.55f * fade));
-            Arc(m_edge, radius, m_shieldHeight, 0.1f, new Color(Bright.r, Bright.g, Bright.b, 0.95f * fade));
-            Arc(m_low, radius * 0.92f, 0.15f, 0.3f * (1f - 0.5f * t), new Color(Gold.r, Gold.g, Gold.b, 0.4f * fade));
+            Arc(m_band, radius - 0.24f, m_shieldHeight, Scale * 0.45f * (1f - 0.5f * t), new Color(Gold.r, Gold.g, Gold.b, 0.55f * fade));
+            Arc(m_edge, radius, m_shieldHeight, Scale * 0.1f, new Color(Bright.r, Bright.g, Bright.b, 0.95f * fade));
+            Arc(m_low, radius * 0.92f, 0.15f, Scale * 0.3f * (1f - 0.5f * t), new Color(Gold.r, Gold.g, Gold.b, 0.4f * fade));
             if (m_light)
             {
                 m_light.transform.position = m_centre + m_forward * radius + Vector3.up * m_shieldHeight;

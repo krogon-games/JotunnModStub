@@ -126,3 +126,14 @@ Send `BepInEx/LogOutput.log` afterwards.
 - `gr-1`, `gr-2`, `gr-3`: passed (shield equip, the stance, walking through creatures).
 - The bash after the timing fix: "looks good" (video: the swing, the hits and the shockwave together).
 - `gr-4` (the guard's half damage and the bar), `gr-6` (unguarded stagger), `gr-7` (bash damage), `gr-8` (10 s and the ends), `gr-9` (Odin's Dance card), `gr-10` (`orlog_shockwave`): not marked yet.
+- Later the same day: `gr-4` to `gr-10` passed. `gr-10`: "Too small. scale both shockwaves and double them in size." In chat: "the shield glow flickers ... maybe make it more thick and consistent? maybe add some glow effect to the shield gold effect with light particales coming off it".
+
+### What changed
+- The shockwave is drawn twice as big: both arcs reach 6 m and are twice as thick (the bash still hits within 3 m).
+- The shield's glow: two gold layers sitting clear of the shield's surface (the old one lay on the surface and flickered), the outer one wider and fainter; soft gold sparks drift up off the shield while braced, more as the charge grows, and puff out on each guarded hit and on the bash.
+
+## Last look (2026-12-05)
+
+**Phone page:** `gr-11`.
+
+1. [ ] (`gr-11`) Braced, look at the shield from a few angles → the gold glow is **steady** (no flicker) and thicker, with **sparks** drifting up; more sparks as you take hits. `orlog_shockwave` → the shockwave now reaches about 6 m, twice as thick.

@@ -4,7 +4,7 @@
 
 ## Stage
 
-Odin's Dance done (look approved, decision 24; 10% a held turn, decision 25). God's Rebuke built (2026-12-05), with the bash on `mace_secondary` (decision 26). Krogon's God's Rebuke play-test (2026-12-05): `gr-1`-`gr-3` passed and the synced bash "looks good"; `gr-4`, `gr-6`-`gr-10` not marked yet.
+Odin's Dance done (look approved, decision 24; 10% a held turn, decision 25). God's Rebuke built (2026-12-05), with the bash on `mace_secondary` (decision 26). Krogon's God's Rebuke play-test (2026-12-05): `gr-1`-`gr-10` all passed, the synced bash "looks good". Waiting for his look at the bigger shockwave and the steadier glow with sparks (decisions 30, 31), then `/handoff`.
 
 ## Purpose
 
@@ -50,6 +50,8 @@ Nothing yet.
 27. **2026-12-05: the bash sends out a golden shockwave from the shield.** "Make sure you build the golden shockwave blast as well that radiates out from the shield bash at the end of the skill" (it wasn't in the first build: only the shield's glow flashed). Built: two gold arcs of the bash's 120° width, at shield height and along the ground, sweeping out to its 3 m in about a third of a second with a bright leading edge and a travelling light, fading as they go, on every game (`RebukeShockwave`). `orlog_shockwave` shows it with no damage.
 28. **2026-12-05: God's Rebuke's stance lasts 10 s** ("please increase skill duration to 10 seconds"), over the design's 5 s (table `duration_s`).
 29. **2026-12-05: the bash's damage and shockwave land with the swing** ("the animation and damage are not synched. the damage from the shockwave/shield blast comes out way too early"). Claude's fix: the bash's animation starts when the bar fills, and its hits and shockwave wait for the animation's own hit moment (the game's animation event, as a real mace swing deals its damage), or 1.5 s if none comes.
+30. **2026-12-05 (`gr-10`): the shockwave drawn twice as big** ("Too small. scale both shockwaves and double them in size"): both arcs reach 6 m (the bash's own reach stays 3 m) and are twice as thick.
+31. **2026-12-05: the shield's glow thicker and steadier, with gold sparks** ("the shield glow flickers. not sure what you can do to reduce flicker. maybe make it more thick and consistent? maybe add some glow effect to the shield gold effect with light particales coming off it"). Claude's fix: two gold layers grown out from the shield's middle so they sit clear of its surface (the one laid on the surface flickered), the outer one wider and fainter; small soft gold sparks drift up off the shield while braced, more as the bash charges, and puff out on each guarded hit and the bash.
 
 ## Playtest
 
