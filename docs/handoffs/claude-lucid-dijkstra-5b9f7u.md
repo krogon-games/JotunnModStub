@@ -4,7 +4,7 @@
 
 ## Stage
 
-*Asking Krogon questions* (design questions T1–T10 sent 2026-12-05), with the movement prototype built while he thinks.
+*Building* (Krogon answered T1–T10 on 2026-12-05, decisions 2-11).
 
 ## Purpose
 
@@ -23,6 +23,16 @@ Nothing confirmed in game yet.
 ## Decisions
 
 1. **2026-12-05 (before the round, in the round's brief):** Thunderstride is a lightning dash: you become a bolt, streak along a line hitting every enemy you pass through, and come out at the far end; it should change how a fight plays, like Odin's Dance. Built on `claude/lucid-dijkstra-5b9f7u`.
+2. **2026-12-05 (T1): tap to dash** ("★"): right click and you dash straight away where the camera faces, along the ground; no aiming line.
+3. **2026-12-05 (T2): the length grows with level** ("Make length grow with level"), over the recommended fixed 8 m: **6 m at skill level 1 → 12 m at 20**, evenly (the option offered with the question). Speed kept from the prototype (8 m in 0.25 s, 32 m/s), so a longer dash takes longer (Claude's choice, tunable). Enemies within 0.75 m either side of the line, counting their body size, are hit (Wind Lance's gust width, "★").
+4. **2026-12-05 (T3): untouchable during the dash itself** ("★"), through the game's own dodge invincibility.
+5. **2026-12-05 (T4): what stops it** ("All ★"): creatures and players never, bosses included; ending inside one, you come out just past it, else just short of it; buildings, trees, rocks, ground too steep to walk, swimming-deep water and cliff edges stop it at the last safe spot; ground only (not jumping, falling or swimming).
+6. **2026-12-05 (T5): damage** ("All ★"): every enemy passed through is hit once for **110% → 225% of a thrust** (Odin's Dance's numbers), **all lightning**, creatures only (never players, trees or buildings), bosses full damage; no extra effect; the spear wears once per dash.
+7. **2026-12-05 (T6): cost and cooldown** ("9 eitr + 1 per level. 10 sec cooldown."), over the recommended 9 flat and no cooldown: **9 eitr + 1 per skill level (9 → 28)**, plus one thrust's stamina ("★" part, not changed), and a **10 s cooldown**.
+8. **2026-12-05 (T7): the look** ("All ★"): you vanish for the dash; a blue-white bolt streaks along the line with a crackling trail fading over about half a second; you reappear in a lightning burst (the sky strike's flash) at the far end; the burst is for show only; no camera shake.
+9. **2026-12-05 (T8): other players see the same** ("Same. ★"): you vanish, the bolt, trail, burst and sound, drawn by each player's own game.
+10. **2026-12-05 (T9): no special rules in rips or against bosses** ("★").
+11. **2026-12-05 (T10): Claude draws the icon** ("★ draw it"): a spear inside a zig-zag bolt, in `tools/make_skill_icons.py`; Lightning Strike's icon goes.
 
 ## Playtest
 
