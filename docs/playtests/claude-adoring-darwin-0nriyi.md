@@ -98,3 +98,20 @@ Send `BepInEx/LogOutput.log` afterwards (the dance writes its measured speed: "O
 
 ### Your fifth try (2026-12-05, phone page)
 - `bash-4`: "orlog_bashtry 13 dual axes secondary looks decent / orlog_bashtry 15 knives secondary maybe / orlog_bashtry 16 looks good too. / orlog_bashtry 19 might work if you put the animation on the shield arm and reverse the motion instead." Picked: 16 (decision 26). Its name is needed (the console line "Bash 16 of N: …").
+
+## God's Rebuke (2026-12-05)
+
+**Build:** this branch's newest DLLs. **Phone page:** `gr-1` … `gr-9`.
+**Setup:** single player, test world, F5, `devcommands`, `god` off for steps 4-6 (you need to take hits; `god` on elsewhere is fine). `orlog_skill GodsRebuke 1`, put God's Rebuke (javelin tab) on F2, press F2. Spear in hand (`spawn SpearBronze`), a shield on the hotbar (`spawn ShieldWood`). Watch the log: every guarded hit, the bash and the end write a line ("Orlog: God's Rebuke …").
+
+1. [ ] (`gr-1`) **Shield.** No shield in hand, one on the hotbar: hold right click → the game's equip plays, then you brace. No shield anywhere: "Needs a shield".
+2. [ ] (`gr-2`) **The stance.** Hold right click → the block pose and a **soft gold glow** on the shield. Move the mouse: the camera turns, your body **keeps facing** the same way. W A S D: you walk at about two thirds speed, no running. Left click, middle click, the block key and F1/F3/F4 do nothing. Let go → everything back to normal; the slot shows a **4 s cooldown** sweep.
+3. [ ] (`gr-3`) **Through creatures.** Braced: walk into a boar (`spawn Boar`) and a troll → you pass through; a wall or a building still blocks you.
+4. [ ] (`gr-4`) **The guard.** Let a greydwarf (`spawn Greydwarf`) hit you from the front and from the side while braced → its numbers are about **half** of an unbraced hit's, the shield **flashes gold**, the glow **brightens**, the stagger bar fills (more than the half you took would) and **doesn't empty**. From behind: full damage.
+5. [ ] (`gr-5`) **The bash.** Keep taking front hits until the stagger bar fills → instead of staggering you **bash** (the mace's swing), a bright gold burst; dummies or creatures within 3 m in front take one **blunt** hit (a crit's sparks), ordinary ones are knocked back. The log line says the % and the charge. The stance ends, the cooldown starts.
+6. [ ] (`gr-6`) **Unguarded stagger.** Braced, let a strong hit from behind fill the bar → you **stagger** as normal and the stance ends.
+7. [ ] (`gr-7`) **Bash damage.** Note a plain thrust's number on a dummy. Bash into it (step 5) → the bash's number is about the share the log line says ("God's Rebuke bashed (rank 1, charge N%): P% of a thrust …"): 100% with no charge up to 200% at full, at rank 1.
+8. [ ] (`gr-8`) **Ends.** Held for 5 s with no bash → it ends by itself. Braced, swap the spear or the shield → it ends. The cooldown sweep shows each time, and the skill says "Not ready yet" until it's done.
+9. [ ] (`gr-9`) **Odin's Dance card.** Hover Odin's Dance in the skill tree → it says each held turn hits for 10%.
+
+Send `BepInEx/LogOutput.log` afterwards.

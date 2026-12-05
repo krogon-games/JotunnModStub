@@ -105,6 +105,11 @@ namespace Orlog.Content
                     {
                         run = false;
                     }
+                    // God's Rebuke braced: no attacks, throws or block (so no dodge), no running (decisions 11, 12, 17).
+                    if (GodsRebuke.Active)
+                    {
+                        attack = attackHold = secondaryAttack = secondaryAttackHold = block = blockHold = run = false;
+                    }
                 }
                 catch (System.Exception ex)
                 {
@@ -129,6 +134,12 @@ namespace Orlog.Content
                 bool pressed = held && !s_wasHeld;
                 bool released = !held && s_wasHeld;
                 s_wasHeld = held;
+                if (GodsRebuke.Active)
+                {
+                    // Braced: the stance keeps the button (GodsRebuke.Tick ends it on release); nothing else starts.
+                    s_pending = null;
+                    return;
+                }
                 bool firesHeldBack = false;
                 if (released)
                 {
@@ -244,12 +255,11 @@ namespace Orlog.Content
                 blockHold = false;
                 if (ActiveSkillRules.IsGodsRebuke(skill.Id))
                 {
-                    // Not built yet (this round builds it after its prototype).
-                    if (pressed)
-                    {
-                        player.Message(MessageHud.MessageType.Center, "God's Rebuke: not built yet");
-                    }
+                    // God's Rebuke: no attack; held, it braces (GodsRebuke).
                     s_pending = null;
+                    attack = false;
+                    attackHold = false;
+                    GodsRebuke.Hold(player, skill, pressed);
                     return;
                 }
                 if (ActiveSkillRules.Throws(skill.Id))

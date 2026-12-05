@@ -169,7 +169,7 @@ namespace Orlog.Content
         {
             public override string Name => "orlog_bashpose";
             public override string Help => "Orlog: try God's Rebuke's shield bash on your character: orlog_bashpose <game animation> (from orlog_anims, after the block pose), " +
-                                           "or the code-drawn one: orlog_bashpose [seconds] [wind-up share] [twist] [lean] [arm]. This session only";
+                                           "e.g. orlog_bashpose mace_secondary (the bash's own). This session only";
             public override bool IsCheat => true;
 
             public override void Run(string[] args)
@@ -188,13 +188,7 @@ namespace Orlog.Content
                     Say($"Bash as '{trigger}': the animator {(has ? "has" : "has NO")} such trigger.");
                     return;
                 }
-                if (args.Length > 0) RebukeBash.Duration = Mathf.Clamp(F(args[0], RebukeBash.Duration), 0.1f, 3f);
-                if (args.Length > 1) RebukeBash.WindUp = Mathf.Clamp(F(args[1], RebukeBash.WindUp), 0.05f, 0.6f);
-                if (args.Length > 2) RebukeBash.Twist = Mathf.Clamp(F(args[2], RebukeBash.Twist), -90f, 90f);
-                if (args.Length > 3) RebukeBash.Lean = Mathf.Clamp(F(args[3], RebukeBash.Lean), -60f, 60f);
-                if (args.Length > 4) RebukeBash.Arm = Mathf.Clamp(F(args[4], RebukeBash.Arm), -120f, 120f);
-                player.StartCoroutine(Show(player));
-                Say($"Bash: {N(RebukeBash.Duration)} s, wind-up {N(RebukeBash.WindUp)}, twist {N(RebukeBash.Twist)}, lean {N(RebukeBash.Lean)}, arm {N(RebukeBash.Arm)}.");
+                Say("Usage: orlog_bashpose <animation>, e.g. orlog_bashpose mace_secondary (God's Rebuke's bash, decision 26).");
             }
 
             /// <summary>The block pose for a moment, then a game animation as the bash.</summary>
@@ -204,19 +198,6 @@ namespace Orlog.Content
                 yield return new WaitForSeconds(0.5f);
                 player.m_zanim.SetTrigger(trigger);
                 yield return new WaitForSeconds(1.5f);
-                if (player)
-                {
-                    player.m_zanim.SetBool("blocking", player.IsBlocking());
-                }
-            }
-
-            /// <summary>The block pose for a moment, the bash in its middle.</summary>
-            private static IEnumerator Show(Player player)
-            {
-                player.m_zanim.SetBool("blocking", true);
-                yield return new WaitForSeconds(0.5f);
-                RebukeBash.Play(player);
-                yield return new WaitForSeconds(RebukeBash.Duration + 0.5f);
                 if (player)
                 {
                     player.m_zanim.SetBool("blocking", player.IsBlocking());

@@ -549,40 +549,71 @@ namespace Orlog.Rules
             return (int)Math.Floor(after / 360f) - (int)Math.Floor(before / 360f);
         }
 
-        // ------------------------------------------------------------ God's Rebuke's bash, drawn by code (decision 13)
+        // ------------------------------------------------------------ God's Rebuke (Krogon's design, 2026-11-29, §5b)
 
         /// <summary>
-        ///     The shield bash's pose over its time, -0.5 to 1: the share of the full shove the spine and shield arm are bent
-        ///     to at <paramref name="t" /> (0 to 1 of the bash). A wind-up pulls back to -0.5 over the first
-        ///     <paramref name="windUp" /> of the time (smoothly), the shove snaps to 1 over the next quarter (fast, slowing at
-        ///     the end) and the rest eases back to 0, the block pose. Krogon, 2026-12-04 (decision 13): "Code-drawn bash".
+        ///     A hit is guarded when the direction to its attacker (<paramref name="toAttackerX" />, <paramref name="toAttackerZ" />,
+        ///     flat) lies within the arc (<paramref name="arcDeg" />, 240° in the table) centred on the locked facing: the
+        ///     angle between them at most half the arc. Rear hits (outside it) follow the normal rules. A hit with no
+        ///     direction counts as from the front.
         /// </summary>
-        public static float BashPose(float t, float windUp)
+        public static bool RebukeGuards(float toAttackerX, float toAttackerZ, float facingX, float facingZ, float arcDeg)
         {
-            windUp = Math.Max(0.05f, Math.Min(0.6f, windUp));
-            const float shove = 0.25f;
-            if (t <= 0f || t >= 1f)
+            float a = (float)Math.Sqrt(toAttackerX * toAttackerX + toAttackerZ * toAttackerZ);
+            float f = (float)Math.Sqrt(facingX * facingX + facingZ * facingZ);
+            if (a < 1e-4f || f < 1e-4f)
             {
-                return 0f;
+                return true;
             }
-            if (t < windUp)
-            {
-                return -0.5f * Smooth(t / windUp);
-            }
-            if (t < windUp + shove)
-            {
-                float u = (t - windUp) / shove;
-                float eased = 1f - (1f - u) * (1f - u);
-                return -0.5f + 1.5f * eased;
-            }
-            float back = (t - windUp - shove) / Math.Max(0.0001f, 1f - windUp - shove);
-            return 1f - Smooth(back);
+            float cos = (toAttackerX * facingX + toAttackerZ * facingZ) / (a * f);
+            return cos >= (float)Math.Cos(Math.Max(0f, Math.Min(360f, arcDeg)) / 2f * Math.PI / 180f) - 1e-5f;
         }
 
-        private static float Smooth(float x)
+        /// <summary>
+        ///     The guard on a mixed hit: only the physical parts (blunt, slash, pierce) lose <paramref name="guardPct" /> (50%);
+        ///     fire, frost, lightning, poison and spirit go through. Returns the damage prevented (the bash's charge, decision 10:
+        ///     "the half cut off, before armour").
+        /// </summary>
+        public static float RebukeSplit(ref float blunt, ref float slash, ref float pierce, float guardPct)
         {
-            x = Math.Max(0f, Math.Min(1f, x));
-            return x * x * (3f - 2f * x);
+            float keep = 1f - Math.Max(0f, Math.Min(100f, guardPct)) / 100f;
+            float before = Math.Max(0f, blunt) + Math.Max(0f, slash) + Math.Max(0f, pierce);
+            blunt = Math.Max(0f, blunt) * keep;
+            slash = Math.Max(0f, slash) * keep;
+            pierce = Math.Max(0f, pierce) * keep;
+            return before - (blunt + slash + pierce);
+        }
+
+        /// <summary>How full the bash's charge is, 0 to 1: the damage prevented against <paramref name="fullPct" /> (35%) of max health.</summary>
+        public static float RebukeCharge(float absorbed, float maxHealth, float fullPct)
+        {
+            float full = Math.Max(0f, maxHealth) * Math.Max(0f, fullPct) / 100f;
+            if (full <= 1e-4f)
+            {
+                return absorbed > 0f ? 1f : 0f;
+            }
+            return Math.Max(0f, Math.Min(1f, absorbed / full));
+        }
+
+        /// <summary>The bash's share of a thrust's damage, percent: the even line from <paramref name="minPct" /> (no charge) to <paramref name="maxPct" /> (full).</summary>
+        public static float RebukeBashPercent(float minPct, float maxPct, float charge)
+        {
+            float c = Math.Max(0f, Math.Min(1f, charge));
+            return minPct + (maxPct - minPct) * c;
+        }
+
+        /// <summary>
+        ///     Whether a creature is in the bash's reach: within <paramref name="rangeM" /> (3 m) and inside the frontal arc
+        ///     (<paramref name="arcDeg" />, 120°) of the facing. <paramref name="toX" />, <paramref name="toZ" /> point to it, flat.
+        /// </summary>
+        public static bool InBashArc(float toX, float toZ, float facingX, float facingZ, float arcDeg, float rangeM)
+        {
+            float d = (float)Math.Sqrt(toX * toX + toZ * toZ);
+            if (d > Math.Max(0f, rangeM))
+            {
+                return false;
+            }
+            return d < 0.3f || RebukeGuards(toX, toZ, facingX, facingZ, arcDeg);
         }
 
         // ------------------------------------------------------------ Jab's held loop (Krogon's play-test, 2026-11-30)
@@ -1127,7 +1158,8 @@ namespace Orlog.Rules
                 case OdinsDanceId:
                     return $"Sweep the spear all round you at {N(v.Get(id, "speed_pct", level) / 100f)}× speed: every enemy within {N(v.Get(id, "radius_m", level))} m, behind you too, " +
                            $"takes {N(v.Get(id, "weapon_damage_pct", level))}% of the thrust's damage. Hold to keep spinning, walking at {N(v.Get(id, "move_pct", level))}% speed; " +
-                           $"each turn costs {N(v.Get(id, "mana_cost", level))} eitr and a thrust's stamina. Attack-speed bonuses add on top";
+                           $"each held turn hits for {N(v.Get(id, "held_turn_pct", level))}% of that and costs {N(v.Get(id, "mana_cost", level))} eitr and a thrust's stamina. " +
+                           "Attack-speed bonuses add on top";
                 case GodsRebukeId:
                     return $"Hold to brace behind your shield for up to {N(v.Get(id, "duration_s", level))} s, walking at {N(v.Get(id, "move_pct", level))}% speed through creatures: " +
                            $"hits from the front and sides ({N(v.Get(id, "arc_deg", level))}°) lose {N(v.Get(id, "guard_pct", level))}% of their physical damage. " +

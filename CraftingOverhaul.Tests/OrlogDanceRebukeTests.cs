@@ -19,23 +19,77 @@ namespace CraftingOverhaul.Tests
         }
 
         [Fact]
-        public void TheBashWindsUpShovesAndComesBack()
+        public void TheGuardCoversTheFrontAndSidesNotTheBack()
         {
-            const float w = 0.3f;
-            Assert.Equal(0f, ActiveSkillRules.BashPose(0f, w));
-            Assert.Equal(0f, ActiveSkillRules.BashPose(1f, w));
-            // Wind-up: pulled back to -0.5 at its end.
-            Assert.True(ActiveSkillRules.BashPose(0.15f, w) < 0f);
-            Assert.Equal(-0.5f, ActiveSkillRules.BashPose(w, w), 3);
-            // The shove peaks at 1 a quarter later, then eases back to the block pose.
-            Assert.Equal(1f, ActiveSkillRules.BashPose(w + 0.25f, w), 3);
-            Assert.True(ActiveSkillRules.BashPose(0.8f, w) > 0f && ActiveSkillRules.BashPose(0.8f, w) < 1f);
-            Assert.True(ActiveSkillRules.BashPose(0.99f, w) < 0.05f);
-            for (float t = 0f; t <= 1f; t += 0.01f)
-            {
-                float a = ActiveSkillRules.BashPose(t, w);
-                Assert.InRange(a, -0.5f, 1f);
-            }
+            // Facing +Z, a 240-degree arc: up to 120 degrees either side.
+            Assert.True(ActiveSkillRules.RebukeGuards(0f, 1f, 0f, 1f, 240f));
+            Assert.True(ActiveSkillRules.RebukeGuards(1f, 0f, 0f, 1f, 240f));
+            Assert.True(ActiveSkillRules.RebukeGuards(-1f, 0f, 0f, 1f, 240f));
+            // Just inside 120 degrees off (the arc's edge): guarded; 150 and straight behind: not.
+            Assert.True(ActiveSkillRules.RebukeGuards(0.87f, -0.49f, 0f, 1f, 240f));
+            Assert.False(ActiveSkillRules.RebukeGuards(0.5f, -0.866f, 0f, 1f, 240f));
+            Assert.False(ActiveSkillRules.RebukeGuards(0f, -1f, 0f, 1f, 240f));
+            // No direction: from the front.
+            Assert.True(ActiveSkillRules.RebukeGuards(0f, 0f, 0f, 1f, 240f));
+        }
+
+        [Fact]
+        public void TheGuardHalvesOnlyThePhysicalParts()
+        {
+            float blunt = 20f, slash = 10f, pierce = 0f;
+            float prevented = ActiveSkillRules.RebukeSplit(ref blunt, ref slash, ref pierce, 50f);
+            Assert.Equal(15f, prevented, 3);
+            Assert.Equal(10f, blunt, 3);
+            Assert.Equal(5f, slash, 3);
+            Assert.Equal(0f, pierce, 3);
+        }
+
+        [Fact]
+        public void TheChargeFillsAt35PercentOfMaxHealthAndScalesTheBash()
+        {
+            // 200 health: full at 70 prevented.
+            Assert.Equal(0f, ActiveSkillRules.RebukeCharge(0f, 200f, 35f), 3);
+            Assert.Equal(0.5f, ActiveSkillRules.RebukeCharge(35f, 200f, 35f), 3);
+            Assert.Equal(1f, ActiveSkillRules.RebukeCharge(500f, 200f, 35f), 3);
+            // Rank 1: 100% at no charge, 200% at full; halfway 150%.
+            Assert.Equal(100f, ActiveSkillRules.RebukeBashPercent(100f, 200f, 0f), 3);
+            Assert.Equal(150f, ActiveSkillRules.RebukeBashPercent(100f, 200f, 0.5f), 3);
+            Assert.Equal(200f, ActiveSkillRules.RebukeBashPercent(100f, 200f, 2f), 3);
+        }
+
+        [Fact]
+        public void TheBashReachesThreeMetresInAFrontalArc()
+        {
+            Assert.True(ActiveSkillRules.InBashArc(0f, 2.5f, 0f, 1f, 120f, 3f));
+            Assert.True(ActiveSkillRules.InBashArc(1.2f, 2f, 0f, 1f, 120f, 3f));
+            // 60 degrees off is the edge; 90 is out; too far is out; behind is out.
+            Assert.False(ActiveSkillRules.InBashArc(2f, 0f, 0f, 1f, 120f, 3f));
+            Assert.False(ActiveSkillRules.InBashArc(0f, 3.5f, 0f, 1f, 120f, 3f));
+            Assert.False(ActiveSkillRules.InBashArc(0f, -2f, 0f, 1f, 120f, 3f));
+            // Right on top of the Amazon: in.
+            Assert.True(ActiveSkillRules.InBashArc(0.1f, -0.1f, 0f, 1f, 120f, 3f));
+        }
+
+        [Fact]
+        public void TheStanceEndsEveryWayAndStartsTheCooldown()
+        {
+            var stance = new RebukeStance();
+            Assert.True(stance.Start(10f, 5f));
+            Assert.False(stance.Start(10.5f, 5f));
+            Assert.Equal(RebukeEnd.None, stance.Check(12f, true, false, false));
+            Assert.Equal(RebukeEnd.TimedOut, stance.Check(15f, true, false, false));
+            Assert.Equal(RebukeEnd.Released, stance.Check(12f, false, false, false));
+            Assert.Equal(RebukeEnd.Swapped, stance.Check(12f, false, false, true));
+            Assert.Equal(RebukeEnd.Dead, stance.Check(12f, false, true, true));
+            // Ending starts the 4 s cooldown; it can't start again until then.
+            Assert.True(stance.End(12f, RebukeEnd.Bashed, 4f));
+            Assert.False(stance.End(12f, RebukeEnd.Released, 4f));
+            Assert.Equal(RebukeEnd.Bashed, stance.LastEnd);
+            Assert.Equal(3f, stance.CooldownLeft(13f), 3);
+            Assert.False(stance.Start(15.9f, 5f));
+            Assert.True(stance.Start(16f, 5f));
+            Assert.Equal(0f, stance.Absorbed);
+            Assert.Equal(RebukeEnd.None, stance.Check(16f, true, false, false));
         }
 
         /// <summary>
