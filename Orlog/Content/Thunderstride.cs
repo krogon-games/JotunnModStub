@@ -48,6 +48,7 @@ namespace Orlog.Content
         private static float s_duration;
         private static LayerMask s_excludedBefore;
         private static bool s_collisionOff;
+        private static int s_addedLayers;
 
         public static bool Dashing => s_player;
 
@@ -336,9 +337,12 @@ namespace Orlog.Content
             s_lastCarried = s_points[0];
             player.transform.rotation = Quaternion.LookRotation(probed.Direction);
             player.SetLookDir(probed.Direction);
+            // Through creatures and players: only the layers this dash adds are taken off again at the end, so another
+            // skill's own exclusion (God's Rebuke's) is never undone by it.
             if (player.m_collider)
             {
                 s_excludedBefore = player.m_collider.excludeLayers;
+                s_addedLayers = GodsRebukeLayers.Characters & ~s_excludedBefore.value;
                 player.m_collider.excludeLayers = s_excludedBefore | GodsRebukeLayers.Characters;
                 s_collisionOff = true;
             }
@@ -439,7 +443,7 @@ namespace Orlog.Content
                 }
                 if (s_collisionOff && player.m_collider)
                 {
-                    player.m_collider.excludeLayers = s_excludedBefore;
+                    player.m_collider.excludeLayers = player.m_collider.excludeLayers.value & ~s_addedLayers;
                 }
                 int hits = strike?.Hit.Count ?? 0;
                 if (hits > 0 && strike.Weapon != null)

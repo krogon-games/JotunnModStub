@@ -25,6 +25,11 @@ namespace Orlog.Content
         private const float FlickerEvery = 0.04f;
         private const float Lift = 1f;
         private const int MaxPoints = 120;
+        /// <summary>
+        ///     On other players' games the dasher is shown again this much after the bolt arrives: the game's position sync
+        ///     lags behind, and shown at once they'd flash into view partway along the line.
+        /// </summary>
+        private const float OthersShowDelay = 0.2f;
 
         private readonly List<Vector3> m_points = new List<Vector3>();
         private float m_duration;
@@ -229,7 +234,10 @@ namespace Orlog.Content
         private void Arrive()
         {
             m_arrived = true;
-            Hide(false);
+            if (m_player == Player.m_localPlayer)
+            {
+                Hide(false);
+            }
             Vector3 end = m_points[m_points.Count - 1] + Vector3.up * Lift;
             // The burst: the Dundr staff's impact (flash and thunder, no shake), and a flash of our own.
             BowSkills.LightningEffect(end);
@@ -250,6 +258,10 @@ namespace Orlog.Content
                 {
                     Destroy(gameObject);
                     return;
+                }
+                if (m_hidden.Count > 0 && Time.time - m_born - m_duration >= OthersShowDelay)
+                {
+                    Hide(false);
                 }
                 float alpha = 1f - fade;
                 if (m_trail)
