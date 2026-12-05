@@ -9,21 +9,24 @@ namespace Orlog.Content
     ///     and then continues spinning as long as the right click is pressed down, channeling ... movement enabled using the
     ///     normal player movement controls of W A S D"; "65% of normal speed"; "Per turn").
     ///     <para>
-    ///         As with Jab's held pokes (<see cref="JabLoop" />), the spin's clip is sent back while the skill button is held:
-    ///         the wind-up plays once, then one full turn of the spin loops, and on release the clip plays on to its end. To
-    ///         make the loop seamless, this game's copy of the player records how far the hips have turned about the body as
-    ///         the clip plays; when the first spin slows past its hit, the loop is set to the quickest stretch where the hips
-    ///         turn exactly one whole turn and that holds the hit (<see cref="ActiveSkillRules.SpinLoop" />), so the pose at
-    ///         its end matches its start and each loop sweeps every enemy in reach once with the dance's own attack. Each
-    ///         jump back is a short cross-fade (<see cref="BlendSeconds" />), not a cut, and carries on by however far the
-    ///         clip ran past the loop's end (play-test video, 2026-12-04: "needs smoothing out"). If the clip turns less
-    ///         than a full circle, it falls back to a fixed stretch round the hit.
+    ///         The spin's clip plays its wind-up and its turn up to the hit. While the skill button is held, the clip then
+    ///         holds the pose of that moment (spear out) and the body keeps turning by code, at the clip's own spin speed
+    ///         (its quickest whole turn of the hips, measured as it played: <see cref="ActiveSkillRules.SpinLoop" />,
+    ///         <see cref="ActiveSkillRules.DanceSpinRate" />): the hips bone, and so the whole skeleton with the spear and
+    ///         shield, turns about the body after the animator has posed it. Each whole turn sweeps every enemy in reach
+    ///         once (the attack's own hit, triggered by code). On release, or out of eitr or stamina, the turn in progress
+    ///         finishes, and the clip plays on from the held pose to its end.
     ///     </para>
     ///     <para>
-    ///         Every game runs the loop on its own copy of the player: the player publishes "Odin's Dance, held" on its
-    ///         network object (<see cref="SpearSkills.LookKey" /> = <see cref="HeldLook" />). On the player's own game each
-    ///         turn after the first pays the dance's eitr and a thrust's stamina (stopping when either runs short), and the
-    ///         attack's movement factor is held at the dance's walk (the clip's own "stop moving" event would plant the feet).
+    ///         Looping a stretch of the clip (the first builds) could never be smooth: the clip slows round its hit, so every
+    ///         loop held a stall, and every jump back a snap (Krogon's videos, 2026-12-04: "needs smoothing out"; "nothing
+    ///         looks smooth").
+    ///     </para>
+    ///     <para>
+    ///         Every game runs this on its own copy of the player: the player publishes "Odin's Dance, held" on its network
+    ///         object (<see cref="SpearSkills.LookKey" /> = <see cref="HeldLook" />). Only the player's own game pays (the
+    ///         dance's eitr and a thrust's stamina per turn, paid as each turn starts) and hits; the attack's movement factor
+    ///         is held at the dance's walk while spinning (the clip's own "stop moving" event would plant the feet).
     ///     </para>
     /// </summary>
     internal sealed class DanceLoop : MonoBehaviour
@@ -31,8 +34,11 @@ namespace Orlog.Content
         public const int HeldLook = 5;
         private const int MaxSamples = 512;
 
-        /// <summary>How long each jump back blends from the old pose to the new, seconds (session-tunable: <c>orlog_danceblend</c>).</summary>
-        public static float BlendSeconds = 0.1f;
+        /// <summary>Session only (<c>orlog_dancespin</c>): the spin's speed in degrees a second; 0 = the clip's own.</summary>
+        public static float SpinOverride;
+
+        /// <summary>Session only (<c>orlog_dancehold</c>): how far past the hit (share of the clip) the held pose is.</summary>
+        public static float HoldAfterHit = 0.01f;
 
         /// <summary>Set each frame from the player's network object (<see cref="SpearSkills.Tick" />).</summary>
         public bool Held;
@@ -43,16 +49,24 @@ namespace Orlog.Content
         private int m_layer = -1;
         private int m_state;
         private float m_hitTime = -1f;
-        private float m_loopFrom = -1f;
-        private float m_loopTo = -1f;
-        private int m_turns;
         private readonly float[] m_times = new float[MaxSamples];
         private readonly float[] m_yaws = new float[MaxSamples];
         private int m_count;
         private float m_lastYawRaw;
         private float m_yaw;
-        private float m_rate;
         private float m_peakRate;
+        private float m_peakSign = 1f;
+
+        // The held spin.
+        private bool m_spinning;
+        private float m_holdTime;
+        private float m_spinRate;
+        private float m_spinDir;
+        private float m_spin;
+        private float m_spinFor;
+        private bool m_paidTurn;
+        private bool m_spent;
+        private int m_turns;
         private bool m_logged;
 
         private void Awake()
@@ -62,6 +76,8 @@ namespace Orlog.Content
             m_animator = anim ? anim.m_animator : GetComponentInChildren<Animator>();
             m_hips = m_animator ? Utils.GetBoneTransform(m_animator, HumanBodyBones.Hips) : null;
         }
+
+        private bool Local => m_character && m_character == Player.m_localPlayer;
 
         /// <summary>The clip passed its hit's moment (on this game's copy of the player): note where and on which state.</summary>
         internal void OnHit()
@@ -76,21 +92,15 @@ namespace Orlog.Content
                 {
                     continue;
                 }
-                if (m_layer >= 0 && (m_layer != layer || m_state != info.fullPathHash))
-                {
-                    continue;
-                }
                 m_layer = layer;
                 m_state = info.fullPathHash;
-                m_hitTime = Mathf.Min(info.normalizedTime, 0.999f);
+                m_hitTime = Mathf.Min(info.normalizedTime, 0.98f);
                 return;
             }
         }
 
         private bool AttackState(int layer, out AnimatorStateInfo info)
         {
-            // During a transition the state being blended in is the one that counts (the loop's own cross-fade back into
-            // the spin, or the game's blend into the attack).
             if (m_animator.IsInTransition(layer))
             {
                 info = m_animator.GetNextAnimatorStateInfo(layer);
@@ -107,12 +117,13 @@ namespace Orlog.Content
         {
             try
             {
-                Step();
+                Step(Time.deltaTime);
                 KeepWalking();
             }
             catch (System.Exception ex)
             {
-                Safe.Report("loop Odin's Dance", ex);
+                Safe.Report("spin Odin's Dance", ex);
+                StopSpinning();
                 enabled = false;
             }
         }
@@ -122,18 +133,24 @@ namespace Orlog.Content
             try
             {
                 KeepWalking();
+                // After the animator has posed the body: turn the whole skeleton (from the hips) by the held spin.
+                if (m_spinning && m_hips && m_character)
+                {
+                    m_hips.rotation = Quaternion.AngleAxis(m_spinDir * m_spin, m_character.transform.up) * m_hips.rotation;
+                }
             }
             catch (System.Exception ex)
             {
-                Safe.Report("keep Odin's Dance walking", ex);
+                Safe.Report("turn Odin's Dance", ex);
+                StopSpinning();
                 enabled = false;
             }
         }
 
-        /// <summary>The local player: while held, the dance's attack moves at the dance's walk, turning freely.</summary>
+        /// <summary>The local player: while spinning, the dance's attack moves at the dance's walk, turning freely.</summary>
         private void KeepWalking()
         {
-            if (!Held || !(m_character is Player player) || player != Player.m_localPlayer || !player.InAttack())
+            if (!(Held || m_spinning) || !(m_character is Player player) || !Local || !player.InAttack())
             {
                 return;
             }
@@ -151,23 +168,29 @@ namespace Orlog.Content
 
         private void Reset()
         {
+            StopSpinning();
             m_layer = -1;
             m_hitTime = -1f;
-            m_loopFrom = -1f;
-            m_loopTo = -1f;
-            m_turns = 0;
             m_count = 0;
-            m_rate = 0f;
             m_peakRate = 0f;
+            m_spent = false;
+            m_turns = 0;
         }
 
-        private void Step()
+        private void StopSpinning()
+        {
+            m_spinning = false;
+            m_spin = 0f;
+            m_spinFor = 0f;
+            m_paidTurn = false;
+        }
+
+        private void Step(float dt)
         {
             if (!m_animator)
             {
                 return;
             }
-            // Which attack state to follow: the one whose hit was noted, else whatever attack is playing.
             int layer = m_layer;
             AnimatorStateInfo info = default;
             bool inState = false;
@@ -179,86 +202,98 @@ namespace Orlog.Content
             {
                 for (int l = 0; l < m_animator.layerCount && !inState; l++)
                 {
-                    if (AttackState(l, out info))
-                    {
-                        inState = true;
-                        layer = l;
-                    }
+                    inState = AttackState(l, out info);
                 }
             }
             if (!inState)
             {
-                if (m_count > 0 || m_hitTime >= 0f)
+                if (m_count > 0 || m_hitTime >= 0f || m_spinning)
                 {
                     Reset();
                 }
                 return;
             }
-            float time = Mathf.Min(info.normalizedTime, 0.999f);
-            Record(time);
-            if (!Held || m_hitTime < 0f || m_animator.IsInTransition(layer))
+            float time = info.normalizedTime;
+            if (!m_spinning)
+            {
+                Record(time);
+            }
+            bool wantSpin = Held && !m_spent;
+            if (!m_spinning)
+            {
+                if (!wantSpin || m_hitTime < 0f || time < m_hitTime + HoldAfterHit)
+                {
+                    return;
+                }
+                StartSpinning(info);
+                if (!m_spinning)
+                {
+                    return;
+                }
+            }
+            // Hold the clip at the hit's pose (the animator moves on from it by one frame each update; nothing in between
+            // fires, the hit itself lies before it) and turn.
+            m_animator.Play(m_state, m_layer, m_holdTime);
+            float before = m_spin;
+            m_spinFor += dt;
+            m_spin += m_spinRate * ActiveSkillRules.DanceSpinRamp(m_spinFor) * dt;
+            int done = ActiveSkillRules.WholeTurns(before, m_spin);
+            if (done <= 0)
             {
                 return;
             }
-            float back = -1f;
-            if (m_loopFrom >= 0f)
+            // A whole turn: its sweep (the player's own game, a paid turn), then the next turn or the end.
+            if (Local && m_paidTurn)
             {
-                if (time >= m_loopTo)
+                ((Player)m_character).m_currentAttack?.OnAttackTrigger();
+                m_turns++;
+                if (m_turns == 1 || m_turns % 10 == 0)
                 {
-                    back = ActiveSkillRules.LoopOn(m_loopFrom, m_loopTo, time);
+                    Jotunn.Logger.LogInfo($"Orlog: Odin's Dance held: {m_turns} turn(s) after the first.");
                 }
             }
-            else if (ActiveSkillRules.SpinLoopReady(time, m_hitTime, m_rate, m_peakRate))
-            {
-                bool turned = ActiveSkillRules.SpinLoop(m_times, m_yaws, m_count, m_hitTime, out float from, out float to);
-                if (!turned)
-                {
-                    from = Mathf.Max(0.001f, m_hitTime - ActiveSkillRules.SpinLoopBefore);
-                    to = Mathf.Min(0.98f, Mathf.Max(time, m_hitTime + ActiveSkillRules.SpinLoopAfter));
-                }
-                m_loopFrom = from;
-                m_loopTo = Mathf.Max(to, from + 0.01f);
-                if (time >= m_loopTo)
-                {
-                    // The first jump goes to the loop's start (the first spin may have settled for a while; carrying on by
-                    // that much could skip the hit).
-                    back = m_loopFrom;
-                }
-                if (m_character == Player.m_localPlayer && !m_logged)
-                {
-                    m_logged = true;
-                    Jotunn.Logger.LogInfo($"Orlog: Odin's Dance channelled: the spin's hit at {m_hitTime:0.00} of its clip; it loops {m_loopFrom:0.00} → {m_loopTo:0.00} " +
-                                          (turned ? $"(the hips' quickest whole turn; the first spin ended at {time:0.00}, blend {BlendSeconds:0.00} s)."
-                                                  : "(the hips never turned a whole circle: a fixed stretch round the hit)."));
-                }
-            }
-            if (back < 0f)
+            m_paidTurn = false;
+            if (Held && !m_spent && (!Local || (m_paidTurn = PayTurn((Player)m_character))))
             {
                 return;
             }
-            if (m_character == Player.m_localPlayer && !PayTurn((Player)m_character))
+            if (Local && Held)
             {
-                Held = false;
+                m_spent = true;
+            }
+            // Released (or out of eitr or stamina): the body is back where the clip left it; the clip plays on.
+            StopSpinning();
+            m_animator.Play(m_state, m_layer, m_holdTime);
+        }
+
+        private void StartSpinning(AnimatorStateInfo info)
+        {
+            if (Local && !PayTurn((Player)m_character))
+            {
+                m_spent = true;
                 return;
             }
-            float length = info.length > 0.01f ? info.length : 1f;
-            float blend = Mathf.Clamp(BlendSeconds / length, 0f, 0.5f);
-            if (blend > 0f)
+            m_paidTurn = Local;
+            float clipSeconds = info.length > 0.01f ? info.length : 1f;
+            float animSpeed = m_animator.speed > 0.01f ? m_animator.speed : 1f;
+            bool turned = ActiveSkillRules.SpinLoop(m_times, m_yaws, m_count, m_hitTime, out float from, out float to);
+            float sign = turned ? Mathf.Sign(Sample(to) - Sample(from)) : m_peakSign;
+            m_spinDir = sign == 0f ? 1f : sign;
+            m_spinRate = SpinOverride > 0f ? SpinOverride : ActiveSkillRules.DanceSpinRate(turned ? to - from : -1f, m_peakRate, clipSeconds, animSpeed);
+            m_holdTime = Mathf.Min(m_hitTime + HoldAfterHit, 0.98f);
+            m_spin = 0f;
+            m_spinFor = 0f;
+            m_spinning = true;
+            if (Local && !m_logged)
             {
-                m_animator.CrossFade(m_state, blend, m_layer, back);
-            }
-            else
-            {
-                m_animator.Play(m_state, m_layer, back);
-            }
-            m_turns++;
-            if (m_character == Player.m_localPlayer && (m_turns == 1 || m_turns % 10 == 0))
-            {
-                Jotunn.Logger.LogInfo($"Orlog: Odin's Dance held: {m_turns} turn(s) after the first.");
+                m_logged = true;
+                Jotunn.Logger.LogInfo($"Orlog: Odin's Dance channelled: the spin's hit at {m_hitTime:0.00} of its {clipSeconds:0.00} s clip (speed {animSpeed:0.00}); " +
+                                      (turned ? $"its quickest whole turn {from:0.00} → {to:0.00}" : $"no whole turn (peak {m_peakRate:0} ° per clip)") +
+                                      $"; held at {m_holdTime:0.00}, turning {m_spinRate:0} ° a second ({(m_spinDir > 0 ? "clockwise" : "anticlockwise")}).");
             }
         }
 
-        /// <summary>Notes the hips' turn about the body at this moment of the clip (first pass only, until the loop is set).</summary>
+        /// <summary>Notes the hips' turn about the body at this moment of the clip (before the hold).</summary>
         private void Record(float time)
         {
             if (!m_hips || !m_character)
@@ -277,21 +312,33 @@ namespace Orlog.Content
                 float step = Mathf.DeltaAngle(m_lastYawRaw, raw);
                 m_yaw += step;
                 float dt = time - m_times[m_count - 1];
-                if (m_loopFrom < 0f && dt > 1e-4f)
+                if (dt > 1e-4f && Mathf.Abs(step / dt) > m_peakRate)
                 {
-                    // How fast the hips turn, degrees per whole clip, smoothed over a couple of frames.
-                    m_rate = Mathf.Lerp(m_rate, step / dt, 0.5f);
-                    m_peakRate = Mathf.Max(m_peakRate, Mathf.Abs(m_rate));
+                    m_peakRate = Mathf.Abs(step / dt);
+                    m_peakSign = Mathf.Sign(step);
                 }
             }
             m_lastYawRaw = raw;
-            if (m_loopFrom >= 0f || m_count >= MaxSamples || (m_count > 0 && time <= m_times[m_count - 1]))
+            if (m_count >= MaxSamples || (m_count > 0 && time <= m_times[m_count - 1]))
             {
                 return;
             }
             m_times[m_count] = time;
             m_yaws[m_count] = m_yaw;
             m_count++;
+        }
+
+        private float Sample(float time)
+        {
+            for (int i = 1; i < m_count; i++)
+            {
+                if (m_times[i] >= time)
+                {
+                    float f = (time - m_times[i - 1]) / Mathf.Max(1e-5f, m_times[i] - m_times[i - 1]);
+                    return Mathf.Lerp(m_yaws[i - 1], m_yaws[i], f);
+                }
+            }
+            return m_count > 0 ? m_yaws[m_count - 1] : 0f;
         }
 
         /// <summary>The next turn's cost on the player's own game: the dance's eitr and a thrust's stamina.</summary>

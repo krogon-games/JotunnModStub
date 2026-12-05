@@ -501,45 +501,53 @@ namespace Orlog.Rules
         }
 
         /// <summary>
-        ///     Where a loop from <paramref name="from" /> to <paramref name="to" /> carries on when the clip is at
-        ///     <paramref name="now" /> (at or past <paramref name="to" />): as far into the loop as the clip has run past its end,
-        ///     so a late frame does not add a hitch.
+        ///     The held spin's speed, degrees a second: the clip's own, so the turn by code carries on as the clip turned.
+        ///     From the clip's quickest whole turn (<paramref name="turnShare" /> of the clip, <see cref="SpinLoop" />) when it
+        ///     has one, else from the hips' quickest moment (<paramref name="peakPerClip" />, degrees per whole clip); the clip
+        ///     lasts <paramref name="clipSeconds" /> at speed 1 and plays at <paramref name="animSpeed" />. Kept within
+        ///     <see cref="DanceSpinMin" /> to <see cref="DanceSpinMax" /> (safety bounds against a bad measurement, not tuning).
         /// </summary>
-        public static float LoopOn(float from, float to, float now)
+        public static float DanceSpinRate(float turnShare, float peakPerClip, float clipSeconds, float animSpeed)
         {
-            float length = to - from;
-            if (length <= 1e-4f || now < to)
+            clipSeconds = Math.Max(0.01f, clipSeconds);
+            animSpeed = Math.Max(0.01f, animSpeed);
+            float rate = turnShare > 1e-3f ? 360f / (turnShare * clipSeconds / animSpeed) : Math.Abs(peakPerClip) * animSpeed / clipSeconds;
+            if (float.IsNaN(rate) || rate <= 0f)
             {
-                return from;
+                rate = DanceSpinMin;
             }
-            float over = (now - to) % length;
-            return from + over;
+            return Math.Max(DanceSpinMin, Math.Min(DanceSpinMax, rate));
         }
 
+        /// <summary>The slowest held spin, degrees a second (half a turn a second).</summary>
+        public const float DanceSpinMin = 180f;
+
+        /// <summary>The fastest held spin, degrees a second (four turns a second).</summary>
+        public const float DanceSpinMax = 1440f;
+
         /// <summary>
-        ///     The first spin has turned its last full turn and the clip should loop now: past the hit, and the hips have slowed
-        ///     to <see cref="SpinSlowShare" /> of their quickest turn (or the clip is nearly over).
+        ///     The held spin's share of its full speed <paramref name="seconds" /> after the hold began: from
+        ///     <see cref="DanceSpinRampFrom" /> up to full over <see cref="DanceSpinRampSeconds" /> (the clip turns slowly round
+        ///     its hit; starting at full speed jerks).
         /// </summary>
-        public static bool SpinLoopReady(float now, float hitTime, float turnRate, float peakRate)
+        public static float DanceSpinRamp(float seconds)
         {
-            if (hitTime < 0f || now < hitTime)
+            if (seconds >= DanceSpinRampSeconds)
             {
-                return false;
+                return 1f;
             }
-            return now >= 0.95f || (peakRate > 0f && Math.Abs(turnRate) <= SpinSlowShare * peakRate);
+            float t = Math.Max(0f, seconds) / DanceSpinRampSeconds;
+            return DanceSpinRampFrom + (1f - DanceSpinRampFrom) * t;
         }
 
-        /// <summary>How far the hips' turn has to slow (share of its quickest) to count as the spin's end.</summary>
-        public const float SpinSlowShare = 0.35f;
+        public const float DanceSpinRampFrom = 0.3f;
+        public const float DanceSpinRampSeconds = 0.2f;
 
-        /// <summary>
-        ///     When the spin's clip turns less than a full circle round its hit (so <see cref="SpinLoop" /> finds nothing),
-        ///     the loop falls back to this stretch round the hit, as Jab's pokes do: back this far before it…
-        /// </summary>
-        public const float SpinLoopBefore = 0.2f;
-
-        /// <summary>…from this far after it.</summary>
-        public const float SpinLoopAfter = 0.2f;
+        /// <summary>How many whole turns (360°) the spin completed going from <paramref name="before" /> to <paramref name="after" /> degrees.</summary>
+        public static int WholeTurns(float before, float after)
+        {
+            return (int)Math.Floor(after / 360f) - (int)Math.Floor(before / 360f);
+        }
 
         // ------------------------------------------------------------ God's Rebuke's bash, drawn by code (decision 13)
 

@@ -49,3 +49,24 @@ Send `BepInEx/LogOutput.log` afterwards (the dance writes how it loops: "Odin's 
 - The loop is now picked from the spin itself: the quickest stretch where the hips turn exactly once (and the hit lands), chosen when the first spin slows, so the wind-up and the clip's slow finish are left out. Each jump back blends over 0.1 s instead of cutting.
 - New dev command `orlog_danceblend <seconds>` (session only) to try a longer or shorter blend: `orlog_danceblend 0.2` softer, `orlog_danceblend 0` a hard cut. Say which looks best.
 - Re-test: `dance-1` again (and the others not yet done). A short video like the last one is the best evidence.
+
+### Your re-test (2026-12-05, phone page and two videos)
+- `dance-2`, `dance-3`, `dance-4`: passed.
+- `dance-1`: "trying settings from orlog_danceblend 0.01 all the way through to orlog_danceblend 0.5 and nothing looks smooth. the best animation out of that range is prob around orlog_danceblend 0.1 - 0.2". The video: each turn still has a stretch of about a third of a second where the body barely turns. The game's spin slows down round its own hit, so any loop of it stalls.
+- `bash-2`: failed, "looks terrible either way". The video: the whole upper body twists sideways and down instead of shoving the shield forward.
+- Decision 23: the bash will use one of the game's own animations.
+- No new `LogOutput.log` came with this re-test.
+
+### What changed
+- The held spin no longer loops the clip. The spin plays up to its hit, holds that pose (spear out), and the code turns the whole body at the clip's own spin speed, easing up over a fifth of a second. Each full turn hits everything in reach once and costs 5 eitr and a thrust's stamina. On release the turn finishes and the spin plays out.
+- New dev commands: `orlog_dancespin <degrees a second>` (0 = the clip's own speed), `orlog_dancehold <share>` (which pose is held), `orlog_anims [word]` (lists your character's animations), and `orlog_bashpose <animation>` (block pose, then that animation). `orlog_danceblend` is gone.
+
+## Third try: the held spin, and the bash's animation (2026-12-05)
+
+**Build:** this branch's newest DLLs.
+**Phone page:** `dance-5`, `bash-3`.
+
+1. [ ] (`dance-5`) Odin's Dance on F1, among the dummies, hold right click about 5 s, then let go → the spin carries on **without stalls or snaps**, at about the speed of the first spin; numbers every turn; on release the turn finishes and the spin plays out. If the speed feels wrong, try `orlog_dancespin 540`, `orlog_dancespin 900` (degrees a second; `orlog_dancespin 0` back to the clip's own) and note the one you like. If the held pose looks odd, try `orlog_dancehold 0.05` or `orlog_dancehold 0.1`. A short video helps.
+2. [ ] (`bash-3`) Shield equipped. Type `orlog_anims` → the console lists the animations your character can play (the log also says which weapon uses which). Try candidates as the bash with `orlog_bashpose <name>` (the block pose, then that animation): start with ones whose names contain `secondary`, `unarmed`, `punch` or `kick` (`orlog_anims secondary` filters). Note the one that reads best as a shield bash, or "none".
+
+Send `BepInEx/LogOutput.log` afterwards (the dance writes its measured speed: "Odin's Dance channelled: … turning … ° a second").

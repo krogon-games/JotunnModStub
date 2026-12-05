@@ -81,31 +81,33 @@ namespace CraftingOverhaul.Tests
         }
 
         [Fact]
-        public void TheLoopCarriesOnByWhatTheClipOverran()
+        public void TheHeldSpinTurnsAtTheClipsOwnSpeed()
         {
-            Assert.Equal(0.3f, ActiveSkillRules.LoopOn(0.3f, 0.6f, 0.6f), 4);
-            Assert.Equal(0.32f, ActiveSkillRules.LoopOn(0.3f, 0.6f, 0.62f), 4);
-            // Overran by more than a loop: wraps.
-            Assert.Equal(0.35f, ActiveSkillRules.LoopOn(0.3f, 0.6f, 0.95f), 4);
-            // Before the end, or an empty loop: the start.
-            Assert.Equal(0.3f, ActiveSkillRules.LoopOn(0.3f, 0.6f, 0.5f), 4);
-            Assert.Equal(0.3f, ActiveSkillRules.LoopOn(0.3f, 0.3f, 0.5f), 4);
+            // A whole turn over 0.25 of a 2 s clip at speed 1.1: 0.4545 s a turn, 792 degrees a second.
+            Assert.Equal(792f, ActiveSkillRules.DanceSpinRate(0.25f, 0f, 2f, 1.1f), 0);
+            // No whole turn: from the hips' quickest moment, 900 degrees per clip over a 2 s clip at 1.0 = 450 a second.
+            Assert.Equal(450f, ActiveSkillRules.DanceSpinRate(-1f, 900f, 2f, 1f), 0);
+            // Safety bounds.
+            Assert.Equal(ActiveSkillRules.DanceSpinMin, ActiveSkillRules.DanceSpinRate(-1f, 0f, 2f, 1f));
+            Assert.Equal(ActiveSkillRules.DanceSpinMax, ActiveSkillRules.DanceSpinRate(0.01f, 0f, 1f, 1f));
         }
 
         [Fact]
-        public void TheSpinLoopsOnceItsTurnSlowsPastTheHit()
+        public void TheHeldSpinEasesUpToFullSpeed()
         {
-            // Before the hit: never.
-            Assert.False(ActiveSkillRules.SpinLoopReady(0.3f, 0.4f, 0f, 1000f));
-            // Past the hit, still turning fast: not yet.
-            Assert.False(ActiveSkillRules.SpinLoopReady(0.5f, 0.4f, 900f, 1000f));
-            // Slowed to a third: now (either direction).
-            Assert.True(ActiveSkillRules.SpinLoopReady(0.5f, 0.4f, 300f, 1000f));
-            Assert.True(ActiveSkillRules.SpinLoopReady(0.5f, 0.4f, -300f, 1000f));
-            // The clip nearly over: now, however fast.
-            Assert.True(ActiveSkillRules.SpinLoopReady(0.96f, 0.4f, 900f, 1000f));
-            // No hit noted: never.
-            Assert.False(ActiveSkillRules.SpinLoopReady(0.96f, -1f, 0f, 1000f));
+            Assert.Equal(ActiveSkillRules.DanceSpinRampFrom, ActiveSkillRules.DanceSpinRamp(0f), 4);
+            Assert.InRange(ActiveSkillRules.DanceSpinRamp(ActiveSkillRules.DanceSpinRampSeconds / 2f), 0.6f, 0.7f);
+            Assert.Equal(1f, ActiveSkillRules.DanceSpinRamp(ActiveSkillRules.DanceSpinRampSeconds), 4);
+            Assert.Equal(1f, ActiveSkillRules.DanceSpinRamp(5f), 4);
+        }
+
+        [Fact]
+        public void WholeTurnsCountEach360Degrees()
+        {
+            Assert.Equal(0, ActiveSkillRules.WholeTurns(0f, 359f));
+            Assert.Equal(1, ActiveSkillRules.WholeTurns(350f, 361f));
+            Assert.Equal(2, ActiveSkillRules.WholeTurns(10f, 725f));
+            Assert.Equal(0, ActiveSkillRules.WholeTurns(361f, 700f));
         }
 
         private static float Yaw(float[] times, float[] yaws, float t)

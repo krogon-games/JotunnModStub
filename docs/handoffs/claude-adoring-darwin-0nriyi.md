@@ -4,7 +4,7 @@
 
 ## Stage
 
-Waiting for Krogon's re-test of the channelled Odin's Dance (smoothed after his video: the loop is the spin's quickest whole turn, each jump blended) and the bash's direction (`dance-1`…`dance-4`, `bash-2`). Then God's Rebuke gets built.
+Waiting for Krogon's third try of the channelled Odin's Dance (the clip now holds its hit pose and the body turns by code; looping a stretch of the clip stalled whatever the blend) and his pick of a game animation for the bash (`dance-5`, `bash-3`). Then God's Rebuke gets built.
 
 ## Purpose
 
@@ -43,10 +43,11 @@ Nothing yet.
 20. **2026-12-04: while channelling you walk with W A S D at 65% of normal speed** (asked what "reduced by 65%" meant: "65% of normal speed", God's Rebuke's walk), over 35%.
 21. **2026-12-04: while channelling, each full turn costs 5 eitr and one thrust's stamina and hits every enemy in reach once** ("Per turn", recommended); it stops when either runs out. Over paying only on the start.
 22. **2026-12-04 (play-test `proto-6`): the code-drawn bash swung the wrong way** ("the swing of the shield goes towards the player, instead of out towards enemies"). Claude's fix: the shield arm now swings forward (out from the chest) instead of across the body; still tunable with `orlog_bashpose`.
+23. **2026-12-05 (re-test `bash-2`: the code-drawn bash "looks terrible either way"): the bash uses one of the game's own animations.** Asked: try game animations (recommended), an arm-only shove, a burst with no motion, or a custom Unity animation later. Answer: **"Try game animations"**. Krogon screens candidates with `orlog_anims` and `orlog_bashpose <animation>`; the code-drawn `RebukeBash` stays only as a fallback until one is picked.
 
 ## Playtest
 
-Prototype steps `proto-1` … `proto-7` in `docs/playtests/claude-adoring-darwin-0nriyi.md` and on the phone page. Waiting for Krogon.
+Prototype steps `proto-1` … `proto-7` passed except the bash (2026-12-04). Re-test `dance-2`…`dance-4` passed (2026-12-05); `dance-1` (smoothness) and `bash-2` failed, with videos. Third try: `dance-5` (the held pose turned by code) and `bash-3` (screening the game's animations). Steps in `docs/playtests/claude-adoring-darwin-0nriyi.md` and on the phone page.
 
 ## Open questions for Krogon
 
@@ -54,7 +55,7 @@ Prototype steps `proto-1` … `proto-7` in `docs/playtests/claude-adoring-darwin
 
 ## Next steps
 
-1. Krogon plays the prototype steps.
+1. Krogon plays `dance-5` and `bash-3`; set the bash's animation from his pick.
 2. Build God's Rebuke (stance, guard, bar, bash, look, cooldown) with the prototype's results and the logged numbers.
 3. Full checklist for both skills.
 

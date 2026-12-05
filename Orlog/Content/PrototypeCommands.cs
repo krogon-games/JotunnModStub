@@ -11,8 +11,8 @@ namespace Orlog.Content
     ///     Dev commands for the Odin's Dance and God's Rebuke round (<c>docs/plan-odins-dance-gods-rebuke.md</c> → Prototypes),
     ///     cheats, this session only: watch any animator trigger on your character (<c>orlog_anim</c>), log the game numbers
     ///     the round needs (<c>orlog_proto</c>), walk through creatures (<c>orlog_ghostwalk</c>), try the code-drawn shield bash
-    ///     (<c>orlog_bashpose</c>), another animation for Odin's Dance (<c>orlog_danceanim</c>) and its loop's blend
-    ///     (<c>orlog_danceblend</c>).
+    ///     (<c>orlog_bashpose</c>), another animation for Odin's Dance (<c>orlog_danceanim</c>), its held spin's speed
+    ///     (<c>orlog_dancespin</c>) and held pose (<c>orlog_dancehold</c>).
     /// </summary>
     internal static class PrototypeCommands
     {
@@ -23,7 +23,9 @@ namespace Orlog.Content
             CommandManager.Instance.AddConsoleCommand(new GhostWalkCommand());
             CommandManager.Instance.AddConsoleCommand(new BashPoseCommand());
             CommandManager.Instance.AddConsoleCommand(new DanceAnimCommand());
-            CommandManager.Instance.AddConsoleCommand(new DanceBlendCommand());
+            CommandManager.Instance.AddConsoleCommand(new DanceSpinCommand());
+            CommandManager.Instance.AddConsoleCommand(new AnimListCommand());
+            CommandManager.Instance.AddConsoleCommand(new DanceHoldCommand());
         }
 
         private static void Say(string text)
@@ -164,8 +166,8 @@ namespace Orlog.Content
         private sealed class BashPoseCommand : ConsoleCommand
         {
             public override string Name => "orlog_bashpose";
-            public override string Help => "Orlog: try God's Rebuke's shield bash on your character: orlog_bashpose [seconds] [wind-up share] [twist] [lean] [arm], " +
-                                           "e.g. orlog_bashpose 0.4 0.3 35 15 40 (the defaults). This session only";
+            public override string Help => "Orlog: try God's Rebuke's shield bash on your character: orlog_bashpose <game animation> (from orlog_anims, after the block pose), " +
+                                           "or the code-drawn one: orlog_bashpose [seconds] [wind-up share] [twist] [lean] [arm]. This session only";
             public override bool IsCheat => true;
 
             public override void Run(string[] args)
@@ -175,6 +177,15 @@ namespace Orlog.Content
                 {
                     return;
                 }
+                if (args.Length > 0 && !float.TryParse(args[0], NumberStyles.Float, CultureInfo.InvariantCulture, out _))
+                {
+                    // A game animation as the bash (decision 23): the block pose, then that animation.
+                    string trigger = args[0];
+                    bool has = player.m_animator && player.m_animator.parameters.Any(p => p.name == trigger && p.type == AnimatorControllerParameterType.Trigger);
+                    player.StartCoroutine(ShowAnim(player, trigger));
+                    Say($"Bash as '{trigger}': the animator {(has ? "has" : "has NO")} such trigger.");
+                    return;
+                }
                 if (args.Length > 0) RebukeBash.Duration = Mathf.Clamp(F(args[0], RebukeBash.Duration), 0.1f, 3f);
                 if (args.Length > 1) RebukeBash.WindUp = Mathf.Clamp(F(args[1], RebukeBash.WindUp), 0.05f, 0.6f);
                 if (args.Length > 2) RebukeBash.Twist = Mathf.Clamp(F(args[2], RebukeBash.Twist), -90f, 90f);
@@ -182,6 +193,19 @@ namespace Orlog.Content
                 if (args.Length > 4) RebukeBash.Arm = Mathf.Clamp(F(args[4], RebukeBash.Arm), -120f, 120f);
                 player.StartCoroutine(Show(player));
                 Say($"Bash: {N(RebukeBash.Duration)} s, wind-up {N(RebukeBash.WindUp)}, twist {N(RebukeBash.Twist)}, lean {N(RebukeBash.Lean)}, arm {N(RebukeBash.Arm)}.");
+            }
+
+            /// <summary>The block pose for a moment, then a game animation as the bash.</summary>
+            private static IEnumerator ShowAnim(Player player, string trigger)
+            {
+                player.m_zanim.SetBool("blocking", true);
+                yield return new WaitForSeconds(0.5f);
+                player.m_zanim.SetTrigger(trigger);
+                yield return new WaitForSeconds(1.5f);
+                if (player)
+                {
+                    player.m_zanim.SetBool("blocking", player.IsBlocking());
+                }
             }
 
             /// <summary>The block pose for a moment, the bash in its middle.</summary>
@@ -214,22 +238,103 @@ namespace Orlog.Content
         }
     }
 
-    /// <summary>orlog_danceblend: how long each of Odin's Dance's held turns blends into the next (session only).</summary>
-    internal sealed class DanceBlendCommand : ConsoleCommand
+    /// <summary>
+    ///     orlog_anims: every animation your character can play, for picking God's Rebuke's bash from the game's own (Krogon,
+    ///     2026-12-05, decision 23): the animator's triggers (filtered by a word), and which weapon uses which attack animation
+    ///     (the game's item list), on the console and in the log. Session only.
+    /// </summary>
+    internal sealed class AnimListCommand : ConsoleCommand
     {
-        public override string Name => "orlog_danceblend";
-        public override string Help => "Orlog: how long Odin's Dance blends each held turn into the next, seconds, e.g. orlog_danceblend 0.1 (0 = a cut). This session only";
+        public override string Name => "orlog_anims";
+        public override string Help => "Orlog: list the animations your character can play (orlog_anims [word], e.g. orlog_anims secondary), and which weapon uses which; try one with orlog_anim <name>";
+        public override bool IsCheat => true;
+
+        public override void Run(string[] args)
+        {
+            var player = Player.m_localPlayer;
+            if (!player || !player.m_animator)
+            {
+                return;
+            }
+            string word = args.Length > 0 ? args[0].ToLowerInvariant() : "";
+            var triggers = player.m_animator.parameters
+                .Where(p => p.type == AnimatorControllerParameterType.Trigger && p.name.ToLowerInvariant().Contains(word))
+                .Select(p => p.name).OrderBy(n => n).ToList();
+            DanceSpinCommand.Tell($"{triggers.Count} animation trigger(s){(word.Length > 0 ? " with '" + word + "'" : "")}: " + string.Join(", ", triggers));
+            if (!ObjectDB.instance)
+            {
+                return;
+            }
+            var uses = new System.Collections.Generic.SortedDictionary<string, System.Collections.Generic.SortedSet<string>>();
+            foreach (var prefab in ObjectDB.instance.m_items)
+            {
+                var shared = prefab ? prefab.GetComponent<ItemDrop>()?.m_itemData?.m_shared : null;
+                if (shared == null)
+                {
+                    continue;
+                }
+                foreach (var attack in new[] { shared.m_attack, shared.m_secondaryAttack })
+                {
+                    string anim = attack?.m_attackAnimation;
+                    if (string.IsNullOrEmpty(anim) || !anim.ToLowerInvariant().Contains(word))
+                    {
+                        continue;
+                    }
+                    if (!uses.TryGetValue(anim, out var items))
+                    {
+                        uses[anim] = items = new System.Collections.Generic.SortedSet<string>();
+                    }
+                    if (items.Count < 3)
+                    {
+                        items.Add(prefab.name);
+                    }
+                }
+            }
+            foreach (var pair in uses)
+            {
+                Jotunn.Logger.LogInfo($"Orlog: attack animation '{pair.Key}' (e.g. {string.Join(", ", pair.Value)}).");
+            }
+            DanceSpinCommand.Tell($"{uses.Count} weapon attack animation(s) written to the log (which weapon uses which).");
+        }
+    }
+
+    /// <summary>orlog_dancespin: the held spin's speed (session only).</summary>
+    internal sealed class DanceSpinCommand : ConsoleCommand
+    {
+        public override string Name => "orlog_dancespin";
+        public override string Help => "Orlog: Odin's Dance's held spin speed in degrees a second, e.g. orlog_dancespin 720 (0 = the clip's own, the default). This session only";
         public override bool IsCheat => true;
 
         public override void Run(string[] args)
         {
             if (args.Length > 0 && float.TryParse(args[0], NumberStyles.Float, CultureInfo.InvariantCulture, out float v))
             {
-                DanceLoop.BlendSeconds = Mathf.Clamp(v, 0f, 0.5f);
+                DanceLoop.SpinOverride = v <= 0f ? 0f : Mathf.Clamp(v, 90f, 2160f);
             }
-            string text = "Odin's Dance blend: " + DanceLoop.BlendSeconds.ToString("0.###", CultureInfo.InvariantCulture) + " s.";
+            Tell("Odin's Dance held spin: " + (DanceLoop.SpinOverride > 0f ? DanceLoop.SpinOverride.ToString("0", CultureInfo.InvariantCulture) + " degrees a second." : "the clip's own speed (see the log's \"Odin's Dance channelled\" line)."));
+        }
+
+        internal static void Tell(string text)
+        {
             Console.instance?.Print(text);
             Jotunn.Logger.LogInfo("Orlog: " + text);
+        }
+    }
+
+    /// <summary>orlog_dancehold: which moment of the clip the held spin keeps (session only).</summary>
+    internal sealed class DanceHoldCommand : ConsoleCommand
+    {
+        public override string Name => "orlog_dancehold";
+        public override string Help => "Orlog: which pose Odin's Dance holds while spinning, as a share of the clip past its hit, e.g. orlog_dancehold 0.05 (0.01 default). This session only";
+        public override bool IsCheat => true;
+
+        public override void Run(string[] args)
+        {
+            if (args.Length > 0 && float.TryParse(args[0], NumberStyles.Float, CultureInfo.InvariantCulture, out float v))
+            {
+                DanceLoop.HoldAfterHit = Mathf.Clamp(v, 0.005f, 0.4f);
+            }
+            DanceSpinCommand.Tell("Odin's Dance holds the pose " + DanceLoop.HoldAfterHit.ToString("0.###", CultureInfo.InvariantCulture) + " of the clip past its hit.");
         }
     }
 
