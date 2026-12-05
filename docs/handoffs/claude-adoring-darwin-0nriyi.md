@@ -1,10 +1,10 @@
 # Handoff: `claude/adoring-darwin-0nriyi`
 
-**Written:** 2026-12-04 (started). Started from `master` (`98c78c3`). No pull request yet.
+**Written:** 2026-12-05 (`/handoff`). Started from `master` (`98c78c3`), up to date with it. No pull request yet.
 
 ## Stage
 
-Odin's Dance done (look approved, decision 24; 10% a held turn, decision 25). God's Rebuke built (2026-12-05), with the bash on `mace_secondary` (decision 26). Krogon's God's Rebuke play-test (2026-12-05): `gr-1`-`gr-10` all passed, the synced bash "looks good". The bigger shockwave and the glow with sparks passed (`gr-11`) but the glow still flickered; fixed (decision 32), waiting for `gr-12`, then `/handoff`.
+*Ready to merge.* Both skills built and passed Krogon's solo play-test (2026-12-05, single player).
 
 ## Purpose
 
@@ -12,12 +12,17 @@ C6 continued ([#41](https://github.com/krogon-games/JotunnModStub/issues/41)): *
 
 ## Done
 
-Nothing yet.
+Confirmed by Krogon in game (single player, 2026-12-04/05):
+- **Odin's Dance:** the atgeir's 360° spin with a spear, every enemy round you once, creatures only; held, it channels like Whirlwind (the hit pose held, the body turned by code, four turns a second, each at 10% of a spin), walking at 65%, eitr and stamina per turn, no running. Look approved ("i actually really like the animation this way").
+- **God's Rebuke:** the stance (shield from the hotbar, block pose, locked facing, 65% walk through creatures, no other actions), the 240° guard halving physical damage, the stagger bar filling and holding, the bash on `mace_secondary` landing with its swing (blunt, sure crit, knock-back except bosses), the unguarded stagger, 10 s and the 4 s cooldown, the golden shockwave, the gold glow with sparks, no flicker (`gr-1`…`gr-12`).
+- New icons for both; Fend's and Charged Strike's removed.
 
 ## Half-done and known issues
 
-- Built, untested: the tables (Fend → Odin's Dance, Charged Strike → God's Rebuke), both icons, the redrawn preview, Odin's Dance's spin (`Orlog/Content/OdinsDance.cs`), the code-drawn bash (`RebukeBash.cs`) and the prototype commands `orlog_anim`, `orlog_proto`, `orlog_ghostwalk`, `orlog_bashpose`, `orlog_danceanim`.
-- God's Rebuke is learnable but not built: the skill button says "God's Rebuke: not built yet".
+- Not tested with two players: others seeing the spin, the stance, the glow, the bash and shockwave; a creature run by another player's game taking the dance's and the bash's damage. For the group evening.
+- The bash's animation plays outside a game attack (only its animator trigger), so the game may count the player as "in attack" for its length.
+- The shockwave is drawn to 6 m (decision 30) while the bash hits within 3 m.
+- Session-only dev commands stay in (`orlog_anim`, `orlog_proto`, `orlog_ghostwalk`, `orlog_bashpose`, `orlog_bashtry`, `orlog_anims`, `orlog_shockwave`, `orlog_danceanim`, `orlog_dancespin`, `orlog_dancehold`, `orlog_dancedamage`; cheats).
 
 ## Decisions
 
@@ -56,22 +61,24 @@ Nothing yet.
 
 ## Playtest
 
-Prototype steps `proto-1` … `proto-7` passed except the bash (2026-12-04). Re-test `dance-2`…`dance-4` passed (2026-12-05); `dance-1` (smoothness) and `bash-2` failed, with videos. Third try: `dance-5` passed (the held pose turned by code); `dance-6` passed at 10% a held turn (2026-12-05). `bash-3` (the whole list of 110 animations) was too much; `bash-4` cycles a short list with `orlog_bashtry`. Steps in `docs/playtests/claude-adoring-darwin-0nriyi.md` and on the phone page.
+All solo steps passed: prototypes (`proto-1`…`proto-5`), the channel (`dance-2`…`dance-6`), the bash pick (`bash-4`: candidate 16, `mace_secondary`), God's Rebuke `gr-1`…`gr-12` (2026-12-05). Failed earlier and replaced: the looped channel (`dance-1`), the code-drawn bash (`proto-6`, `bash-2`). Full steps and feedback: `docs/playtests/claude-adoring-darwin-0nriyi.md`; finished steps taken off the phone page except the last group.
 
 ## Open questions for Krogon
 
-1. None open: all the plan's questions answered.
+1. None open.
 
 ## Next steps
 
-1. Krogon plays God's Rebuke (`gr-1` … `gr-9`) and sends the log.
-2. Fix from his feedback; final play-test; then `/handoff`.
-3. Later: the two-player steps (others see the stance, glow and bash; a creature run by another game takes the bash) go to the group evening.
+1. Open a pull request into `master` (Krogon merges it).
+2. Coordinator: copy decisions 1-32 into `docs/DECISIONS.md`, raise the versions (below), take the round's steps off the phone page.
+3. Group evening: the two-player steps above.
 
 ## Checks
 
-Not run yet.
+2026-12-05 `/handoff`: `dotnet test CraftingOverhaul.Tests` PASS (848); `dotnet build` CraftingOverhaul and Orlog PASS (stand-in game folder). Multiplayer read in code, not tested: the looks go on the player's network object (`orlog_spear_skill`, `orlog_rebuke`, `orlog_rebuke_hits`, `orlog_rebuke_bash`), the block pose and bash animation through the game's synced animator, damage through `Character.Damage`; no new config. New data rows and icons are embedded by the existing globs. Vanilla names used (`AtgeirBronze`, `SpearBronze`, `mace_secondary`, `atgeir_secondary`) checked in game.
 
 ## Merge notes
 
-Not ready: nothing built.
+- **Gameplay changed: version bump needed at merge: Orlog, CraftingOverhaul** (CraftingOverhaul only for the two new skill icons). This branch changed no version.
+- No other remote branch with unmerged commits changes these files; this branch is not behind `master`.
+- Shared docs touched: `FEATURES.md` (new section and changelog entries), `docs/mod-compatibility.md` (one new row), `docs/ARCHITECTURE.md` (one new game-facts block). Keep both sides on conflict.

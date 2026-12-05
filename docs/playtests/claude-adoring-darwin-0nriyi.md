@@ -143,3 +143,4 @@ Send `BepInEx/LogOutput.log` afterwards.
 - The likely cause of the flicker: the shield carries its model at several levels of detail (the game draws one); the glow copied all of them, and the copies overlapped. Now it copies only the close-up model the game draws.
 
 1. [ ] (`gr-12`) Braced, look at the shield from a few angles and distances → no flicker.
+- `gr-12`: passed (2026-12-05): no flicker.
