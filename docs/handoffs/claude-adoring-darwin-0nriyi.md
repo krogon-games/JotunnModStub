@@ -4,7 +4,7 @@
 
 ## Stage
 
-Odin's Dance done (look approved, decision 24; 10% a held turn, decision 25). God's Rebuke built (2026-12-05), with the bash on `mace_secondary` (decision 26). Waiting for Krogon's play-test of God's Rebuke (`gr-1` … `gr-9`).
+Odin's Dance done (look approved, decision 24; 10% a held turn, decision 25). God's Rebuke built (2026-12-05), with the bash on `mace_secondary` (decision 26). Krogon's God's Rebuke play-test (2026-12-05): `gr-1`-`gr-3` passed and the synced bash "looks good"; `gr-4`, `gr-6`-`gr-10` not marked yet.
 
 ## Purpose
 

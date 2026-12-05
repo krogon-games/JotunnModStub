@@ -121,3 +121,8 @@ Send `BepInEx/LogOutput.log` afterwards (the dance writes its measured speed: "O
 - "the animation and damage are not synched. the damage from the shockwave/shield blast comes out way too early. also, please increase skill duration to 10 seconds" → the hits and the shockwave now wait for the swing's hit moment (decision 29); the stance lasts 10 s (decision 28). Re-test `gr-5`, `gr-8` (now 10 s) and `gr-10`; the log line "God's Rebuke bashed at its swing's hit moment, N s after the bar filled" shows the timing.
 
 Send `BepInEx/LogOutput.log` afterwards.
+
+### God's Rebuke re-test (2026-12-05, phone page and video)
+- `gr-1`, `gr-2`, `gr-3`: passed (shield equip, the stance, walking through creatures).
+- The bash after the timing fix: "looks good" (video: the swing, the hits and the shockwave together).
+- `gr-4` (the guard's half damage and the bar), `gr-6` (unguarded stagger), `gr-7` (bash damage), `gr-8` (10 s and the ends), `gr-9` (Odin's Dance card), `gr-10` (`orlog_shockwave`): not marked yet.
