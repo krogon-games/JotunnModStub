@@ -58,6 +58,7 @@ namespace Orlog
             Safe.Run("zoom for Snipe", Snipe.Tick);
             Safe.Run("show the spear skills' look", SpearSkills.Tick);
             Safe.Run("keep God's Rebuke", GodsRebuke.Tick);
+            Safe.Run("watch Thunderstride", Thunderstride.Tick);
         }
 
         private void OnDestroy()
