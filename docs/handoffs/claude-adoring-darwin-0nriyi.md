@@ -1,10 +1,10 @@
 # Handoff: `claude/adoring-darwin-0nriyi`
 
-**Written:** 2026-12-05 (`/handoff`). Started from `master` (`98c78c3`), up to date with it. No pull request yet.
+**Written:** 2026-12-05 (`/handoff`); merge noted the same day by the coordinator. Started from `master` (`98c78c3`). **Merged into `master` as PR #115** (merge commit `76cce14`), with Orlog 0.14.0 and CraftingOverhaul 0.9.0.
 
 ## Stage
 
-*Ready to merge.* Both skills built and passed Krogon's solo play-test (2026-12-05, single player).
+*Merged* (PR #115, 2026-12-05). Both skills built and passed Krogon's solo play-test (2026-12-05, single player); two players left for the group evening (`PLAYTEST.md` → Session 2, 2j step 13).
 
 ## Purpose
 
@@ -69,9 +69,10 @@ All solo steps passed: prototypes (`proto-1`…`proto-5`), the channel (`dance-2
 
 ## Next steps
 
-1. Open a pull request into `master` (Krogon merges it).
-2. Coordinator: copy decisions 1-32 into `docs/DECISIONS.md`, raise the versions (below), take the round's steps off the phone page.
-3. Group evening: the two-player steps above.
+1. ~~Pull request into `master`~~ Done: PR #115.
+2. ~~Coordinator: decisions into `docs/DECISIONS.md`, versions, phone page~~ Done 2026-12-05 (Orlog 0.14.0, CraftingOverhaul 0.9.0; decisions 1–32 copied; the round's steps off the phone page, 2j step 13 on it; #41 closed).
+3. Group evening: the two-player steps above (2j step 13).
+4. Next classes round: Lightning Strike ([#44](https://github.com/krogon-games/JotunnModStub/issues/44)), on a new branch.
 
 ## Checks
 
@@ -79,6 +80,6 @@ All solo steps passed: prototypes (`proto-1`…`proto-5`), the channel (`dance-2
 
 ## Merge notes
 
-- **Gameplay changed: version bump needed at merge: Orlog, CraftingOverhaul** (CraftingOverhaul only for the two new skill icons). This branch changed no version.
+- **Gameplay changed: version bump needed at merge: Orlog, CraftingOverhaul** (CraftingOverhaul only for the two new skill icons). Done by the coordinator before the PR: Orlog 0.14.0, CraftingOverhaul 0.9.0.
 - No other remote branch with unmerged commits changes these files; this branch is not behind `master`.
 - Shared docs touched: `FEATURES.md` (new section and changelog entries), `docs/mod-compatibility.md` (one new row), `docs/ARCHITECTURE.md` (one new game-facts block). Keep both sides on conflict.
