@@ -101,9 +101,14 @@ namespace Orlog.Content
                 {
                     Apply(__instance, ref attack, ref attackHold, ref secondaryAttack, ref secondaryAttackHold, ref block, ref blockHold);
                     // A crossbow's Strafe stream: no running, as with a drawn bow (Krogon, 2026-11-17).
-                    if (Strafe.NoRunning)
+                    if (Strafe.NoRunning || OdinsDance.Spinning(__instance))
                     {
                         run = false;
+                    }
+                    // God's Rebuke braced: no attacks, throws or block (so no dodge), no running (decisions 11, 12, 17).
+                    if (GodsRebuke.Active)
+                    {
+                        attack = attackHold = secondaryAttack = secondaryAttackHold = block = blockHold = run = false;
                     }
                 }
                 catch (System.Exception ex)
@@ -129,6 +134,12 @@ namespace Orlog.Content
                 bool pressed = held && !s_wasHeld;
                 bool released = !held && s_wasHeld;
                 s_wasHeld = held;
+                if (GodsRebuke.Active)
+                {
+                    // Braced: the stance keeps the button (GodsRebuke.Tick ends it on release); nothing else starts.
+                    s_pending = null;
+                    return;
+                }
                 bool firesHeldBack = false;
                 if (released)
                 {
@@ -242,6 +253,15 @@ namespace Orlog.Content
                 s_pendingSince = Time.time;
                 block = false;
                 blockHold = false;
+                if (ActiveSkillRules.IsGodsRebuke(skill.Id))
+                {
+                    // God's Rebuke: no attack; held, it braces (GodsRebuke).
+                    s_pending = null;
+                    attack = false;
+                    attackHold = false;
+                    GodsRebuke.Hold(player, skill, pressed);
+                    return;
+                }
                 if (ActiveSkillRules.Throws(skill.Id))
                 {
                     // The spear's own throw, made a ghost javelin when it starts (StartAttack). Held: throw after throw.

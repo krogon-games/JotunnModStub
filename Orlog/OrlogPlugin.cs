@@ -16,7 +16,7 @@ namespace Orlog
     {
         public const string PluginGUID = "com.krogongames.orlog";
         public const string PluginName = "Orlog";
-        public const string PluginVersion = "0.13.0";
+        public const string PluginVersion = "0.14.0";
 
         private Harmony _harmony;
         private KrogonGames.Shared.ConfigWatcher _configWatcher;
@@ -57,6 +57,7 @@ namespace Orlog
             Safe.Run("read the skill slot keys", SkillBar.Tick);
             Safe.Run("zoom for Snipe", Snipe.Tick);
             Safe.Run("show the spear skills' look", SpearSkills.Tick);
+            Safe.Run("keep God's Rebuke", GodsRebuke.Tick);
         }
 
         private void OnDestroy()

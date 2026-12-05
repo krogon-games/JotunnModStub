@@ -61,9 +61,11 @@ namespace CraftingOverhaul.Tests
             // Built: Multishot, Freezing Arrow, Forked Lightning and Wind Lance (the last two 2026-11-16), Strafe, Immolation Arrow
             // and Venom Strike (2026-11-16), Snipe and Shackle Shot (2026-11-18); Inner Sight and
             // the five passives; the five spear skills whose numbers are in (they act with roadmap C6); Pierce and Lightning Fury
-            // (2026-11-29).
-            Assert.Equal(22, t.Skills.Count(s => s.Built));
-            Assert.Equal(5, t.Skills.Count(s => s.Status == "later"));
+            // (2026-11-29); Odin's Dance and God's Rebuke (2026-12-04, replacing Fend and Charged Strike).
+            Assert.Equal(24, t.Skills.Count(s => s.Built));
+            Assert.Equal(3, t.Skills.Count(s => s.Status == "later"));
+            Assert.Null(t.Find("Fend"));
+            Assert.Null(t.Find("ChargedStrike"));
             Assert.Equal("reworked", t.Find("Penetrate").Status);
             // Renamed (Krogon, 2026-11-15); the id stays, so saved points and slots still find it.
             Assert.Equal("Multishot", t.Find("MultipleShot").Name);

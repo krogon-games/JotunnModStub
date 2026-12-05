@@ -158,7 +158,8 @@ namespace Orlog.Content
             private static void OwnHit(Player player, Character target, HitData hit)
             {
                 var d = hit.m_damage;
-                if (d.m_blunt + d.m_slash + d.m_pierce > 0f && Roll(Chance(player, "crit")))
+                // God's Rebuke's bash is a sure critical already counted in its damage (Krogon's design, 2026-11-29): no roll.
+                if (d.m_blunt + d.m_slash + d.m_pierce > 0f && !GodsRebuke.Bashing && Roll(Chance(player, "crit")))
                 {
                     hit.m_damage.m_blunt *= PassiveRules.CritMultiplier;
                     hit.m_damage.m_slash *= PassiveRules.CritMultiplier;

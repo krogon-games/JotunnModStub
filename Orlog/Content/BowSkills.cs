@@ -92,6 +92,7 @@ namespace Orlog.Content
             CastSkills.RegisterStatusEffects();
             ShackleShot.RegisterStatusEffects();
             SpearSkills.RegisterStatusEffects();
+            GodsRebuke.RegisterStatusEffects();
         }
 
         /// <summary>

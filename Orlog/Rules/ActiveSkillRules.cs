@@ -416,14 +416,204 @@ namespace Orlog.Rules
 
         public const string JabId = "Jab";
         public const string ImpaleId = "Impale";
+        public const string OdinsDanceId = "OdinsDance";
+        public const string GodsRebukeId = "GodsRebuke";
 
         /// <summary>
         ///     A skill that rides the spear's own thrust (its main attack) from the skill button: Jab (thrust after thrust
-        ///     while held, decision 2) and Impale (one heavy thrust, decision 12).
+        ///     while held, decision 2), Impale (one heavy thrust, decision 12) and Odin's Dance (the thrust replaced by the
+        ///     atgeir's spin, spin after spin while held: Krogon, 2026-12-04, docs/handoffs/claude-adoring-darwin-0nriyi.md
+        ///     decision 3).
         /// </summary>
         public static bool Thrusts(string skillId)
         {
-            return string.Equals(skillId, JabId, StringComparison.OrdinalIgnoreCase) || string.Equals(skillId, ImpaleId, StringComparison.OrdinalIgnoreCase);
+            return string.Equals(skillId, JabId, StringComparison.OrdinalIgnoreCase) || string.Equals(skillId, ImpaleId, StringComparison.OrdinalIgnoreCase) ||
+                   IsOdinsDance(skillId);
+        }
+
+        public static bool IsOdinsDance(string skillId)
+        {
+            return string.Equals(skillId, OdinsDanceId, StringComparison.OrdinalIgnoreCase);
+        }
+
+        public static bool IsGodsRebuke(string skillId)
+        {
+            return string.Equals(skillId, GodsRebukeId, StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>
+        ///     Odin's Dance's sweep: the full circle (Krogon's design: "a 360° sweep"). The game's melee sweep skips its
+        ///     "in front" test from 180° up (Attack.DoMeleeAttack), so enemies behind are hit too.
+        /// </summary>
+        public const float OdinsDanceAngle = 360f;
+
+        // ------------------------------------------------------------ Odin's Dance channelled (decisions 19-21)
+
+        /// <summary>
+        ///     Odin's Dance held loops one full turn of the spin's clip (Krogon, 2026-12-04, decision 19: "the character does the
+        ///     initial windup of the spin, and then continues spinning as long as the right click is pressed down"). The clip's
+        ///     turn is read as it plays: <paramref name="times" /> and <paramref name="yaws" /> are the first
+        ///     <paramref name="count" /> samples of this pass (the clip's normalised time and the hips' turn about the body,
+        ///     unwrapped, degrees), and the hit comes at <paramref name="hitTime" />. The loop is the quickest stretch of the
+        ///     clip over which the hips turn exactly one whole turn (360°) and that holds the hit: so the pose at its end matches
+        ///     its start, each loop passes the hit once, and the wind-up and the clip's slow settle at the end are left out (they
+        ///     made the loop stall: play-test video, 2026-12-04, "needs smoothing out"). False when the clip has no such stretch
+        ///     yet.
+        /// </summary>
+        public static bool SpinLoop(float[] times, float[] yaws, int count, float hitTime, out float from, out float to)
+        {
+            from = -1f;
+            to = -1f;
+            if (times == null || yaws == null || hitTime < 0f)
+            {
+                return false;
+            }
+            int n = Math.Min(count, Math.Min(times.Length, yaws.Length));
+            float best = float.MaxValue;
+            for (int j = 1; j < n; j++)
+            {
+                if (times[j] < hitTime)
+                {
+                    continue;
+                }
+                // The latest sample a whole turn behind this one, then the exact moment between it and the next.
+                for (int k = j - 1; k >= 0; k--)
+                {
+                    float turned = yaws[j] - yaws[k];
+                    if (Math.Abs(turned) < 360f)
+                    {
+                        continue;
+                    }
+                    float target = yaws[j] - (turned > 0f ? 360f : -360f);
+                    float a = yaws[k], b = yaws[k + 1];
+                    float f = Math.Abs(b - a) > 1e-4f ? (target - a) / (b - a) : 0f;
+                    float start = times[k] + (times[k + 1] - times[k]) * Math.Max(0f, Math.Min(1f, f));
+                    if (start <= hitTime && times[j] - start < best)
+                    {
+                        best = times[j] - start;
+                        from = start;
+                        to = times[j];
+                    }
+                    break;
+                }
+            }
+            return from >= 0f;
+        }
+
+        /// <summary>
+        ///     The held spin's speed, degrees a second: the clip's own, so the turn by code carries on as the clip turned.
+        ///     From the clip's quickest whole turn (<paramref name="turnShare" /> of the clip, <see cref="SpinLoop" />) when it
+        ///     has one, else from the hips' quickest moment (<paramref name="peakPerClip" />, degrees per whole clip); the clip
+        ///     lasts <paramref name="clipSeconds" /> at speed 1 and plays at <paramref name="animSpeed" />. Kept within
+        ///     <see cref="DanceSpinMin" /> to <see cref="DanceSpinMax" /> (safety bounds against a bad measurement, not tuning).
+        /// </summary>
+        public static float DanceSpinRate(float turnShare, float peakPerClip, float clipSeconds, float animSpeed)
+        {
+            clipSeconds = Math.Max(0.01f, clipSeconds);
+            animSpeed = Math.Max(0.01f, animSpeed);
+            float rate = turnShare > 1e-3f ? 360f / (turnShare * clipSeconds / animSpeed) : Math.Abs(peakPerClip) * animSpeed / clipSeconds;
+            if (float.IsNaN(rate) || rate <= 0f)
+            {
+                rate = DanceSpinMin;
+            }
+            return Math.Max(DanceSpinMin, Math.Min(DanceSpinMax, rate));
+        }
+
+        /// <summary>The slowest held spin, degrees a second (half a turn a second).</summary>
+        public const float DanceSpinMin = 180f;
+
+        /// <summary>The fastest held spin, degrees a second (four turns a second).</summary>
+        public const float DanceSpinMax = 1440f;
+
+        /// <summary>
+        ///     The held spin's share of its full speed <paramref name="seconds" /> after the hold began: from
+        ///     <see cref="DanceSpinRampFrom" /> up to full over <see cref="DanceSpinRampSeconds" /> (the clip turns slowly round
+        ///     its hit; starting at full speed jerks).
+        /// </summary>
+        public static float DanceSpinRamp(float seconds)
+        {
+            if (seconds >= DanceSpinRampSeconds)
+            {
+                return 1f;
+            }
+            float t = Math.Max(0f, seconds) / DanceSpinRampSeconds;
+            return DanceSpinRampFrom + (1f - DanceSpinRampFrom) * t;
+        }
+
+        public const float DanceSpinRampFrom = 0.3f;
+        public const float DanceSpinRampSeconds = 0.2f;
+
+        /// <summary>How many whole turns (360°) the spin completed going from <paramref name="before" /> to <paramref name="after" /> degrees.</summary>
+        public static int WholeTurns(float before, float after)
+        {
+            return (int)Math.Floor(after / 360f) - (int)Math.Floor(before / 360f);
+        }
+
+        // ------------------------------------------------------------ God's Rebuke (Krogon's design, 2026-11-29, §5b)
+
+        /// <summary>
+        ///     A hit is guarded when the direction to its attacker (<paramref name="toAttackerX" />, <paramref name="toAttackerZ" />,
+        ///     flat) lies within the arc (<paramref name="arcDeg" />, 240° in the table) centred on the locked facing: the
+        ///     angle between them at most half the arc. Rear hits (outside it) follow the normal rules. A hit with no
+        ///     direction counts as from the front.
+        /// </summary>
+        public static bool RebukeGuards(float toAttackerX, float toAttackerZ, float facingX, float facingZ, float arcDeg)
+        {
+            float a = (float)Math.Sqrt(toAttackerX * toAttackerX + toAttackerZ * toAttackerZ);
+            float f = (float)Math.Sqrt(facingX * facingX + facingZ * facingZ);
+            if (a < 1e-4f || f < 1e-4f)
+            {
+                return true;
+            }
+            float cos = (toAttackerX * facingX + toAttackerZ * facingZ) / (a * f);
+            return cos >= (float)Math.Cos(Math.Max(0f, Math.Min(360f, arcDeg)) / 2f * Math.PI / 180f) - 1e-5f;
+        }
+
+        /// <summary>
+        ///     The guard on a mixed hit: only the physical parts (blunt, slash, pierce) lose <paramref name="guardPct" /> (50%);
+        ///     fire, frost, lightning, poison and spirit go through. Returns the damage prevented (the bash's charge, decision 10:
+        ///     "the half cut off, before armour").
+        /// </summary>
+        public static float RebukeSplit(ref float blunt, ref float slash, ref float pierce, float guardPct)
+        {
+            float keep = 1f - Math.Max(0f, Math.Min(100f, guardPct)) / 100f;
+            float before = Math.Max(0f, blunt) + Math.Max(0f, slash) + Math.Max(0f, pierce);
+            blunt = Math.Max(0f, blunt) * keep;
+            slash = Math.Max(0f, slash) * keep;
+            pierce = Math.Max(0f, pierce) * keep;
+            return before - (blunt + slash + pierce);
+        }
+
+        /// <summary>How full the bash's charge is, 0 to 1: the damage prevented against <paramref name="fullPct" /> (35%) of max health.</summary>
+        public static float RebukeCharge(float absorbed, float maxHealth, float fullPct)
+        {
+            float full = Math.Max(0f, maxHealth) * Math.Max(0f, fullPct) / 100f;
+            if (full <= 1e-4f)
+            {
+                return absorbed > 0f ? 1f : 0f;
+            }
+            return Math.Max(0f, Math.Min(1f, absorbed / full));
+        }
+
+        /// <summary>The bash's share of a thrust's damage, percent: the even line from <paramref name="minPct" /> (no charge) to <paramref name="maxPct" /> (full).</summary>
+        public static float RebukeBashPercent(float minPct, float maxPct, float charge)
+        {
+            float c = Math.Max(0f, Math.Min(1f, charge));
+            return minPct + (maxPct - minPct) * c;
+        }
+
+        /// <summary>
+        ///     Whether a creature is in the bash's reach: within <paramref name="rangeM" /> (3 m) and inside the frontal arc
+        ///     (<paramref name="arcDeg" />, 120°) of the facing. <paramref name="toX" />, <paramref name="toZ" /> point to it, flat.
+        /// </summary>
+        public static bool InBashArc(float toX, float toZ, float facingX, float facingZ, float arcDeg, float rangeM)
+        {
+            float d = (float)Math.Sqrt(toX * toX + toZ * toZ);
+            if (d > Math.Max(0f, rangeM))
+            {
+                return false;
+            }
+            return d < 0.3f || RebukeGuards(toX, toZ, facingX, facingZ, arcDeg);
         }
 
         // ------------------------------------------------------------ Jab's held loop (Krogon's play-test, 2026-11-30)
@@ -965,6 +1155,17 @@ namespace Orlog.Rules
                     return $"One heavy thrust at {N(v.Get(id, "speed_pct", level) / 100f)}× speed that nothing interrupts: {N(v.Get(id, "weapon_damage_pct", level))}% of the thrust's damage, " +
                            $"and the creature hit is slowed by {N(v.Get(id, "slow_pct", level))}% for {N(v.Get(id, "slow_duration_s", level))} s. Costs {N(v.Get(id, "stamina_pct", level))}% of the thrust's stamina; " +
                            $"{N(v.Get(id, "durability_loss_chance", level))}% chance to wear the spear twice as much";
+                case OdinsDanceId:
+                    return $"Sweep the spear all round you at {N(v.Get(id, "speed_pct", level) / 100f)}× speed: every enemy within {N(v.Get(id, "radius_m", level))} m, behind you too, " +
+                           $"takes {N(v.Get(id, "weapon_damage_pct", level))}% of the thrust's damage. Hold to keep spinning, walking at {N(v.Get(id, "move_pct", level))}% speed; " +
+                           $"each held turn hits for {N(v.Get(id, "held_turn_pct", level))}% of that and costs {N(v.Get(id, "mana_cost", level))} eitr and a thrust's stamina. " +
+                           "Attack-speed bonuses add on top";
+                case GodsRebukeId:
+                    return $"Hold to brace behind your shield for up to {N(v.Get(id, "duration_s", level))} s, walking at {N(v.Get(id, "move_pct", level))}% speed through creatures: " +
+                           $"hits from the front and sides ({N(v.Get(id, "arc_deg", level))}°) lose {N(v.Get(id, "guard_pct", level))}% of their physical damage. " +
+                           $"When a guarded hit fills your stagger bar, you bash everything within {N(v.Get(id, "bash_range_m", level))} m in front for " +
+                           $"{N(v.Get(id, "bash_min_pct", level))}% to {N(v.Get(id, "bash_max_pct", level))}% of the thrust's damage as blunt, a sure critical hit, " +
+                           $"growing with the damage you held off. {N(v.Get(id, "cooldown_s", level))} s cooldown";
                 case RansHookId:
                     return $"Throws a sea-green ghost spear on a line for {N(v.Get(id, "weapon_damage_pct", level))}% of the throw's damage: a creature it hits within {N(v.Get(id, "reach_m", level))} m " +
                            $"is dragged to about {N(v.Get(id, "stop_m", level))} m in front of you and stunned for {N(v.Get(id, "stun_s", level))} s; a boss pulls you to it instead. " +

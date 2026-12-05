@@ -110,8 +110,8 @@ AMAZON = [
     ("Javelin and Spear", [
         ("Jab", "v1", "attack", "spear", "A fast series of thrusts"),
         ("Impale", "v1", "attack", "spear", "One heavy thrust; wears the spear down faster"),
-        ("Fend", "later", "attack", "spear", "Thrusts at several nearby enemies in turn"),
-        ("Charged Strike", "later", "attack", "spear", "The thrust releases small lightning bolts around the target"),
+        ("Odin's Dance", "v1", "attack", "spear", "Sweep the spear all round you, hitting every enemy within reach once; keeps spinning while held"),
+        ("God's Rebuke", "v1", "attack", "spear", "Brace behind your shield: hits from the front and sides are halved, and a full stagger bar turns into a shield bash"),
         ("Lightning Strike", "later", "attack", "spear", "The thrust releases chain lightning to nearby enemies"),
         ("Lightning Bolt", "v1", "attack", "spear", "The javelin (a spectral copy) turns into lightning"),
         ("Rán's Hook", "v1", "attack", "spear", "A ghost javelin on a line drags the creature it hits to you; a boss pulls you to it"),
@@ -228,6 +228,43 @@ NEW_SKILLS = {
         ("stop_m", "m", ("flat", 2, "2026-11-28")),
         # Krogon's play-test, 2026-11-30 (hook-3): "double stun length", 0.6 s -> 1.2 s.
         ("stun_s", "s", ("flat", 1.2, "2026-11-30")),
+    ]),
+    # Odin's Dance (Krogon's design, 2026-11-29, docs/class-design.md 5b; it replaces Fend): the atgeir's spin with the
+    # spear, 360 degrees within "2.5 m", each enemy once for "110% -> 225%" of the thrust, at "1.1x" (attack-speed bonuses
+    # on top: docs/handoffs/claude-adoring-darwin-0nriyi.md decision 4), "one normal thrust's stamina" per spin. Eitr:
+    # Fend's D2R mana, 5 at every level.
+    "Odin's Dance": ("Fend", [
+        ("mana_cost", "flat", ("d2", "Fend", "mana_cost", 0)),
+        ("weapon_damage_pct", "%", ("line", 110, 225, "2026-11-29")),
+        ("speed_pct", "%", ("flat", 110, "2026-11-29")),
+        ("radius_m", "m", ("flat", 2.5, "2026-11-29")),
+        ("stamina_pct", "%", ("flat", 100, "2026-11-29")),
+        # Channelled like Whirlwind (play-test proto-2, decisions 19-21 of the same handoff): walking with W A S D at
+        # "65% of normal speed" while it spins; each full turn costs the eitr and stamina above.
+        ("move_pct", "%", ("flat", 65, "2026-12-04")),
+        # Each held turn's share of the spin's damage and wear (the held spin turns four times a second; play-test
+        # dance-6, decision 25 of the same handoff: "Set to orlog_dancedamage 10").
+        ("held_turn_pct", "%", ("flat", 10, "2026-12-05")),
+    ]),
+    # God's Rebuke (Krogon's design, 2026-11-29, docs/class-design.md 5b; it replaces Charged Strike): hold to brace for
+    # up to "5 s"; hits inside "240" degrees of the locked facing lose "50%" of their physical damage; walking at "65%";
+    # the bash fires when a guarded hit fills the stagger bar: "120" degrees, "3 m", "100% -> 180%" of the thrust at no
+    # charge and "200% -> 360%" at full charge, full at "35%" of max health prevented; "4 s" cooldown; "one normal
+    # thrust's stamina" on entry. Eitr: Charged Strike's D2R mana (4 -> 8.75).
+    "God's Rebuke": ("Charged Strike", [
+        ("mana_cost", "flat", ("d2", "Charged Strike", "mana_cost", 0)),
+        ("guard_pct", "%", ("flat", 50, "2026-11-29")),
+        ("arc_deg", "deg", ("flat", 240, "2026-11-29")),
+        ("move_pct", "%", ("flat", 65, "2026-11-29")),
+        ("full_charge_health_pct", "%", ("flat", 35, "2026-11-29")),
+        # 10 s since Krogon's play-test (2026-12-05, decision 28: "please increase skill duration to 10 seconds").
+        ("duration_s", "s", ("flat", 10, "2026-12-05")),
+        ("cooldown_s", "s", ("flat", 4, "2026-11-29")),
+        ("bash_min_pct", "%", ("line", 100, 180, "2026-11-29")),
+        ("bash_max_pct", "%", ("line", 200, 360, "2026-11-29")),
+        ("bash_arc_deg", "deg", ("flat", 120, "2026-11-29")),
+        ("bash_range_m", "m", ("flat", 3, "2026-11-29")),
+        ("stamina_pct", "%", ("flat", 100, "2026-11-29")),
     ]),
     # Venom Strike is the user's own skill (2026-11-16, docs/handoffs/claude-magical-babbage-slwwpn.md, decisions 10 and 11):
     # "25% at level 1, 100% at 20"; eitr "7, +0.5 per level" = Plague Javelin's mana. A poison cloud 3 m in every

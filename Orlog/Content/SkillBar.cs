@@ -217,14 +217,21 @@ namespace Orlog.Content
         public static SlotState StateOf(Player player, int slot)
         {
             var skill = SkillPoints.TableOf(player)?.Find(Slots(player)[slot]);
-            return ActiveSkillRules.State(skill, WeaponKind(player), player.GetEitr(), CostOf(player, skill));
+            var state = ActiveSkillRules.State(skill, WeaponKind(player), player.GetEitr(), CostOf(player, skill));
+            // God's Rebuke's 4 s cooldown after its stance ends (Krogon's design, 2026-11-29).
+            if (skill != null && ActiveSkillRules.IsGodsRebuke(skill.Id) && GodsRebuke.CooldownLeft > 0f)
+            {
+                state.Blocked = "cooldown";
+                state.Usable = false;
+            }
+            return state;
         }
 
         /// <summary>A slot's hotkey: an attack skill goes on the skill button for its weapon kind, a cast skill casts.</summary>
         public static void Use(Player player, int slot)
         {
             var skill = SkillPoints.TableOf(player)?.Find(Slots(player)[slot]);
-            if (skill == null || LevelOf(player, skill.Id) < 1)
+            if (skill == null || LevelOf(player, skill.Id) < 1 || GodsRebuke.Active)
             {
                 return;
             }
@@ -462,8 +469,13 @@ namespace Orlog.Content
             json.Append("\"usable\":").Append(state.Usable ? "true" : "false").Append(',');
             json.Append("\"blocked\":\"").Append(state.Blocked).Append("\",");
             json.Append("\"needs\":\"").Append(state.Needs).Append("\",");
-            // D2's bow skills and Inner Sight have no cooldown.
-            json.Append("\"cooldown\":0,\"cooldownTotal\":0,");
+            // God's Rebuke has a cooldown (4 s); D2's bow skills and Inner Sight have none.
+            var skill = SkillPoints.TableOf(player)?.Find(Slots(player)[slot]);
+            bool rebuke = skill != null && ActiveSkillRules.IsGodsRebuke(skill.Id);
+            float left = rebuke ? GodsRebuke.CooldownLeft : 0f;
+            float total = rebuke ? GodsRebuke.CooldownTotal : 0f;
+            json.Append("\"cooldown\":").Append(left.ToString("0.###", CultureInfo.InvariantCulture))
+                .Append(",\"cooldownTotal\":").Append(total.ToString("0.###", CultureInfo.InvariantCulture)).Append(',');
             json.Append("\"eitrCost\":").Append(state.EitrCost.ToString("0.###", CultureInfo.InvariantCulture));
             return json.Append('}').ToString();
         }

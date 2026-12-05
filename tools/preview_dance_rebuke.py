@@ -2,7 +2,7 @@
 
 Run: python3 tools/preview_dance_rebuke.py docs/images/odins_dance_gods_rebuke_preview.png
 Krogon's design: docs/class-design.md 5b. The plan and its open points: docs/plan-odins-dance-gods-rebuke.md.
-God's Rebuke's look is drawn both ways (A: a spectral shield in front, B: a golden glow on the shield) for Krogon to choose.
+God's Rebuke's look: B (a golden glow on your own shield) was chosen; panel 3 shows the code-drawn shield bash.
 """
 import math
 import random
@@ -83,6 +83,35 @@ def ring(img, cx, cy, r, colour, alpha=150):
     img.alpha_composite(t)
 
 
+def dotted_ring(img, cx, cy, r, colour, alpha=110):
+    t = layer()
+    d = ImageDraw.Draw(t)
+    for i in range(0, 72, 2):
+        a0, a1 = i * 5, i * 5 + 5
+        d.arc((cx - r, cy - r, cx + r, cy + r), a0, a1, fill=colour + (alpha,), width=2)
+    img.alpha_composite(t)
+
+
+def bash_frame(img, x, y, lean, shield_dx, colour=(150, 160, 175)):
+    """A side figure, feet at (x, y), facing right; the spine leans by `lean` degrees (minus = back) and the
+    shield sits `shield_dx` px in front of the chest. Returns the shield's centre."""
+    t = layer()
+    d = ImageDraw.Draw(t)
+    hip = (x, y - 68)
+    a = math.radians(lean)
+    neck = (hip[0] + 54 * math.sin(a), hip[1] - 54 * math.cos(a))
+    head = (neck[0] + 16 * math.sin(a), neck[1] - 16 * math.cos(a))
+    d.line((hip[0], hip[1], x - 22, y), fill=colour + (255,), width=8)
+    d.line((hip[0], hip[1], x + 20, y), fill=colour + (255,), width=8)
+    d.line(hip + neck, fill=colour + (255,), width=10)
+    d.ellipse((head[0] - 14, head[1] - 14, head[0] + 14, head[1] + 14), fill=colour + (255,))
+    chest = (hip[0] + 40 * math.sin(a), hip[1] - 40 * math.cos(a))
+    sh = (chest[0] + shield_dx, chest[1])
+    d.line(neck + sh, fill=colour + (255,), width=6)
+    img.alpha_composite(t)
+    return sh
+
+
 def wedge(img, cx, cy, r, centre, half, colour, alpha=40):
     t = layer()
     d = ImageDraw.Draw(t)
@@ -130,9 +159,11 @@ def main(out):
 
     # 1. Odin's Dance, seen from above.
     b1 = (20, 20, 640, 440)
-    panel(d, b1, "1. Odin's Dance (from above): one spin, 2.5 m, every enemy once")
+    panel(d, b1, "1. Odin's Dance (from above): spins while right click is held")
     cx, cy = 330, 250
-    ring(img, cx, cy, 150, AMBER, alpha=110)
+    dotted_ring(img, cx, cy, 150, (170, 170, 170))
+    label(img, (cx + 130, cy + 95), "2.5 m reach")
+    label(img, (cx + 130, cy + 111), "(not drawn in game)")
     sweep_arc(img, cx, cy, 70, math.radians(-200), math.radians(140), AMBER, width=16)
     sweep_arc(img, cx, cy, 64, math.radians(-120), math.radians(140), RED, width=8, alpha=160)
     for a in (0, 70, 150, 215, 290):
@@ -141,9 +172,10 @@ def main(out):
         hit_flash(img, x, y, AMBER)
     top_creature(img, cx + 230, cy - 40, colour=(70, 85, 70))
     top_figure(img, cx, cy, math.radians(-30))
-    label(img, (40, 60), "amber-and-red streak from the spear tip, a brief glowing ring at the edge")
-    label(img, (40, 78), "enemies behind you are hit too; one outside 2.5 m (dark) is not")
-    label(img, (40, 400), "110% -> 225% of a thrust each, 5 eitr + a thrust's stamina, no cooldown")
+    label(img, (40, 60), "amber-and-red streak from the spear tip; no ring on the ground")
+    label(img, (40, 78), "each spin hits every enemy once, behind you too; one outside 2.5 m (dark) is not")
+    label(img, (40, 382), "110% -> 225% of a thrust each, 5 eitr + a thrust's stamina per spin")
+    label(img, (40, 400), "hold right click to keep spinning; the spear wears once per spin, not per enemy")
 
     # 2. God's Rebuke, seen from above: the guarded arc.
     b2 = (660, 20, 1580, 440)
@@ -160,8 +192,8 @@ def main(out):
         ImageDraw.Draw(t).line((x, y, cx + 25 * math.cos(math.radians(a)), cy + 25 * math.sin(math.radians(a))),
                                fill=(GOLD if guarded else RED) + (200,), width=3)
         img.alpha_composite(t)
-    label(img, (1190, 60), "gold: half the physical damage stopped, it fills the bash")
-    label(img, (1190, 78), "red (behind): hits as normal; a stagger here ends the stance")
+    label(img, (1165, 60), "gold: half the physical damage stopped, it fills the bash")
+    label(img, (1165, 78), "red (behind): hits as normal; a stagger here ends the stance")
     # The bash's 120-degree, 3 m arc.
     bx, by = 1400, 300
     wedge(img, bx, by, 110, 0, math.radians(60), AMBER, alpha=60)
@@ -173,24 +205,27 @@ def main(out):
     label(img, (1290, 380), "the bash: 120 degrees, 3 m,")
     label(img, (1290, 398), "blunt, a sure crit, knock-back")
 
-    # 3. God's Rebuke look A: a spectral shield copy in front.
+    # 3. The shield bash, drawn by code on top of the block pose.
     b3 = (20, 460, 790, 880)
-    panel(d, b3, "3. Rebuke look A: a see-through spectral shield in front of you")
+    panel(d, b3, "3. The shield bash, drawn by code")
     d.line((40, 850, 770, 850), fill=GROUND, width=2)
-    arm = side_figure(img, 250, 850)
-    spear(img, 230, 730)
-    shield(img, arm[0], arm[1])
-    glow(img, arm[0] + 70, arm[1] - 10, 70, 160, SPECTRAL, 0.8)
-    shield(img, arm[0] + 70, arm[1] - 10, w=70, h=160, fill=SPECTRAL, alpha=90)
-    creature(img, 560, 850)
-    hit_flash(img, arm[0] + 100, arm[1] - 20, GOLD)
-    label(img, (40, 500), "a bigger copy of your shield, ghostly blue-white, held in front while you guard")
-    label(img, (40, 518), "each stopped hit flashes warm gold on it")
-    label(img, (40, 536), "harder: placing a copy of each shield model in front of the arm")
+    for x, lean, dx, glow_s, name in ((150, 0, 26, 0.6, "1. block pose"), (390, -14, 8, 0.9, "2. wind-up"),
+                                      (630, 24, 52, 1.8, "3. shove")):
+        sh = bash_frame(img, x, 850, lean, dx)
+        glow(img, sh[0], sh[1], 26, 70, GOLD, glow_s)
+        shield(img, sh[0], sh[1])
+        label(img, (x - 40, 856), name)
+        if lean > 0:
+            hit_flash(img, sh[0] + 22, sh[1], GOLD_CORE)
+            hit_flash(img, sh[0] + 30, sh[1] - 10, GOLD)
+    label(img, (40, 500), "wind-up: shoulders twist back, shield pulled in;")
+    label(img, (40, 518), "shove: body leans forward, shoulder and shield thrust out, gold burst")
+    label(img, (40, 536), "about 0.4 s; no new animation file: the spine and shield arm")
+    label(img, (40, 554), "are bent by code on top of the block pose")
 
-    # 4. God's Rebuke look B: a golden glow on the shield (Claude's recommendation).
+    # 4. God's Rebuke look B: a golden glow on the shield (chosen).
     b4 = (810, 460, 1580, 880)
-    panel(d, b4, "4. Rebuke look B: your own shield glows gold (recommended)")
+    panel(d, b4, "4. Rebuke look: your own shield glows gold (chosen)")
     d.line((830, 850, 1560, 850), fill=GROUND, width=2)
     for i, (x, strength) in enumerate(((1000, 0.4), (1330, 1.7))):
         arm = side_figure(img, x, 850)

@@ -460,11 +460,16 @@ namespace Orlog.Content
             if (local && local.m_nview && local.m_nview.IsValid() && local.m_nview.IsOwner())
             {
                 var shot = Thrusting(local);
-                int look = shot == null ? 0 : ActiveSkillRules.IsImpale(shot.Skill.Id) ? 2 : 1;
+                int look = shot == null ? 0 : ActiveSkillRules.IsImpale(shot.Skill.Id) ? 2 : ActiveSkillRules.IsOdinsDance(shot.Skill.Id) ? SpearLook.DanceLook : 1;
                 // Jab with the skill button still held: every game loops its pokes (JabLoop; Krogon's play-test, 2026-11-30).
                 if (look == 1 && SkillBar.KeyHeld(OrlogConfig.SkillButton.Value))
                 {
                     look = JabLoop.HeldLook;
+                }
+                // Odin's Dance held: every game loops its spin (DanceLoop; Krogon's play-test, 2026-12-04, proto-2).
+                else if (look == SpearLook.DanceLook && SkillBar.KeyHeld(OrlogConfig.SkillButton.Value))
+                {
+                    look = DanceLoop.HeldLook;
                 }
                 if (look != s_lookSent)
                 {
@@ -494,6 +499,15 @@ namespace Orlog.Content
                 if (loop)
                 {
                     loop.Held = look == JabLoop.HeldLook;
+                }
+                var dance = player ? player.GetComponent<DanceLoop>() : null;
+                if ((look == SpearLook.DanceLook || look == DanceLoop.HeldLook) && !dance)
+                {
+                    dance = player.gameObject.AddComponent<DanceLoop>();
+                }
+                if (dance)
+                {
+                    dance.Held = look == DanceLoop.HeldLook;
                 }
             }
         }
