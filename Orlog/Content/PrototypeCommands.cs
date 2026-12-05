@@ -26,6 +26,7 @@ namespace Orlog.Content
             CommandManager.Instance.AddConsoleCommand(new DanceSpinCommand());
             CommandManager.Instance.AddConsoleCommand(new AnimListCommand());
             CommandManager.Instance.AddConsoleCommand(new BashTryCommand());
+            CommandManager.Instance.AddConsoleCommand(new ShockwaveCommand());
             CommandManager.Instance.AddConsoleCommand(new DanceHoldCommand());
             CommandManager.Instance.AddConsoleCommand(new DanceDamageCommand());
         }
@@ -333,6 +334,26 @@ namespace Orlog.Content
             string trigger = s_candidates[index];
             player.StartCoroutine(PrototypeCommands.BashPoseCommand.ShowAnim(player, trigger));
             DanceSpinCommand.Tell($"Bash {index + 1} of {s_candidates.Count}: {trigger}. Again: orlog_bashtry {index + 1}; next: orlog_bashtry.");
+        }
+    }
+
+    /// <summary>orlog_shockwave: God's Rebuke's bash look, with no damage (the animation and the golden shockwave). Session only.</summary>
+    internal sealed class ShockwaveCommand : ConsoleCommand
+    {
+        public override string Name => "orlog_shockwave";
+        public override string Help => "Orlog: show God's Rebuke's bash (its animation and golden shockwave) with no damage. This session only";
+        public override bool IsCheat => true;
+
+        public override void Run(string[] args)
+        {
+            var player = Player.m_localPlayer;
+            if (!player)
+            {
+                return;
+            }
+            player.m_zanim.SetTrigger(GodsRebuke.BashAnimation);
+            RebukeShockwave.Spawn(player, player.GetComponent<VisEquipment>()?.m_leftItemInstance);
+            DanceSpinCommand.Tell("God's Rebuke's bash, shown (no damage).");
         }
     }
 

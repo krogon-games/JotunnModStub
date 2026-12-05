@@ -108,10 +108,12 @@ Send `BepInEx/LogOutput.log` afterwards (the dance writes its measured speed: "O
 2. [ ] (`gr-2`) **The stance.** Hold right click → the block pose and a **soft gold glow** on the shield. Move the mouse: the camera turns, your body **keeps facing** the same way. W A S D: you walk at about two thirds speed, no running. Left click, middle click, the block key and F1/F3/F4 do nothing. Let go → everything back to normal; the slot shows a **4 s cooldown** sweep.
 3. [ ] (`gr-3`) **Through creatures.** Braced: walk into a boar (`spawn Boar`) and a troll → you pass through; a wall or a building still blocks you.
 4. [ ] (`gr-4`) **The guard.** Let a greydwarf (`spawn Greydwarf`) hit you from the front and from the side while braced → its numbers are about **half** of an unbraced hit's, the shield **flashes gold**, the glow **brightens**, the stagger bar fills (more than the half you took would) and **doesn't empty**. From behind: full damage.
-5. [ ] (`gr-5`) **The bash.** Keep taking front hits until the stagger bar fills → instead of staggering you **bash** (the mace's swing), a bright gold burst; dummies or creatures within 3 m in front take one **blunt** hit (a crit's sparks), ordinary ones are knocked back. The log line says the % and the charge. The stance ends, the cooldown starts.
+5. [ ] (`gr-5`) **The bash.** Keep taking front hits until the stagger bar fills → instead of staggering you **bash** (the mace's swing), a bright gold burst and a **golden shockwave** sweeping out from the shield across the front (about 3 m); dummies or creatures within 3 m in front take one **blunt** hit (a crit's sparks), ordinary ones are knocked back. The log line says the % and the charge. The stance ends, the cooldown starts.
 6. [ ] (`gr-6`) **Unguarded stagger.** Braced, let a strong hit from behind fill the bar → you **stagger** as normal and the stance ends.
 7. [ ] (`gr-7`) **Bash damage.** Note a plain thrust's number on a dummy. Bash into it (step 5) → the bash's number is about the share the log line says ("God's Rebuke bashed (rank 1, charge N%): P% of a thrust …"): 100% with no charge up to 200% at full, at rank 1.
 8. [ ] (`gr-8`) **Ends.** Held for 5 s with no bash → it ends by itself. Braced, swap the spear or the shield → it ends. The cooldown sweep shows each time, and the skill says "Not ready yet" until it's done.
 9. [ ] (`gr-9`) **Odin's Dance card.** Hover Odin's Dance in the skill tree → it says each held turn hits for 10%.
+
+10. [ ] (`gr-10`) **The shockwave on its own.** Shield equipped, side and front views: type `orlog_shockwave` → the bash animation and the golden shockwave, no damage. Too faint, too strong, too slow? Say so.
 
 Send `BepInEx/LogOutput.log` afterwards.

@@ -7,7 +7,8 @@ namespace Orlog.Content
     ///     gold on the shield; a brighter impact when the bash fires"), on every player's game: each braced player publishes
     ///     its charge and counts its guarded hits and bashes on its network object (<see cref="GodsRebuke" />), and this, on
     ///     that player's object in every game, lays a see-through gold copy of the shield's own model over it with a gold
-    ///     light: soft while braced, brighter as the bash charges, a flash per guarded hit, a burst on the bash. Engine parts
+    ///     light: soft while braced, brighter as the bash charges, a flash per guarded hit, a burst and a golden shockwave
+    ///     (<see cref="RebukeShockwave" />) on the bash. Engine parts
     ///     only (no new art), as Impale's red glow (<see cref="SpearLook" />).
     /// </summary>
     internal sealed class RebukeLook : MonoBehaviour
@@ -78,6 +79,8 @@ namespace Orlog.Content
             if (m_bashes >= 0 && bashes > m_bashes)
             {
                 m_flash = Mathf.Max(m_flash, 2.5f);
+                // The golden shockwave out from the shield (decision 27).
+                RebukeShockwave.Spawn(GetComponent<Character>(), m_vis ? m_vis.m_leftItemInstance : null);
             }
             m_hits = hits;
             m_bashes = bashes;
