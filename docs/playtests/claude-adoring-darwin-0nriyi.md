@@ -116,4 +116,8 @@ Send `BepInEx/LogOutput.log` afterwards (the dance writes its measured speed: "O
 
 10. [ ] (`gr-10`) **The shockwave on its own.** Shield equipped, side and front views: type `orlog_shockwave` → the bash animation and the golden shockwave, no damage. Too faint, too strong, too slow? Say so.
 
+
+### Your God's Rebuke feedback (2026-12-05, video)
+- "the animation and damage are not synched. the damage from the shockwave/shield blast comes out way too early. also, please increase skill duration to 10 seconds" → the hits and the shockwave now wait for the swing's hit moment (decision 29); the stance lasts 10 s (decision 28). Re-test `gr-5`, `gr-8` (now 10 s) and `gr-10`; the log line "God's Rebuke bashed at its swing's hit moment, N s after the bar filled" shows the timing.
+
 Send `BepInEx/LogOutput.log` afterwards.

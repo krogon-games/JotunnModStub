@@ -257,7 +257,8 @@ NEW_SKILLS = {
         ("arc_deg", "deg", ("flat", 240, "2026-11-29")),
         ("move_pct", "%", ("flat", 65, "2026-11-29")),
         ("full_charge_health_pct", "%", ("flat", 35, "2026-11-29")),
-        ("duration_s", "s", ("flat", 5, "2026-11-29")),
+        # 10 s since Krogon's play-test (2026-12-05, decision 28: "please increase skill duration to 10 seconds").
+        ("duration_s", "s", ("flat", 10, "2026-12-05")),
         ("cooldown_s", "s", ("flat", 4, "2026-11-29")),
         ("bash_min_pct", "%", ("line", 100, 180, "2026-11-29")),
         ("bash_max_pct", "%", ("line", 200, 360, "2026-11-29")),

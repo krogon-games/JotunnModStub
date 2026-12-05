@@ -351,8 +351,7 @@ namespace Orlog.Content
             {
                 return;
             }
-            player.m_zanim.SetTrigger(GodsRebuke.BashAnimation);
-            RebukeShockwave.Spawn(player, player.GetComponent<VisEquipment>()?.m_leftItemInstance);
+            GodsRebuke.ShowBash(player);
             DanceSpinCommand.Tell("God's Rebuke's bash, shown (no damage).");
         }
     }

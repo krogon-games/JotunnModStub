@@ -253,6 +253,8 @@ namespace Orlog.Content
                 {
                     return;
                 }
+                // God's Rebuke's bash lands at its swing's hit moment (decision 29).
+                Safe.Run("land God's Rebuke's bash", () => GodsRebuke.OnHitMoment(character));
                 var loop = character.GetComponent<JabLoop>();
                 if (loop)
                 {

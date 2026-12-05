@@ -26,7 +26,7 @@ namespace Orlog.Content
     ///         within 3 m and 120° in front hit once for pure blunt, 100% → 180% of a thrust at no charge to 200% → 360% at full,
     ///         a sure critical (Critical Strike doesn't roll again), knocked back except bosses. An unguarded stagger ends
     ///         the stance;</item>
-    ///         <item>the stance ends on the bash, on release, after 5 s, on death or a weapon or shield swap, and a 4 s cooldown
+    ///         <item>the stance ends on the bash, on release, after 10 s (decision 28), on death or a weapon or shield swap, and a 4 s cooldown
     ///         starts (shown on the skill's slot); 4 → 8.75 eitr and a thrust's stamina on entry. No shield in hand but one on
     ///         the hotbar: the game's own equip, then the stance if the button is still held (decision 14).</item>
     ///     </list>
@@ -225,6 +225,7 @@ namespace Orlog.Content
         public static void Tick()
         {
             RebukeLook.Tick();
+            BashFallback();
             if (!s_stance.Active)
             {
                 return;
@@ -425,26 +426,112 @@ namespace Orlog.Content
 
         // ------------------------------------------------------------ the bash
 
+        /// <summary>A bash waiting for its animation's hit moment (decision 29: the damage and shockwave land with the swing).</summary>
+        private sealed class PendingBash
+        {
+            public float Since;
+            public bool ShowOnly;
+            public float Blunt;
+            public float Push;
+            public float Pct;
+            public float Charge;
+            public float Thrust;
+            public float Arc;
+            public float Range;
+            public Vector3 Facing;
+            public ItemDrop.ItemData Weapon;
+        }
+
+        private static PendingBash s_bash;
+
+        /// <summary>If the animation's hit moment never comes (another mod, a changed clip), the bash lands after this.</summary>
+        private const float BashHitFallback = 1.5f;
+
+        /// <summary>
+        ///     The bar is full: the bash's animation starts now and the stance ends; its damage and shockwave wait for the
+        ///     animation's own hit moment (<see cref="OnHitMoment" />; Krogon's play-test, 2026-12-05: "the animation and damage
+        ///     are not synched. the damage from the shockwave/shield blast comes out way too early").
+        /// </summary>
         private static void Bash(Player player)
         {
             float charge = Charge(player);
-            float pct = ActiveSkillRules.RebukeBashPercent(Value("bash_min_pct", 100f), Value("bash_max_pct", 200f), charge);
-            float arc = Value("bash_arc_deg", 120f), range = Value("bash_range_m", 3f);
-            // A thrust's damage (the spear's damage, the skill's roll, the thrust's own multiplier, the admin's), all blunt.
             var weapon = s_weapon ?? player.GetCurrentWeapon();
-            float thrust = 0f;
-            float push = 0f;
+            var bash = new PendingBash
+            {
+                Since = Time.time,
+                Charge = charge,
+                Pct = ActiveSkillRules.RebukeBashPercent(Value("bash_min_pct", 100f), Value("bash_max_pct", 200f), charge),
+                Arc = Value("bash_arc_deg", 120f),
+                Range = Value("bash_range_m", 3f),
+                Facing = s_facing,
+                Weapon = weapon
+            };
             if (weapon != null)
             {
+                // A thrust's damage (the spear's damage, the skill's roll, the thrust's own multiplier), all blunt.
                 var dmg = weapon.GetDamage();
-                thrust = (dmg.m_damage + dmg.m_blunt + dmg.m_slash + dmg.m_pierce + dmg.m_fire + dmg.m_frost + dmg.m_lightning + dmg.m_poison + dmg.m_spirit)
-                         * player.GetRandomSkillFactor(Skills.SkillType.Spears) * (weapon.m_shared.m_attack?.m_damageMultiplier ?? 1f);
+                bash.Thrust = (dmg.m_damage + dmg.m_blunt + dmg.m_slash + dmg.m_pierce + dmg.m_fire + dmg.m_frost + dmg.m_lightning + dmg.m_poison + dmg.m_spirit)
+                              * player.GetRandomSkillFactor(Skills.SkillType.Spears) * (weapon.m_shared.m_attack?.m_damageMultiplier ?? 1f);
                 // The knock-back: the spear's own push, as strong as the game's own knock-back sweep (the atgeir's spin, ×5).
-                push = weapon.m_shared.m_attackForce * (OdinsDance.AtgeirSpin()?.m_forceMultiplier ?? 5f);
+                bash.Push = weapon.m_shared.m_attackForce * (OdinsDance.AtgeirSpin()?.m_forceMultiplier ?? 5f);
             }
-            float blunt = ActiveSkillRules.ShareOfShot(thrust, pct, SkillBar.DamageMultiplier());
+            bash.Blunt = ActiveSkillRules.ShareOfShot(bash.Thrust, bash.Pct, SkillBar.DamageMultiplier());
+            s_bash = bash;
+            player.m_staggerDamage = 0f;
+            player.m_zanim.SetTrigger(BashAnimation);
+            End(RebukeEnd.Bashed);
+        }
+
+        /// <summary>Plays the bash's animation and, at its hit moment, the shockwave, with no damage (<c>orlog_shockwave</c>).</summary>
+        public static void ShowBash(Player player)
+        {
+            s_bash = new PendingBash { Since = Time.time, ShowOnly = true };
+            player.m_zanim.SetTrigger(BashAnimation);
+        }
+
+        /// <summary>The local player's animation reached a hit moment (<c>JabLoop.HitMoment</c>): a waiting bash lands now.</summary>
+        public static void OnHitMoment(Character character)
+        {
+            if (s_bash != null && character == Player.m_localPlayer)
+            {
+                Strike((Player)character, "its swing's hit moment");
+            }
+        }
+
+        /// <summary>Each frame: a waiting bash whose hit moment never came lands anyway.</summary>
+        private static void BashFallback()
+        {
+            if (s_bash == null)
+            {
+                return;
+            }
+            var player = Player.m_localPlayer;
+            if (!player || player.IsDead())
+            {
+                s_bash = null;
+                return;
+            }
+            if (Time.time - s_bash.Since >= BashHitFallback)
+            {
+                Strike(player, $"no hit moment within {BashHitFallback:0.#} s");
+            }
+        }
+
+        private static void Strike(Player player, string when)
+        {
+            var bash = s_bash;
+            s_bash = null;
+            if (bash == null)
+            {
+                return;
+            }
+            if (bash.ShowOnly)
+            {
+                RebukeShockwave.Spawn(player, player.GetComponent<VisEquipment>()?.m_leftItemInstance);
+                return;
+            }
             Vector3 origin = player.transform.position;
-            BowSkills.CharactersInBlast(origin, range, null, s_near);
+            BowSkills.CharactersInBlast(origin, bash.Range, null, s_near);
             int hits = 0;
             Bashing = true;
             try
@@ -457,21 +544,21 @@ namespace Orlog.Content
                     }
                     Vector3 nearest = target.m_collider ? target.m_collider.ClosestPoint(origin) : target.transform.position;
                     Vector3 to = nearest - origin;
-                    if (!ActiveSkillRules.InBashArc(to.x, to.z, s_facing.x, s_facing.z, arc, range))
+                    if (!ActiveSkillRules.InBashArc(to.x, to.z, bash.Facing.x, bash.Facing.z, bash.Arc, bash.Range))
                     {
                         continue;
                     }
                     Vector3 point = target.GetCenterPoint();
                     var dir = Vector3.ProjectOnPlane(point - origin, Vector3.up);
                     var hit = new HitData();
-                    hit.m_damage.m_blunt = blunt;
+                    hit.m_damage.m_blunt = bash.Blunt;
                     hit.m_point = point;
-                    hit.m_dir = dir.sqrMagnitude > 1e-4f ? dir.normalized : s_facing;
-                    hit.m_pushForce = target.IsBoss() ? 0f : push;
+                    hit.m_dir = dir.sqrMagnitude > 1e-4f ? dir.normalized : bash.Facing;
+                    hit.m_pushForce = target.IsBoss() ? 0f : bash.Push;
                     hit.m_skill = Skills.SkillType.Spears;
                     hit.m_hitType = HitData.HitType.PlayerHit;
                     hit.m_blockable = true;
-                    hit.m_toolTier = weapon != null ? (short)weapon.m_shared.m_toolTier : (short)0;
+                    hit.m_toolTier = bash.Weapon != null ? (short)bash.Weapon.m_shared.m_toolTier : (short)0;
                     hit.SetAttacker(player);
                     target.Damage(hit);
                     // The sure critical shows as one.
@@ -483,12 +570,11 @@ namespace Orlog.Content
             {
                 Bashing = false;
             }
-            player.m_staggerDamage = 0f;
-            player.m_zanim.SetTrigger(BashAnimation);
+            // The shockwave on every game (RebukeLook counts the bashes).
             Count(player, BashKey);
-            Jotunn.Logger.LogInfo($"Orlog: God's Rebuke bashed (rank {s_level}, charge {charge * 100f:0}%): {pct:0}% of a thrust {thrust:0.#} = {blunt:0.#} blunt, " +
-                                  $"a sure critical, on {hits} enem{(hits == 1 ? "y" : "ies")} within {range:0.#} m and {arc:0}°.");
-            End(RebukeEnd.Bashed);
+            Jotunn.Logger.LogInfo($"Orlog: God's Rebuke bashed at {when}, {Time.time - bash.Since:0.00} s after the bar filled (rank {s_level}, charge {bash.Charge * 100f:0}%): " +
+                                  $"{bash.Pct:0}% of a thrust {bash.Thrust:0.#} = {bash.Blunt:0.#} blunt, a sure critical, on {hits} enem{(hits == 1 ? "y" : "ies")} " +
+                                  $"within {bash.Range:0.#} m and {bash.Arc:0}°.");
         }
     }
 }
