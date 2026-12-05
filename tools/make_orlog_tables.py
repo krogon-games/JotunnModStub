@@ -112,7 +112,7 @@ AMAZON = [
         ("Impale", "v1", "attack", "spear", "One heavy thrust; wears the spear down faster"),
         ("Odin's Dance", "v1", "attack", "spear", "Sweep the spear all round you, hitting every enemy within reach once; keeps spinning while held"),
         ("God's Rebuke", "v1", "attack", "spear", "Brace behind your shield: hits from the front and sides are halved, and a full stagger bar turns into a shield bash"),
-        ("Lightning Strike", "later", "attack", "spear", "The thrust releases chain lightning to nearby enemies"),
+        ("Thunderstride", "v1", "attack", "spear", "Become a bolt: dash along the ground where you look, striking every enemy you pass through with lightning"),
         ("Lightning Bolt", "v1", "attack", "spear", "The javelin (a spectral copy) turns into lightning"),
         ("Rán's Hook", "v1", "attack", "spear", "A ghost javelin on a line drags the creature it hits to you; a boss pulls you to it"),
         ("Plague Javelin", "v1", "attack", "spear", "A spreading poison cloud where the javelin (a spectral copy) lands"),
@@ -265,6 +265,20 @@ NEW_SKILLS = {
         ("bash_arc_deg", "deg", ("flat", 120, "2026-11-29")),
         ("bash_range_m", "m", ("flat", 3, "2026-11-29")),
         ("stamina_pct", "%", ("flat", 100, "2026-11-29")),
+    ]),
+    # Thunderstride (Krogon, 2026-12-05, docs/handoffs/claude-lucid-dijkstra-5b9f7u.md, decisions 2-10; it replaces
+    # Lightning Strike): a lightning dash along the ground. Eitr "9 eitr + 1 per level" (D2's Lightning Strike's 9, plus
+    # 1 a level), "10 sec cooldown", one thrust's stamina; each enemy passed through hit once for Odin's Dance's
+    # "110% -> 225%" of a thrust, all lightning; within Wind Lance's 0.75 m either side of the line; the length "grow[s]
+    # with level", 6 m -> 12 m (the option offered); the prototype's 8 m in 0.25 s as its speed (32 m/s).
+    "Thunderstride": (None, [
+        ("mana_cost", "flat", ("line", 9, 28, "2026-12-05")),
+        ("weapon_damage_pct", "%", ("line", 110, 225, "2026-12-05")),
+        ("length_m", "m", ("line", 6, 12, "2026-12-05", 1)),
+        ("width_m", "m", ("flat", 0.75, "2026-12-05")),
+        ("speed_mps", "m/s", ("flat", 32, "2026-12-05")),
+        ("stamina_pct", "%", ("flat", 100, "2026-12-05")),
+        ("cooldown_s", "s", ("flat", 10, "2026-12-05")),
     ]),
     # Venom Strike is the user's own skill (2026-11-16, docs/handoffs/claude-magical-babbage-slwwpn.md, decisions 10 and 11):
     # "25% at level 1, 100% at 20"; eitr "7, +0.5 per level" = Plague Javelin's mana. A poison cloud 3 m in every

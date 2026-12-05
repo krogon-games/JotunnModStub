@@ -418,6 +418,7 @@ namespace Orlog.Rules
         public const string ImpaleId = "Impale";
         public const string OdinsDanceId = "OdinsDance";
         public const string GodsRebukeId = "GodsRebuke";
+        public const string ThunderstrideId = "Thunderstride";
 
         /// <summary>
         ///     A skill that rides the spear's own thrust (its main attack) from the skill button: Jab (thrust after thrust
@@ -439,6 +440,12 @@ namespace Orlog.Rules
         public static bool IsGodsRebuke(string skillId)
         {
             return string.Equals(skillId, GodsRebukeId, StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>Thunderstride (Krogon, 2026-12-05): a dash on the press, no attack of the spear's own.</summary>
+        public static bool IsThunderstride(string skillId)
+        {
+            return string.Equals(skillId, ThunderstrideId, StringComparison.OrdinalIgnoreCase);
         }
 
         /// <summary>
@@ -1166,6 +1173,11 @@ namespace Orlog.Rules
                            $"When a guarded hit fills your stagger bar, you bash everything within {N(v.Get(id, "bash_range_m", level))} m in front for " +
                            $"{N(v.Get(id, "bash_min_pct", level))}% to {N(v.Get(id, "bash_max_pct", level))}% of the thrust's damage as blunt, a sure critical hit, " +
                            $"growing with the damage you held off. {N(v.Get(id, "cooldown_s", level))} s cooldown";
+                case ThunderstrideId:
+                    return $"Become a bolt and dash {N(v.Get(id, "length_m", level))} m along the ground where you look, untouchable on the way: every enemy within " +
+                           $"{N(v.Get(id, "width_m", level))} m of your path takes {N(v.Get(id, "weapon_damage_pct", level))}% of the thrust's damage as lightning. " +
+                           $"Creatures and players don't stop you; walls, trees, rocks, steep ground, cliff edges and deep water do. " +
+                           $"Costs a thrust's stamina too. {N(v.Get(id, "cooldown_s", level))} s cooldown";
                 case RansHookId:
                     return $"Throws a sea-green ghost spear on a line for {N(v.Get(id, "weapon_damage_pct", level))}% of the throw's damage: a creature it hits within {N(v.Get(id, "reach_m", level))} m " +
                            $"is dragged to about {N(v.Get(id, "stop_m", level))} m in front of you and stunned for {N(v.Get(id, "stun_s", level))} s; a boss pulls you to it instead. " +

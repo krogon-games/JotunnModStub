@@ -11,7 +11,13 @@ namespace Orlog.Content
     ///     Thunderstride (Krogon, 2026-12-05; <c>docs/class-design.md</c> §5, replaces Lightning Strike): a lightning dash
     ///     along a line through every enemy in the way, coming out at the far end.
     ///     <para>
-    ///         <b>Prototype stage (the round's riskiest part first):</b> only the movement. The line is probed in the world
+    ///         On the skill button with a spear (decisions 2-10 of <c>docs/handoffs/claude-lucid-dijkstra-5b9f7u.md</c>): a tap
+    ///         dashes 6 → 12 m (by skill level) where the camera faces at 32 m/s, untouchable on the way (the game's dodge
+    ///         rule); every enemy within 0.75 m of the path is struck once for 110% → 225% of a thrust, all lightning; 9 → 28
+    ///         eitr, a thrust's stamina, 10 s cooldown; the spear wears once. Its look is <see cref="ThunderstrideLook" />.
+    ///     </para>
+    ///     <para>
+    ///         <b>The movement (prototyped first, the round's riskiest part):</b> the line is probed in the world
     ///         (<see cref="Probe" />) and planned by the pure rules in <see cref="StridePath" />: solid things (the player's
     ///         own collision layers, less creatures and players), slopes past the slide angle, cliff edges, no ground and
     ///         swimming water stop it; creatures never do, and it never ends inside one. The local player is then carried
@@ -19,7 +25,7 @@ namespace Orlog.Content
     ///         (<see cref="Carry" />), with creatures and players taken out of the player's collisions (God's Rebuke's
     ///         tested trick) and the fall-damage height reset each step. Tried with <c>orlog_stride</c>.
     ///     </para>
-    ///     Numbers here are the prototype's defaults (the recommended answers waiting for Krogon), tunable with the command.
+    ///     The prototype command's numbers (8 m in 0.25 s) are its own; the skill's come from the table.
     /// </summary>
     internal static class Thunderstride
     {
@@ -173,10 +179,144 @@ namespace Orlog.Content
             return v.ToString("0.##", CultureInfo.InvariantCulture);
         }
 
+        // ------------------------------------------------------------ the skill
+
+        /// <summary>The dash's strike: set for the skill, null for the movement prototype (no cost, no damage).</summary>
+        internal sealed class Strike
+        {
+            public int Level;
+            public float Lightning;
+            public float Width;
+            public float Push;
+            public float Thrust;
+            public float Pct;
+            public ItemDrop.ItemData Weapon;
+            public readonly HashSet<Character> Hit = new HashSet<Character>();
+        }
+
+        private static Strike s_strike;
+        private static float s_cooldownUntil = float.MinValue;
+        private static float s_cooldownTotal;
+        private static float s_lastRefusal;
+        private static Vector3 s_lastCarried;
+        private static readonly Collider[] s_sweep = new Collider[32];
+        private static int s_hitMask;
+
+        /// <summary>Seconds left on the cooldown, and its whole length (for the slot's sweep).</summary>
+        public static float CooldownLeft => Mathf.Max(0f, s_cooldownUntil - Time.time);
+        public static float CooldownTotal => s_cooldownTotal;
+
+        private static int HitMask => s_hitMask != 0 ? s_hitMask : (s_hitMask = LayerMask.GetMask("character", "character_net", "character_ghost", "hitbox", "character_noenv"));
+
+        private static float Value(SkillTable.Skill skill, int level, string value, float fallback)
+        {
+            var v = SkillBar.ValuesFor(Attributes.ClassOf(Player.m_localPlayer));
+            return v != null && skill != null && v.Has(skill.Id, value) ? v.Get(skill.Id, value, level) : fallback;
+        }
+
+        private static void Refuse(Player player, string text)
+        {
+            if (Time.time - s_lastRefusal > 0.5f)
+            {
+                s_lastRefusal = Time.time;
+                player.Message(MessageHud.MessageType.Center, text);
+            }
+        }
+
+        /// <summary>
+        ///     The skill button with Thunderstride on it (from <see cref="SkillButton" />, each frame it's held): on the press,
+        ///     dash where the camera faces (decision 2: tap, no aiming line). Pays 9 → 28 eitr and a thrust's stamina and starts
+        ///     the 10 s cooldown (decision 7) only when it can move at all.
+        /// </summary>
+        public static void Use(Player player, SkillTable.Skill skill, bool pressed)
+        {
+            if (!pressed || Dashing)
+            {
+                return;
+            }
+            if (CooldownLeft > 0f)
+            {
+                Refuse(player, "Not ready yet");
+                return;
+            }
+            var weapon = player.GetCurrentWeapon();
+            if (weapon == null || weapon.m_shared.m_skillType != Skills.SkillType.Spears || weapon.m_shared.m_attack == null)
+            {
+                Refuse(player, "Needs a spear");
+                return;
+            }
+            if (player.InAttack() || player.IsStaggering() || player.InDodge())
+            {
+                return;
+            }
+            // Ground only (decision 5).
+            if (!player.IsOnGround() || player.IsSwimming())
+            {
+                Refuse(player, "Needs solid ground");
+                return;
+            }
+            int level = SkillBar.LevelOf(player, skill.Id);
+            float eitr = SkillBar.CostOf(player, skill);
+            float stamina = weapon.m_shared.m_attack.m_attackStamina * Value(skill, level, "stamina_pct", 100f) / 100f;
+            if (eitr > 0f && !player.HaveEitr(eitr))
+            {
+                Refuse(player, "Not enough eitr");
+                return;
+            }
+            if (stamina > 0f && !player.HaveStamina(stamina))
+            {
+                player.Message(MessageHud.MessageType.Center, "$msg_staminarequired");
+                return;
+            }
+            float length = Value(skill, level, "length_m", 6f);
+            float speed = Mathf.Max(1f, Value(skill, level, "speed_mps", 32f));
+            Vector3 aim = GameCamera.instance ? GameCamera.instance.transform.forward : player.transform.forward;
+            var probed = Probe(player, aim, length, Extension);
+            if (probed.Plan.EndIndex <= 0)
+            {
+                Refuse(player, "No room to dash");
+                return;
+            }
+
+            // A thrust's damage (the spear's damage, the skill's roll, the thrust's own multiplier), as God's Rebuke's bash.
+            var dmg = weapon.GetDamage();
+            float thrust = (dmg.m_damage + dmg.m_blunt + dmg.m_slash + dmg.m_pierce + dmg.m_fire + dmg.m_frost + dmg.m_lightning + dmg.m_poison + dmg.m_spirit)
+                           * player.GetRandomSkillFactor(Skills.SkillType.Spears) * weapon.m_shared.m_attack.m_damageMultiplier;
+            float pct = Value(skill, level, "weapon_damage_pct", 110f);
+            var strike = new Strike
+            {
+                Level = level,
+                Thrust = thrust,
+                Pct = pct,
+                // All lightning (decision 6).
+                Lightning = ActiveSkillRules.ShareOfShot(thrust, pct, SkillBar.DamageMultiplier()),
+                Width = Value(skill, level, "width_m", 0.75f),
+                // The thrust's own push; no extra effect (decision 6).
+                Push = weapon.m_shared.m_attackForce,
+                Weapon = weapon
+            };
+            if (!Start(player, probed, speed, strike))
+            {
+                return;
+            }
+            player.UseEitr(eitr);
+            player.UseStamina(stamina);
+            s_cooldownTotal = Value(skill, level, "cooldown_s", 10f);
+            s_cooldownUntil = Time.time + s_cooldownTotal;
+            var plan = probed.Plan;
+            Jotunn.Logger.LogInfo($"Orlog: Thunderstride (rank {level}): {eitr:0.##} eitr, {stamina:0.#} stamina; {N(probed.Samples[plan.EndIndex].Distance)} of {N(length)} m " +
+                                  $"at {N(speed)} m/s ({(plan.Stop == StrideStop.Length ? "its length" : "stopped: " + plan.Stop + (plan.Stop == StrideStop.Wall ? " by " + probed.Blocker : ""))}" +
+                                  $"{(plan.MovedOffCreature ? ", moved off a creature" : "")}); {pct:0}% of a thrust {thrust:0.#} = {strike.Lightning:0.#} lightning per enemy; " +
+                                  $"{s_cooldownTotal:0.#} s cooldown.");
+        }
+
         // ------------------------------------------------------------ the dash
 
-        /// <summary>Starts the dash along a probed line's plan. Returns false when it can't move at all.</summary>
-        internal static bool Start(Player player, Probed probed, float seconds)
+        /// <summary>
+        ///     Starts the dash along a probed line's plan at <paramref name="speed" /> m/s, with a strike (the skill) or
+        ///     without (the movement prototype). Returns false when it can't move at all.
+        /// </summary>
+        internal static bool Start(Player player, Probed probed, float speed, Strike strike)
         {
             int end = probed.Plan.EndIndex;
             if (end <= 0 || Dashing)
@@ -189,10 +329,11 @@ namespace Orlog.Content
                 s_points.Add(probed.Points[i]);
             }
             float distance = probed.Samples[end].Distance;
-            float speed = Mathf.Max(1f, Length / Mathf.Max(0.02f, seconds));
-            s_duration = distance / speed;
+            s_duration = distance / Mathf.Max(1f, speed);
             s_started = Time.fixedTime;
             s_player = player;
+            s_strike = strike;
+            s_lastCarried = s_points[0];
             player.transform.rotation = Quaternion.LookRotation(probed.Direction);
             player.SetLookDir(probed.Direction);
             if (player.m_collider)
@@ -201,6 +342,8 @@ namespace Orlog.Content
                 player.m_collider.excludeLayers = s_excludedBefore | GodsRebukeLayers.Characters;
                 s_collisionOff = true;
             }
+            // The look on every game (decisions 8 and 9): the bolt along these points, the player hidden meanwhile.
+            ThunderstrideLook.Send(player, s_points, s_duration);
             return true;
         }
 
@@ -229,11 +372,52 @@ namespace Orlog.Content
             }
         }
 
+        /// <summary>
+        ///     Strikes every enemy within the strike's width of the stretch just travelled, once a dash (decision 6):
+        ///     creatures only, lightning, the thrust's push. A creature run by another player's game takes it through the
+        ///     game's own damage message.
+        /// </summary>
+        private static void Sweep(Player player, Vector3 from, Vector3 to)
+        {
+            var strike = s_strike;
+            if (strike == null)
+            {
+                return;
+            }
+            Vector3 lift = Vector3.up * 0.9f;
+            int n = Physics.OverlapCapsuleNonAlloc(from + lift, to + lift, strike.Width, s_sweep, HitMask, QueryTriggerInteraction.Ignore);
+            Vector3 dir = Vector3.ProjectOnPlane(to - from, Vector3.up);
+            dir = dir.sqrMagnitude > 1e-6f ? dir.normalized : player.transform.forward;
+            for (int k = 0; k < n; k++)
+            {
+                var target = s_sweep[k] ? s_sweep[k].GetComponentInParent<Character>() : null;
+                if (!target || target == player || target.IsPlayer() || target.IsDead() || strike.Hit.Contains(target) || !BaseAI.IsEnemy(player, target))
+                {
+                    continue;
+                }
+                strike.Hit.Add(target);
+                var hit = new HitData();
+                hit.m_damage.m_lightning = strike.Lightning;
+                hit.m_point = target.GetCenterPoint();
+                hit.m_dir = dir;
+                hit.m_pushForce = strike.Push;
+                hit.m_skill = Skills.SkillType.Spears;
+                hit.m_hitType = HitData.HitType.PlayerHit;
+                hit.m_blockable = true;
+                hit.m_dodgeable = true;
+                hit.m_toolTier = strike.Weapon != null ? (short)strike.Weapon.m_shared.m_toolTier : (short)0;
+                hit.SetAttacker(player);
+                target.Damage(hit);
+            }
+        }
+
         /// <summary>Ends the dash where it stands (or at its end) and gives back collisions.</summary>
         private static void Finish(bool atEnd)
         {
             var player = s_player;
+            var strike = s_strike;
             s_player = null;
+            s_strike = null;
             if (!player)
             {
                 s_collisionOff = false;
@@ -244,6 +428,10 @@ namespace Orlog.Content
                 if (atEnd && s_points.Count > 0 && player.m_body)
                 {
                     Vector3 end = s_points[s_points.Count - 1];
+                    if (strike != null)
+                    {
+                        Sweep(player, s_lastCarried, end);
+                    }
                     player.m_body.position = end;
                     player.transform.position = end;
                     player.m_body.velocity = Vector3.zero;
@@ -253,16 +441,28 @@ namespace Orlog.Content
                 {
                     player.m_collider.excludeLayers = s_excludedBefore;
                 }
+                int hits = strike?.Hit.Count ?? 0;
+                if (hits > 0 && strike.Weapon != null)
+                {
+                    // The spear wears once a dash (decision 6), as one thrust that hits; the skill rises as for one.
+                    if (strike.Weapon.m_shared.m_useDurability)
+                    {
+                        strike.Weapon.m_durability = Mathf.Max(0f, strike.Weapon.m_durability - strike.Weapon.m_shared.m_useDurabilityDrain);
+                    }
+                    player.RaiseSkill(Skills.SkillType.Spears, 1f);
+                }
                 Vector3 first = s_points.Count > 0 ? s_points[0] : player.transform.position;
                 Jotunn.Logger.LogInfo($"Orlog: Thunderstride ended {(atEnd ? "at its end" : "early")} after {N(Time.fixedTime - s_started)} s, " +
-                                      $"{N(Vector3.Distance(first, player.transform.position))} m from its start.");
+                                      $"{N(Vector3.Distance(first, player.transform.position))} m from its start" +
+                                      (strike != null ? $"; struck {hits} enem{(hits == 1 ? "y" : "ies")}." : " (prototype, no strike)."));
             });
             s_collisionOff = false;
         }
 
         /// <summary>
-        ///     Carries the dashing local player along the line after the game's own movement each physics step.
-        ///     Game: Humanoid.CustomFixedUpdate (postfix, after Character's own movement, reads and moves only the local player while dashing).
+        ///     Carries the dashing local player along the line after the game's own movement each physics step, and strikes
+        ///     what the stretch passed. Game: Humanoid.CustomFixedUpdate (postfix, after Character's own movement; reads and
+        ///     moves only the local player while dashing).
         /// </summary>
         [HarmonyPatch(typeof(Humanoid), nameof(Humanoid.CustomFixedUpdate))]
         private static class Carry
@@ -283,16 +483,34 @@ namespace Orlog.Content
                         return;
                     }
                     float elapsed = Time.fixedTime - s_started;
-                    if (elapsed >= s_duration || elapsed > s_duration + Overrun)
+                    if (elapsed >= s_duration)
                     {
                         Finish(true);
                         return;
                     }
                     Vector3 p = At(s_duration > 0f ? elapsed / s_duration : 1f);
+                    Sweep(player, s_lastCarried, p);
+                    s_lastCarried = p;
                     player.m_body.position = p;
                     player.m_body.velocity = Vector3.zero;
                     player.m_maxAirAltitude = p.y;
                 });
+            }
+        }
+
+        /// <summary>
+        ///     Untouchable during the dash (decision 4): the game's own dodge rule, so every hit a dodge roll avoids misses.
+        ///     Game: Player.IsDodgeInvincible (postfix, only the local player while dashing).
+        /// </summary>
+        [HarmonyPatch(typeof(Player), nameof(Player.IsDodgeInvincible))]
+        private static class Untouchable
+        {
+            private static void Postfix(Player __instance, ref bool __result)
+            {
+                if (!__result && s_player && __instance == s_player)
+                {
+                    __result = true;
+                }
             }
         }
 
@@ -344,7 +562,7 @@ namespace Orlog.Content
                 string report = $"Thunderstride {(show ? "line" : "dash")}: {N(Length)} m in {N(Seconds)} s (step {N(StepAllowance)} m, extension {N(Extension)} m): " +
                                 $"{N(went)} m, {why}{(plan.MovedOffCreature ? ", moved off a creature" : "")}; " +
                                 $"height {N(probed.Points[0].y)} -> {N(probed.Points[plan.EndIndex].y)}.";
-                if (!show && !Start(player, probed, Seconds))
+                if (!show && !Start(player, probed, Length / Mathf.Max(0.02f, Seconds), null))
                 {
                     report += " No room to move.";
                 }

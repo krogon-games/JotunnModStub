@@ -4,7 +4,7 @@
 
 ## Stage
 
-*Building* (Krogon answered T1–T10 on 2026-12-05, decisions 2-11).
+*Waiting for Krogon's playtest* (the skill built from decisions 2-11; movement steps `st-*` and skill steps `ts-*`).
 
 ## Purpose
 
@@ -16,9 +16,10 @@ Nothing confirmed in game yet.
 
 ## Half-done and known issues
 
-- **Movement prototype built, untested** (`orlog_stride`, `FEATURES.md` → Thunderstride): it dashes along the ground through creatures and players, stops before solid things, steep slopes, cliff edges, no ground and deep water, and never ends inside a creature. Pure rules in `Orlog/Rules/StridePath.cs`, 13 tests. Its numbers are the recommended answers to T2 (8 m in 0.25 s, 0.75 m either side), not decisions.
-- The new patch (`Humanoid.CustomFixedUpdate` postfix) isn't checked against the group's other mods' code (installing the decompiler was refused in this session).
-- Not built yet: the skill on the skill button, damage, cost, untouchability, the look, icon. They wait for the answers.
+- **Thunderstride built, untested** (`FEATURES.md` → Thunderstride): a tap of the skill button with a spear dashes 6 → 12 m where the camera faces, untouchable, through creatures; stops at walls, steep ground, cliff edges and deep water, never ends inside a creature; every enemy within 0.75 m of the path struck once for 110% → 225% of a thrust as lightning; 9 → 28 eitr, a thrust's stamina, 10 s cooldown; the spear wears once per dash that hits; you vanish into a bolt and reappear in a lightning burst, sent to every player. New icon. Pure path rules in `Orlog/Rules/StridePath.cs` and the table numbers tested (16 tests).
+- Claude's choices inside the decisions (to confirm in the play-test): the speed stays 32 m/s, so a 12 m dash takes 0.375 s; the hit band is 0.15–1.65 m above the ground (high flyers aren't struck); the spear wears and the Spears skill rises only when the dash hits something; up to 3 m past the end is looked at to come out past a creature.
+- The three new patches (`Humanoid.CustomFixedUpdate`, `Player.IsDodgeInvincible`, `Game.Start`) aren't checked against the group's other mods' code (installing the decompiler was refused in this session).
+- Not tested with two players: others seeing the bolt and you vanishing, hits on creatures another player's game runs. For the group evening.
 
 ## Decisions
 
@@ -36,24 +37,22 @@ Nothing confirmed in game yet.
 
 ## Playtest
 
-Checklist: `docs/playtests/claude-lucid-dijkstra-5b9f7u.md` (`st-1`…`st-11`, the movement prototype).
+Checklist: `docs/playtests/claude-lucid-dijkstra-5b9f7u.md`: the movement prototype (`st-1`…`st-11`) and the skill (`ts-1`…`ts-14`), both on the phone page. No feedback yet.
 
 ## Open questions for Krogon
 
-The design questions T1–T10 sent 2026-12-05, with recommended answers (★): T1 tap or hold to aim (★ tap, the camera's direction); T2 length and speed (★ 8 m in 0.25 s, hits 0.75 m either side); T3 untouchable during the dash (★ yes, the game's dodge rule); T4 what stops it (★ creatures never, bosses included; buildings, trees, rocks, steep ground, deep water and cliff edges do; ground only); T5 damage (★ 110% → 225% of a thrust per enemy, all lightning, creatures only, no extra effect, spear wears once per dash); T6 cost (★ 9 eitr, D2's Lightning Strike, plus a thrust's stamina, no cooldown); T7 look (★ you vanish, a blue-white bolt and crackling trail, a lightning burst on arrival, for show only, no camera shake); T8 others see the same (★); T9 no special rules in rips or against bosses (★); T10 icon drawn by Claude (★).
+None open; T1–T10 answered (decisions 2-11).
 
 ## Next steps
 
-1. Record Krogon's answers to T1–T10 as decisions.
-2. Krogon play-tests the movement prototype (`st-1`…`st-11`).
-3. Build the skill on the skill button: aim, cost, damage along the line, untouchability.
-4. The look (bolt, trail, arrival burst, others' view) and the icon.
-5. Check the new patch in the group's mods' code.
+1. Krogon play-tests `st-*` and `ts-*`; fix what he reports.
+2. Check the three new patches in the group's mods' code.
+3. After his final play-test: `/handoff`, then a PR into `master`; add a two-player step for the group evening (`PLAYTEST.md` → Session 2, 2j).
 
 ## Checks
 
-Not run yet (`/handoff` runs them). Build and `dotnet test` passed in the session (2026-12-05).
+Not run yet (`/handoff` runs them). Build (Orlog, CraftingOverhaul) and `dotnet test` (863 passed) passed in the session (2026-12-05).
 
 ## Merge notes
 
-Not ready: the skill isn't built or play-tested. Gameplay changed: version bump needed at merge (Orlog). Shares `FEATURES.md` and `docs/mod-compatibility.md` with other branches (added to, nothing rewritten).
+Not ready: the skill isn't built or play-tested. Gameplay changed: version bump needed at merge (Orlog: the skill and tables; CraftingOverhaul: the new icon). Shares `FEATURES.md`, `docs/mod-compatibility.md`, `docs/CURRENT_STATE.md`, `docs/GAME_DESIGN.md`, `docs/class-design.md`, `docs/PLAYTEST.md` and `docs/images/skill_icons_preview.png` with other branches (added to, nothing rewritten).

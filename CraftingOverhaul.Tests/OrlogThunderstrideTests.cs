@@ -1,3 +1,6 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
 using Orlog.Rules;
 using Xunit;
 
@@ -193,6 +196,49 @@ namespace CraftingOverhaul.Tests
             var plan = Plan(s, 16);
             Assert.Equal(16, plan.EndIndex);
             Assert.Equal(StrideStop.Length, plan.Stop);
+        }
+
+        private static SkillValueTable Values()
+        {
+            string dir = AppContext.BaseDirectory;
+            while (dir != null && !File.Exists(Path.Combine(dir, "Orlog", "Data", "amazon_skill_values.csv")))
+            {
+                dir = Path.GetDirectoryName(dir);
+            }
+            Assert.NotNull(dir);
+            var errors = new List<string>();
+            var t = SkillValueTable.Parse(File.ReadAllText(Path.Combine(dir, "Orlog", "Data", "amazon_skill_values.csv")), "amazon_skill_values.csv", errors);
+            Assert.True(errors.Count == 0, string.Join("\n", errors));
+            return t;
+        }
+
+        [Fact]
+        public void ThunderstrideHasKrogonsNumbers()
+        {
+            var v = Values();
+            // Decision 7: "9 eitr + 1 per level", "10 sec cooldown"; a thrust's stamina.
+            Assert.Equal(9f, v.Get("Thunderstride", "mana_cost", 1));
+            Assert.Equal(28f, v.Get("Thunderstride", "mana_cost", 20));
+            Assert.Equal(10f, v.Get("Thunderstride", "cooldown_s", 5));
+            Assert.Equal(100f, v.Get("Thunderstride", "stamina_pct", 5));
+            // Decision 6: Odin's Dance's 110% -> 225% of a thrust.
+            Assert.Equal(110f, v.Get("Thunderstride", "weapon_damage_pct", 1));
+            Assert.Equal(225f, v.Get("Thunderstride", "weapon_damage_pct", 20));
+            // Decision 3: the length grows with level, 6 m -> 12 m; Wind Lance's 0.75 m either side.
+            Assert.Equal(6f, v.Get("Thunderstride", "length_m", 1));
+            Assert.Equal(12f, v.Get("Thunderstride", "length_m", 20));
+            Assert.Equal(0.75f, v.Get("Thunderstride", "width_m", 20));
+            Assert.Equal(32f, v.Get("Thunderstride", "speed_mps", 1));
+            Assert.NotNull(ActiveSkillRules.Describe("Thunderstride", v, 1, 1f, 0f));
+        }
+
+        [Fact]
+        public void TheSkillIsKnownByItsId()
+        {
+            Assert.True(ActiveSkillRules.IsThunderstride("Thunderstride"));
+            Assert.False(ActiveSkillRules.Thrusts("Thunderstride"));
+            Assert.False(ActiveSkillRules.Throws("Thunderstride"));
+            Assert.False(ActiveSkillRules.IsThunderstride("LightningStrike"));
         }
 
         [Fact]

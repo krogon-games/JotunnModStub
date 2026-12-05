@@ -110,6 +110,11 @@ namespace Orlog.Content
                     {
                         attack = attackHold = secondaryAttack = secondaryAttackHold = block = blockHold = run = false;
                     }
+                    // Mid-dash in Thunderstride: nothing else starts until it ends.
+                    if (Thunderstride.Dashing)
+                    {
+                        attack = attackHold = secondaryAttack = secondaryAttackHold = block = blockHold = run = false;
+                    }
                 }
                 catch (System.Exception ex)
                 {
@@ -260,6 +265,15 @@ namespace Orlog.Content
                     attack = false;
                     attackHold = false;
                     GodsRebuke.Hold(player, skill, pressed);
+                    return;
+                }
+                if (ActiveSkillRules.IsThunderstride(skill.Id))
+                {
+                    // Thunderstride: no attack; a tap dashes (Thunderstride, decision 2).
+                    s_pending = null;
+                    attack = false;
+                    attackHold = false;
+                    Thunderstride.Use(player, skill, pressed);
                     return;
                 }
                 if (ActiveSkillRules.Throws(skill.Id))

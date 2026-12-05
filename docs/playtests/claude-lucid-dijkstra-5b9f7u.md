@@ -21,3 +21,28 @@ Only the movement: no damage, no look, no skill button yet. The question is whet
 11. [ ] `st-11` After a few dashes, walk into a creature normally → you bump into it again as usual (collisions come back).
 
 ### Your feedback
+
+## Round: Thunderstride, the skill (2026-12-05)
+
+Built from your answers (decisions 2-11). The movement steps above (`st-*`) still apply: `orlog_stride` now also shows the bolt, but costs nothing and hits nothing.
+
+**Build:** the build stamp from the log (`Orlog 0.14.0 loaded (build: claude/lucid-dijkstra-5b9f7u …)`), and CraftingOverhaul from the same build (the new icon)
+**Setup:** single player, `devcommands`, `orlog_class Amazon`, `orlog_level 20`, `orlog_skill Thunderstride 1`, put Thunderstride on a slot, a spear in hand. `god` off unless a step says otherwise.
+
+### Checklist
+1. [ ] `ts-1` The skills panel: Thunderstride sits where Lightning Strike was, with its new icon (a spear riding a zig-zag bolt) and a text that matches what it does.
+2. [ ] `ts-2` Tap right click on open ground → you vanish, a blue-white bolt streaks 6 m along the ground where the camera faces with a crackling trail that fades, and you reappear in a lightning burst with thunder. No camera shake.
+3. [ ] `ts-3` Eitr drops by 9 and stamina by about one thrust's worth; the slot shows a 10 s cooldown; tapping again during it says "Not ready yet".
+4. [ ] `ts-4` `orlog_skill Thunderstride 20` → the dash is 12 m and costs 28 eitr.
+5. [ ] `ts-5` `spawn TrainingDummy` twice, in a line a few metres apart; dash through both → each takes one hit of lightning (blue numbers). The console line `Thunderstride (rank …)` shows the damage per enemy.
+6. [ ] `ts-6` `spawn Greyling 5`, dash through the group → every greyling on your path is hit once, ones further than about an arm's length to the side aren't. Turn and dash back through them: hit again.
+7. [ ] `ts-7` Let a few greydwarfs attack you (`spawn Greydwarf 4`) and dash through them while they swing → no damage while dashing (hits can land again once you've arrived).
+8. [ ] `ts-8` A boss (`spawn Eikthyr`, `god` on): dash through him → you pass through and come out the far side, and he takes full damage.
+9. [ ] `ts-9` Stand facing a wall up close and tap → "No room to dash", and no eitr is paid. Dash at a wall, a cliff and deep water from further away → you stop before them, as in `st-4`…`st-7`.
+10. [ ] `ts-10` Tap while jumping or swimming → "Needs solid ground". Mid-attack → nothing happens.
+11. [ ] `ts-11` A dash that hits wears the spear a little (one thrust's worth); a dash through empty air doesn't.
+12. [ ] `ts-12` Without a spear (bow or axe in hand) → it doesn't work, as other spear skills.
+13. [ ] `ts-13` How it plays: dash through a pack and turn back. Does it change the fight the way you wanted? Length, speed, damage, cooldown, look: anything to change?
+14. [ ] `ts-14` No red errors in the console (F5) during any of this.
+
+### Your feedback
