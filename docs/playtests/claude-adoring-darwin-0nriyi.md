@@ -137,3 +137,9 @@ Send `BepInEx/LogOutput.log` afterwards.
 **Phone page:** `gr-11`.
 
 1. [ ] (`gr-11`) Braced, look at the shield from a few angles → the gold glow is **steady** (no flicker) and thicker, with **sparks** drifting up; more sparks as you take hits. `orlog_shockwave` → the shockwave now reaches about 6 m, twice as thick.
+
+### Your last look (2026-12-05, phone page, video and log)
+- `gr-11`: passed, "still flickers, but overall looks much better. shockwave looks much better too." The log: braced, released and timed out at 10 s as it should, no errors.
+- The likely cause of the flicker: the shield carries its model at several levels of detail (the game draws one); the glow copied all of them, and the copies overlapped. Now it copies only the close-up model the game draws.
+
+1. [ ] (`gr-12`) Braced, look at the shield from a few angles and distances → no flicker.

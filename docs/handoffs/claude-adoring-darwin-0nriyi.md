@@ -4,7 +4,7 @@
 
 ## Stage
 
-Odin's Dance done (look approved, decision 24; 10% a held turn, decision 25). God's Rebuke built (2026-12-05), with the bash on `mace_secondary` (decision 26). Krogon's God's Rebuke play-test (2026-12-05): `gr-1`-`gr-10` all passed, the synced bash "looks good". Waiting for his look at the bigger shockwave and the steadier glow with sparks (decisions 30, 31), then `/handoff`.
+Odin's Dance done (look approved, decision 24; 10% a held turn, decision 25). God's Rebuke built (2026-12-05), with the bash on `mace_secondary` (decision 26). Krogon's God's Rebuke play-test (2026-12-05): `gr-1`-`gr-10` all passed, the synced bash "looks good". The bigger shockwave and the glow with sparks passed (`gr-11`) but the glow still flickered; fixed (decision 32), waiting for `gr-12`, then `/handoff`.
 
 ## Purpose
 
@@ -52,6 +52,7 @@ Nothing yet.
 29. **2026-12-05: the bash's damage and shockwave land with the swing** ("the animation and damage are not synched. the damage from the shockwave/shield blast comes out way too early"). Claude's fix: the bash's animation starts when the bar fills, and its hits and shockwave wait for the animation's own hit moment (the game's animation event, as a real mace swing deals its damage), or 1.5 s if none comes.
 30. **2026-12-05 (`gr-10`): the shockwave drawn twice as big** ("Too small. scale both shockwaves and double them in size"): both arcs reach 6 m (the bash's own reach stays 3 m) and are twice as thick.
 31. **2026-12-05: the shield's glow thicker and steadier, with gold sparks** ("the shield glow flickers. not sure what you can do to reduce flicker. maybe make it more thick and consistent? maybe add some glow effect to the shield gold effect with light particales coming off it"). Claude's fix: two gold layers grown out from the shield's middle so they sit clear of its surface (the one laid on the surface flickered), the outer one wider and fainter; small soft gold sparks drift up off the shield while braced, more as the bash charges, and puff out on each guarded hit and the bash.
+32. **2026-12-05 (`gr-11`): the glow and the shockwave "look much better", the glow "still flickers".** Claude's fix: the gold layers copy only the shield's close-up model (the item carries several levels of detail and the game draws one; copies of each overlapped).
 
 ## Playtest
 

@@ -203,6 +203,21 @@ namespace Orlog.Content
             {
                 return;
             }
+            // Only the shield's close-up model (an item can carry the same model at several levels of detail, of which the
+            // game draws one: a gold copy of each overlapped the others and flickered; Krogon, 2026-12-05, gr-11).
+            var drawn = new System.Collections.Generic.HashSet<Renderer>();
+            var lod = item.GetComponentInChildren<LODGroup>();
+            var lods = lod ? lod.GetLODs() : null;
+            if (lods != null && lods.Length > 0)
+            {
+                foreach (var r in lods[0].renderers)
+                {
+                    if (r)
+                    {
+                        drawn.Add(r);
+                    }
+                }
+            }
             for (int layer = 0; layer < LayerScale.Length; layer++)
             {
                 if (!m_layerMaterials[layer])
@@ -212,7 +227,8 @@ namespace Orlog.Content
                 foreach (var filter in item.GetComponentsInChildren<MeshFilter>())
                 {
                     var source = filter.GetComponent<MeshRenderer>();
-                    if (!source || !filter.sharedMesh || filter.gameObject.name.StartsWith("Orlog_"))
+                    if (!source || !source.enabled || !filter.gameObject.activeInHierarchy || !filter.sharedMesh || filter.gameObject.name.StartsWith("Orlog_") ||
+                        (drawn.Count > 0 && !drawn.Contains(source)))
                     {
                         continue;
                     }
