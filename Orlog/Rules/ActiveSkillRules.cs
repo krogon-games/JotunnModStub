@@ -543,21 +543,6 @@ namespace Orlog.Rules
         public const float DanceSpinRampFrom = 0.3f;
         public const float DanceSpinRampSeconds = 0.2f;
 
-        /// <summary>
-        ///     The share of the spin's damage each held turn deals, and of a wear it costs (Krogon, 2026-12-05: the held spin
-        ///     "does way too much damage now and wears the durability super fast. Dont change how often it does damage, change
-        ///     the damage multiplier"): a held turn of <paramref name="turnSeconds" /> deals and wears as much as that share of
-        ///     one whole spin attack (the clip, <paramref name="clipSeconds" /> at speed 1, playing at
-        ///     <paramref name="animSpeed" />), so holding the dance does the same damage and wear per second as spinning
-        ///     again and again would. At most 1 (a slow held turn never deals more than a spin).
-        /// </summary>
-        public static float HeldTurnShare(float turnSeconds, float clipSeconds, float animSpeed)
-        {
-            float spin = Math.Max(0.01f, clipSeconds) / Math.Max(0.01f, animSpeed);
-            float share = Math.Max(0f, turnSeconds) / spin;
-            return Math.Max(0.01f, Math.Min(1f, share));
-        }
-
         /// <summary>How many whole turns (360°) the spin completed going from <paramref name="before" /> to <paramref name="after" /> degrees.</summary>
         public static int WholeTurns(float before, float after)
         {

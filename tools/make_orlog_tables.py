@@ -242,6 +242,9 @@ NEW_SKILLS = {
         # Channelled like Whirlwind (play-test proto-2, decisions 19-21 of the same handoff): walking with W A S D at
         # "65% of normal speed" while it spins; each full turn costs the eitr and stamina above.
         ("move_pct", "%", ("flat", 65, "2026-12-04")),
+        # Each held turn's share of the spin's damage and wear (the held spin turns four times a second; play-test
+        # dance-6, decision 25 of the same handoff: "Set to orlog_dancedamage 10").
+        ("held_turn_pct", "%", ("flat", 10, "2026-12-05")),
     ]),
     # God's Rebuke (Krogon's design, 2026-11-29, docs/class-design.md 5b; it replaces Charged Strike): hold to brace for
     # up to "5 s"; hits inside "240" degrees of the locked facing lose "50%" of their physical damage; walking at "65%";

@@ -4,7 +4,7 @@
 
 ## Stage
 
-Odin's Dance's look approved (decision 24); waiting for Krogon's check of its lower per-turn damage and wear (`dance-6`) and his pick of a game animation for the bash (`bash-3`). Then God's Rebuke gets built.
+Odin's Dance done (look approved, decision 24; 10% a held turn, decision 25). Waiting for Krogon's pick of a game animation for the bash (`bash-4`, `orlog_bashtry` cycling a short list). Then God's Rebuke gets built.
 
 ## Purpose
 
@@ -45,10 +45,11 @@ Nothing yet.
 22. **2026-12-04 (play-test `proto-6`): the code-drawn bash swung the wrong way** ("the swing of the shield goes towards the player, instead of out towards enemies"). Claude's fix: the shield arm now swings forward (out from the chest) instead of across the body; still tunable with `orlog_bashpose`.
 23. **2026-12-05 (re-test `bash-2`: the code-drawn bash "looks terrible either way"): the bash uses one of the game's own animations.** Asked: try game animations (recommended), an arm-only shove, a burst with no motion, or a custom Unity animation later. Answer: **"Try game animations"**. Krogon screens candidates with `orlog_anims` and `orlog_bashpose <animation>`; the code-drawn `RebukeBash` stays only as a fallback until one is picked.
 24. **2026-12-05 (`dance-5`, video and log): keep the held spin as it is; lower its damage per hit, not its frequency.** "i actually really like the animation this way, whatever you did. BUT, it does way too much damage now and wears the durability super fast. Dont change how often it does damage, change the damage multiplier". The held spin ran at 1440° a second (four turns a second, the safety cap: the clip's measured speed was higher). Claude's rule: each held turn deals and wears its share of one spin attack by time (0.25 s turn ÷ 0.445 s spin = 56%), so holding does the damage and wear per second of spinning again and again; the wear adds up and the spear wears once per whole spin's worth. Tunable with `orlog_dancedamage`.
+25. **2026-12-05 (`dance-6`): each held turn deals 10% of a spin's damage.** "Set to orlog_dancedamage 10" (pass). The default share by time (56%) was still too strong; each held turn now deals, and wears, 10% of a spin (table `held_turn_pct`), so the spear wears once per ten held turns.
 
 ## Playtest
 
-Prototype steps `proto-1` … `proto-7` passed except the bash (2026-12-04). Re-test `dance-2`…`dance-4` passed (2026-12-05); `dance-1` (smoothness) and `bash-2` failed, with videos. Third try: `dance-5` (the held pose turned by code) and `bash-3` (screening the game's animations). Steps in `docs/playtests/claude-adoring-darwin-0nriyi.md` and on the phone page.
+Prototype steps `proto-1` … `proto-7` passed except the bash (2026-12-04). Re-test `dance-2`…`dance-4` passed (2026-12-05); `dance-1` (smoothness) and `bash-2` failed, with videos. Third try: `dance-5` passed (the held pose turned by code); `dance-6` passed at 10% a held turn (2026-12-05). `bash-3` (the whole list of 110 animations) was too much; `bash-4` cycles a short list with `orlog_bashtry`. Steps in `docs/playtests/claude-adoring-darwin-0nriyi.md` and on the phone page.
 
 ## Open questions for Krogon
 
@@ -56,7 +57,7 @@ Prototype steps `proto-1` … `proto-7` passed except the bash (2026-12-04). Re-
 
 ## Next steps
 
-1. Krogon plays `dance-6` and `bash-3`; set the dance's per-turn damage and the bash's animation from his answers.
+1. Krogon picks the bash's animation with `orlog_bashtry` (`bash-4`).
 2. Build God's Rebuke (stance, guard, bar, bash, look, cooldown) with the prototype's results and the logged numbers.
 3. Full checklist for both skills.
 

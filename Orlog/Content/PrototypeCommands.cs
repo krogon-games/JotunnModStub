@@ -25,6 +25,7 @@ namespace Orlog.Content
             CommandManager.Instance.AddConsoleCommand(new DanceAnimCommand());
             CommandManager.Instance.AddConsoleCommand(new DanceSpinCommand());
             CommandManager.Instance.AddConsoleCommand(new AnimListCommand());
+            CommandManager.Instance.AddConsoleCommand(new BashTryCommand());
             CommandManager.Instance.AddConsoleCommand(new DanceHoldCommand());
             CommandManager.Instance.AddConsoleCommand(new DanceDamageCommand());
         }
@@ -164,7 +165,7 @@ namespace Orlog.Content
 
         // ------------------------------------------------------------ orlog_bashpose
 
-        private sealed class BashPoseCommand : ConsoleCommand
+        internal sealed class BashPoseCommand : ConsoleCommand
         {
             public override string Name => "orlog_bashpose";
             public override string Help => "Orlog: try God's Rebuke's shield bash on your character: orlog_bashpose <game animation> (from orlog_anims, after the block pose), " +
@@ -197,7 +198,7 @@ namespace Orlog.Content
             }
 
             /// <summary>The block pose for a moment, then a game animation as the bash.</summary>
-            private static IEnumerator ShowAnim(Player player, string trigger)
+            internal static IEnumerator ShowAnim(Player player, string trigger)
             {
                 player.m_zanim.SetBool("blocking", true);
                 yield return new WaitForSeconds(0.5f);
@@ -296,6 +297,61 @@ namespace Orlog.Content
                 Jotunn.Logger.LogInfo($"Orlog: attack animation '{pair.Key}' (e.g. {string.Join(", ", pair.Value)}).");
             }
             DanceSpinCommand.Tell($"{uses.Count} weapon attack animation(s) written to the log (which weapon uses which).");
+        }
+    }
+
+    /// <summary>
+    ///     orlog_bashtry: plays the next likely shield-bash animation after the block pose, one per use, so God's Rebuke's
+    ///     bash can be picked without reading the whole list (Krogon, 2026-12-05: "theres 110 animations listed. you cant be
+    ///     serious to expect me to go through all those"). The candidates are the animator's triggers whose names suggest a
+    ///     short shove or strike: secondary attacks, unarmed, punches, kicks, shields, bashes, stabs. Session only.
+    /// </summary>
+    internal sealed class BashTryCommand : ConsoleCommand
+    {
+        private static readonly string[] Words = { "unarmed", "punch", "kick", "shield", "bash", "shove", "push", "secondary", "stab" };
+        private static System.Collections.Generic.List<string> s_candidates;
+        private static int s_next;
+
+        public override string Name => "orlog_bashtry";
+        public override string Help => "Orlog: try the next likely shield-bash animation (orlog_bashtry; orlog_bashtry 3 replays the 3rd; orlog_bashtry list). This session only";
+        public override bool IsCheat => true;
+
+        public override void Run(string[] args)
+        {
+            var player = Player.m_localPlayer;
+            if (!player || !player.m_animator)
+            {
+                return;
+            }
+            if (s_candidates == null)
+            {
+                s_candidates = player.m_animator.parameters
+                    .Where(p => p.type == AnimatorControllerParameterType.Trigger && Words.Any(w => p.name.ToLowerInvariant().Contains(w)))
+                    .Select(p => p.name)
+                    .OrderBy(n => System.Array.FindIndex(Words, w => n.ToLowerInvariant().Contains(w)))
+                    .ThenBy(n => n)
+                    .ToList();
+            }
+            if (s_candidates.Count == 0)
+            {
+                DanceSpinCommand.Tell("No likely shield-bash animations found.");
+                return;
+            }
+            if (args.Length > 0 && args[0] == "list")
+            {
+                DanceSpinCommand.Tell($"{s_candidates.Count} candidates: " + string.Join(", ", s_candidates.Select((n, i) => (i + 1) + " " + n)));
+                return;
+            }
+            int index = s_next;
+            if (args.Length > 0 && int.TryParse(args[0], out int n1) && n1 >= 1 && n1 <= s_candidates.Count)
+            {
+                index = n1 - 1;
+            }
+            index %= s_candidates.Count;
+            s_next = index + 1;
+            string trigger = s_candidates[index];
+            player.StartCoroutine(PrototypeCommands.BashPoseCommand.ShowAnim(player, trigger));
+            DanceSpinCommand.Tell($"Bash {index + 1} of {s_candidates.Count}: {trigger}. Again: orlog_bashtry {index + 1}; next: orlog_bashtry.");
         }
     }
 

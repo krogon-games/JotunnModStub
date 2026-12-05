@@ -40,7 +40,7 @@ namespace Orlog.Content
         /// <summary>Session only (<c>orlog_dancehold</c>): how far past the hit (share of the clip) the held pose is.</summary>
         public static float HoldAfterHit = 0.01f;
 
-        /// <summary>Session only (<c>orlog_dancedamage</c>): each held turn's share of the spin's damage, percent; 0 = <see cref="ActiveSkillRules.HeldTurnShare" />.</summary>
+        /// <summary>Session only (<c>orlog_dancedamage</c>): each held turn's share of the spin's damage and wear, percent; 0 = the table's <c>held_turn_pct</c>.</summary>
         public static float DamageOverride;
 
         /// <summary>Set each frame from the player's network object (<see cref="SpearSkills.Tick" />).</summary>
@@ -285,7 +285,7 @@ namespace Orlog.Content
             float sign = turned ? Mathf.Sign(Sample(to) - Sample(from)) : m_peakSign;
             m_spinDir = sign == 0f ? 1f : sign;
             m_spinRate = SpinOverride > 0f ? SpinOverride : ActiveSkillRules.DanceSpinRate(turned ? to - from : -1f, m_peakRate, clipSeconds, animSpeed);
-            m_turnShare = DamageOverride > 0f ? DamageOverride / 100f : ActiveSkillRules.HeldTurnShare(360f / m_spinRate, clipSeconds, animSpeed);
+            m_turnShare = DamageOverride > 0f ? DamageOverride / 100f : HeldTurnShare();
             m_wearDue = 0f;
             m_holdTime = Mathf.Min(m_hitTime + HoldAfterHit, 0.98f);
             m_spin = 0f;
@@ -299,6 +299,22 @@ namespace Orlog.Content
                                       $"; held at {m_holdTime:0.00}, turning {m_spinRate:0} ° a second ({(m_spinDir > 0 ? "clockwise" : "anticlockwise")}); " +
                                       $"each turn deals and wears {m_turnShare * 100f:0}% of a spin.");
             }
+        }
+
+        /// <summary>
+        ///     Each held turn's share of the spin's damage and wear: the table's <c>held_turn_pct</c> (Krogon, 2026-12-05,
+        ///     decision 25: "Set to orlog_dancedamage 10"; the held spin turns four times a second).
+        /// </summary>
+        private float HeldTurnShare()
+        {
+            var player = m_character as Player;
+            var shot = player ? SkillButton.For(player.m_currentAttack) : null;
+            var v = player ? SkillBar.ValuesFor(Attributes.ClassOf(player)) : null;
+            if (shot == null || v == null || !v.Has(shot.Skill.Id, "held_turn_pct"))
+            {
+                return 0.1f;
+            }
+            return Mathf.Clamp(v.Get(shot.Skill.Id, "held_turn_pct", shot.Level) / 100f, 0.01f, 1f);
         }
 
         /// <summary>

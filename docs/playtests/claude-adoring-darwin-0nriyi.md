@@ -84,3 +84,14 @@ Send `BepInEx/LogOutput.log` afterwards (the dance writes its measured speed: "O
 **Phone page:** `dance-6`, plus `bash-3` from the third try.
 
 1. [ ] (`dance-6`) Note a dummy's number from a single spin (tap right click). Then hold the dance on the dummies for a few seconds → each held turn's number is about half of that, still four a second; the spear's durability drops about half as fast as before. Still too strong or too weak? Try `orlog_dancedamage 30` or `orlog_dancedamage 75` (percent of a spin per turn) and note the one you like.
+
+### Your fourth try (2026-12-05, phone page)
+- `dance-5`: passed. `dance-6`: passed, "Set to orlog_dancedamage 10" → each held turn now deals and wears 10% of a spin (decision 25).
+- `bash-3`: "theres 110 animations listed. you cant be serious to expect me to go through all those". Fair: replaced by `orlog_bashtry`, which plays one likely candidate per use (names with unarmed, punch, kick, shield, bash, secondary, stab).
+- Odin's Dance is done for this round. The phone page's finished steps were taken off.
+
+## Fifth try: pick the bash (2026-12-05)
+
+**Phone page:** `bash-4`.
+
+1. [ ] (`bash-4`) Shield equipped, third person, side view. Type `orlog_bashtry` → the block pose, then a candidate animation, and the console names it ("Bash 1 of N: …"). Type `orlog_bashtry` again for the next; `orlog_bashtry 3` replays the 3rd. Note the number and name of the one that reads best as a shield bash, or "none".

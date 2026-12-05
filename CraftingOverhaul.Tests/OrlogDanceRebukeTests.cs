@@ -102,16 +102,6 @@ namespace CraftingOverhaul.Tests
         }
 
         [Fact]
-        public void AHeldTurnDealsItsShareOfASpin()
-        {
-            // Krogon's log, 2026-12-05: the spin's clip 0.98 s at speed 2.2 (0.445 s a spin); held turns at 1440 degrees a
-            // second (0.25 s a turn): each turn deals and wears 0.56 of a spin.
-            Assert.Equal(0.561f, ActiveSkillRules.HeldTurnShare(0.25f, 0.98f, 2.2f), 3);
-            // A held turn slower than a spin never deals more than a spin.
-            Assert.Equal(1f, ActiveSkillRules.HeldTurnShare(2f, 0.98f, 2.2f), 3);
-        }
-
-        [Fact]
         public void WholeTurnsCountEach360Degrees()
         {
             Assert.Equal(0, ActiveSkillRules.WholeTurns(0f, 359f));
