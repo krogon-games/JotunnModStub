@@ -4,7 +4,7 @@
 
 ## Stage
 
-Odin's Dance done (look approved, decision 24; 10% a held turn, decision 25). Waiting for Krogon's pick of a game animation for the bash (`bash-4`, `orlog_bashtry` cycling a short list). Then God's Rebuke gets built.
+Odin's Dance done (look approved, decision 24; 10% a held turn, decision 25). Bash picked: `orlog_bashtry` candidate 16 (decision 26); waiting for its animation name. Then God's Rebuke gets built.
 
 ## Purpose
 
@@ -46,6 +46,7 @@ Nothing yet.
 23. **2026-12-05 (re-test `bash-2`: the code-drawn bash "looks terrible either way"): the bash uses one of the game's own animations.** Asked: try game animations (recommended), an arm-only shove, a burst with no motion, or a custom Unity animation later. Answer: **"Try game animations"**. Krogon screens candidates with `orlog_anims` and `orlog_bashpose <animation>`; the code-drawn `RebukeBash` stays only as a fallback until one is picked.
 24. **2026-12-05 (`dance-5`, video and log): keep the held spin as it is; lower its damage per hit, not its frequency.** "i actually really like the animation this way, whatever you did. BUT, it does way too much damage now and wears the durability super fast. Dont change how often it does damage, change the damage multiplier". The held spin ran at 1440° a second (four turns a second, the safety cap: the clip's measured speed was higher). Claude's rule: each held turn deals and wears its share of one spin attack by time (0.25 s turn ÷ 0.445 s spin = 56%), so holding does the damage and wear per second of spinning again and again; the wear adds up and the spear wears once per whole spin's worth. Tunable with `orlog_dancedamage`.
 25. **2026-12-05 (`dance-6`): each held turn deals 10% of a spin's damage.** "Set to orlog_dancedamage 10" (pass). The default share by time (56%) was still too strong; each held turn now deals, and wears, 10% of a spin (table `held_turn_pct`), so the spear wears once per ten held turns.
+26. **2026-12-05 (`bash-4`): the bash plays `orlog_bashtry` candidate 16.** His notes: "13 dual axes secondary looks decent", "15 knives secondary maybe", "16 looks good too", "19 might work if you put the animation on the shield arm and reverse the motion instead" (not possible: the game's animations can't be mirrored to the other arm without a new animation). Asked 13, 15 or 16: **"16"**. Its animation name is still to be read from the console (`orlog_bashtry 16`).
 
 ## Playtest
 

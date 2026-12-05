@@ -95,3 +95,6 @@ Send `BepInEx/LogOutput.log` afterwards (the dance writes its measured speed: "O
 **Phone page:** `bash-4`.
 
 1. [ ] (`bash-4`) Shield equipped, third person, side view. Type `orlog_bashtry` → the block pose, then a candidate animation, and the console names it ("Bash 1 of N: …"). Type `orlog_bashtry` again for the next; `orlog_bashtry 3` replays the 3rd. Note the number and name of the one that reads best as a shield bash, or "none".
+
+### Your fifth try (2026-12-05, phone page)
+- `bash-4`: "orlog_bashtry 13 dual axes secondary looks decent / orlog_bashtry 15 knives secondary maybe / orlog_bashtry 16 looks good too. / orlog_bashtry 19 might work if you put the animation on the shield arm and reverse the motion instead." Picked: 16 (decision 26). Its name is needed (the console line "Bash 16 of N: …").
