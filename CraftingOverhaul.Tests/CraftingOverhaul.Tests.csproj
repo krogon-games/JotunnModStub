@@ -82,6 +82,7 @@
     <Compile Include="..\Orlog\Rules\RebukeStance.cs" Link="Linked\Orlog\RebukeStance.cs" />
     <Compile Include="..\Orlog\Rules\StridePath.cs" Link="Linked\Orlog\StridePath.cs" />
     <Compile Include="..\Orlog\Rules\WindSwirlRules.cs" Link="Linked\Orlog\WindSwirlRules.cs" />
+    <Compile Include="..\Orlog\Rules\ValkyrieRules.cs" Link="Linked\Orlog\ValkyrieRules.cs" />
   </ItemGroup>
 
   <ItemGroup>

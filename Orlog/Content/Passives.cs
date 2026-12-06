@@ -145,7 +145,14 @@ namespace Orlog.Content
                     if (player && attacker == player && !__instance.IsPlayer() &&
                         (hit.m_hitType == HitData.HitType.PlayerHit || hit.m_hitType == HitData.HitType.Burning || hit.m_hitType == HitData.HitType.Poisoned))
                     {
-                        OwnHit(player, __instance, hit);
+                        OwnHit(player, __instance, hit, true);
+                    }
+                    // The local player's Valkyrie: her owner's Critical Strike (Krogon, 2026-12-06, decision 8, as Diablo 2's
+                    // Valkyrie takes the Amazon's), not Penetrate.
+                    else if (player && attacker is ValkyrieCharacter valkyrie && valkyrie.IsLocalPlayers() && !__instance.IsPlayer() &&
+                             hit.m_hitType == HitData.HitType.EnemyHit)
+                    {
+                        OwnHit(player, __instance, hit, false);
                     }
                     else if (attacker && !attacker.IsPlayer() && __instance.IsPlayer() && hit.m_radius <= 0f && IsAreaOrBreath(attacker))
                     {
@@ -155,7 +162,7 @@ namespace Orlog.Content
             }
 
             /// <summary>Critical Strike and Penetrate on a hit the local player makes on a creature.</summary>
-            private static void OwnHit(Player player, Character target, HitData hit)
+            private static void OwnHit(Player player, Character target, HitData hit, bool penetrate)
             {
                 var d = hit.m_damage;
                 // God's Rebuke's bash is a sure critical already counted in its damage (Krogon's design, 2026-11-29): no roll.
@@ -167,7 +174,7 @@ namespace Orlog.Content
                     target.m_critHitEffects.Create(hit.m_point, Quaternion.identity, target.transform);
                     Tell("Critical Strike");
                 }
-                if (Roll(Chance(player, "penetrate")))
+                if (penetrate && Roll(Chance(player, "penetrate")))
                 {
                     hit.m_eitrAdd = PassiveRules.Mark(hit.m_eitrAdd);
                     Tell("Penetrate");
@@ -237,7 +244,41 @@ namespace Orlog.Content
                         s_penetrating = hit;
                     }
                 }
-                return Safe.Try("apply Dodge, Avoid and Evade", () => !(__instance == Player.m_localPlayer && Avoided(Player.m_localPlayer, hit)), true);
+                return Safe.Try("apply Dodge, Avoid and Evade", () =>
+                {
+                    var player = Player.m_localPlayer;
+                    if (__instance == player)
+                    {
+                        return !Avoided(player, hit);
+                    }
+                    // The local player's Valkyrie, on their game: her owner's Dodge, Avoid and Evade (decision 8).
+                    if (__instance is ValkyrieCharacter valkyrie && valkyrie.IsLocalPlayers())
+                    {
+                        return !AvoidedByValkyrie(valkyrie, player, hit);
+                    }
+                    return true;
+                }, true);
+            }
+
+            private static bool AvoidedByValkyrie(ValkyrieCharacter valkyrie, Player owner, HitData hit)
+            {
+                if (valkyrie.IsDead())
+                {
+                    return false;
+                }
+                var attacker = hit.GetAttacker();
+                bool creatureHit = hit.m_hitType == HitData.HitType.EnemyHit && attacker && !attacker.IsPlayer();
+                bool moving = valkyrie.GetVelocity().magnitude > 0.5f && !valkyrie.InAttack();
+                var kind = PassiveRules.Which(creatureHit, hit.m_dodgeable, hit.m_radius > 0f, hit.m_ranged, moving, false);
+                if (kind == AvoidKind.None || !Roll(Chance(owner, PassiveRules.Effect(kind))))
+                {
+                    return false;
+                }
+                string word = PassiveRules.Word(kind);
+                DamageText.instance?.ShowText(DamageText.TextType.Normal, hit.m_point == Vector3.zero ? valkyrie.GetTopPoint() : hit.m_point, word);
+                owner.m_dodgeEffects.Create(valkyrie.transform.position, Quaternion.identity, valkyrie.transform);
+                Tell("Valkyrie: " + word);
+                return true;
             }
 
             private static void Finalizer()

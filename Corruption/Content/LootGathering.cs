@@ -655,14 +655,16 @@ namespace Corruption.Content
         {
             private static float Factor(CharacterAnimEvent anim)
             {
-                if (anim.m_character != Player.m_localPlayer || !anim.m_character.InAttack())
+                // The local player, or their Valkyrie with her copy of their weapon and her own Fenrir (ValkyrieLink).
+                var side = anim.m_character ? ValkyrieLink.OwnSide(anim.m_character) : null;
+                if (!side || !side.InAttack())
                 {
                     return 1f;
                 }
                 // Skald's and Fenrir (parry and kill buffs, LootProcs) share the cap with Swift.
                 // A shard's corrupted Swift adds beyond the cap; the buffs stay under it (their value isn't split).
-                var weapon = Player.m_localPlayer.GetCurrentWeapon();
-                float percent = AffixTotals.Capped(Loot.Total(weapon, "attack_speed", false) + LootProcs.BuffAttackSpeedPercent(Player.m_localPlayer),
+                var weapon = side.GetCurrentWeapon();
+                float percent = AffixTotals.Capped(Loot.Total(weapon, "attack_speed", false) + LootProcs.BuffAttackSpeedPercent(side),
                     Loot.Total(weapon, "attack_speed", true), "attack_speed", Loot.Caps);
                 return 1f + percent / 100f;
             }

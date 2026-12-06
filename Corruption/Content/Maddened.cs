@@ -190,7 +190,8 @@ namespace Corruption.Content
                 return new CorruptedTargeting.Side
                 {
                     Player = player,
-                    Tamed = !player && c.IsTamed(),
+                    // Orlog's Valkyrie counts as a tame: corrupted creatures fight her (Krogon, 2026-12-06, decision 5).
+                    Tamed = !player && (c.IsTamed() || ValkyrieLink.Is(c)),
                     Corrupted = !player && (IsMaddened(c) || c.IsBoss() && CorruptedBosses.IsCorrupted(c))
                 };
             }

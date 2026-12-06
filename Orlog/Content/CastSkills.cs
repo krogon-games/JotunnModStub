@@ -50,8 +50,20 @@ namespace Orlog.Content
             return Mathf.RoundToInt(percent * 100f);
         }
 
+        /// <summary>The game's Forsaken-power raise as a cast's gesture, without starting the power.</summary>
+        public static void PlayGesture(Player player)
+        {
+            player.m_zanim.SetTrigger("gpower");
+            s_ourGestureUntil = Time.time + GestureSeconds;
+        }
+
         public static void Cast(Player player, Rules.SkillTable.Skill skill, int level, float cost)
         {
+            if (skill.Id == Rules.ValkyrieRules.SkillId)
+            {
+                ValkyrieSummon.Cast(player, skill, level, cost);
+                return;
+            }
             if (skill.Id != "InnerSight")
             {
                 return;
@@ -67,8 +79,7 @@ namespace Orlog.Content
                 return;
             }
             player.UseEitr(cost);
-            player.m_zanim.SetTrigger("gpower");
-            s_ourGestureUntil = Time.time + GestureSeconds;
+            PlayGesture(player);
             float radius = v.Get(skill.Id, "radius_yards", level) * Rules.ActiveSkillRules.MetresPerYard;
             float seconds = v.Get(skill.Id, "duration_s", level);
             s_inRange.Clear();
@@ -117,7 +128,7 @@ namespace Orlog.Content
                 }
                 s_ourGestureUntil = 0f;
                 __result = false;
-                Jotunn.Logger.LogInfo("Orlog: Inner Sight's gesture didn't trigger the Forsaken power.");
+                Jotunn.Logger.LogInfo("Orlog: a cast's gesture didn't trigger the Forsaken power.");
                 return false;
             }
         }

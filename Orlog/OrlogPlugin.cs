@@ -35,6 +35,8 @@ namespace Orlog
             // The ghost javelins copy each spear's own throw projectile (roadmap C6).
             PrefabManager.OnVanillaPrefabsAvailable += () => Safe.Run("make the ghost javelins", Javelins.Build);
             PrefabManager.OnPrefabsRegistered += () => Safe.Run("make the ghost javelins", Javelins.Build);
+            // The Valkyrie copies the player prefab and the friendly skeleton's brain (roadmap C7).
+            PrefabManager.OnVanillaPrefabsAvailable += () => Safe.Run("make the Valkyrie", ValkyriePrefab.Build);
 
             _harmony = new Harmony(PluginGUID);
             PatchAllSafely();
@@ -59,6 +61,7 @@ namespace Orlog
             Safe.Run("show the spear skills' look", SpearSkills.Tick);
             Safe.Run("keep God's Rebuke", GodsRebuke.Tick);
             Safe.Run("watch Thunderstride", Thunderstride.Tick);
+            Safe.Run("keep the Valkyrie", ValkyrieSummon.Tick);
         }
 
         private void OnDestroy()

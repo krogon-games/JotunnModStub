@@ -44,12 +44,15 @@ namespace Corruption.Content
             return hit != null && (hit.m_hitType == HitData.HitType.Burning || hit.m_hitType == HitData.HitType.Poisoned);
         }
 
-        /// <summary>The item <paramref name="hit" /> comes from, for the local player's own hits.</summary>
-        public static ItemDrop.ItemData For(HitData hit, Player player)
+        /// <summary>
+        ///     The item <paramref name="hit" /> comes from, for the local player's own hits and their Valkyrie's
+        ///     (<see cref="ValkyrieLink" />: her copy of their weapon).
+        /// </summary>
+        public static ItemDrop.ItemData For(HitData hit, Humanoid attacker)
         {
             Source found = null;
             bool tagged = hit != null && Tags.TryGetValue(hit, out found);
-            return Scopes.Resolve(tagged, found?.Item, () => player ? player.GetCurrentWeapon() : null);
+            return Scopes.Resolve(tagged, found?.Item, () => attacker ? attacker.GetCurrentWeapon() : null);
         }
 
         private static ItemDrop.ItemData OwnOrSpawned(object instance, ItemDrop.ItemData own)

@@ -104,7 +104,7 @@ AMAZON = [
         ("Avoid", "v1", "passive", "", "Chance to avoid a projectile while standing or attacking"),
         ("Evade", "v1", "passive", "", "Chance to avoid any hit while moving"),
         ("Decoy", "later", "cast", "", "A tinted, standing copy of you that creatures attack instead"),
-        ("Valkyrie", "later", "cast", "", "A tinted copy of a player character that fights for you"),
+        ("Valkyrie", "v1", "cast", "", "Summon a gold-armoured Valkyrie who fights beside you with a copy of your bow, crossbow or spear, and taunts nearby creatures onto herself"),
         ("Pierce", "v1", "passive", "", "Chance for an arrow or javelin to pass through and hit the next enemy"),
     ]),
     ("Javelin and Spear", [
@@ -280,6 +280,23 @@ NEW_SKILLS = {
         ("speed_mps", "m/s", ("flat", 32, "2026-12-05")),
         ("stamina_pct", "%", ("flat", 100, "2026-12-05")),
         ("cooldown_s", "s", ("flat", 10, "2026-12-05")),
+    ]),
+    # Valkyrie (Krogon, 2026-12-06, docs/handoffs/claude-great-newton-ikhpot.md, decisions 2-14): a gold-armoured copy of
+    # a player character that fights beside you. "make it expensive. 50 eitr and 1 minute cooldown" (decision 11); her
+    # health "100% -> 400%" of yours (Diablo 2's x4 growth, 528 -> 2,200; decision 4); each hit "60% -> 150%" of the
+    # weapon's normal hit (decision 8); her taunt every "15 second[s]" (decision 5), reaching Inner Sight's 18 yards
+    # (16.5 m) and holding 3 s (Dota 2's Berserker's Call, 2 -> 3.2 s), both recommended and waiting for Krogon (F1);
+    # she fights enemies within 20 m of you (decision 6) and comes back to your side past 40 m (decision 10).
+    "Valkyrie": (None, [
+        ("mana_cost", "flat", ("flat", 50, "2026-12-06")),
+        ("cooldown_s", "s", ("flat", 60, "2026-12-06")),
+        ("health_pct", "%", ("line", 100, 400, "2026-12-06")),
+        ("weapon_damage_pct", "%", ("line", 60, 150, "2026-12-06")),
+        ("taunt_every_s", "s", ("flat", 15, "2026-12-06")),
+        ("taunt_radius_m", "m", ("flat", 16.5, "2026-12-06")),
+        ("taunt_s", "s", ("flat", 3, "2026-12-06")),
+        ("engage_m", "m", ("flat", 20, "2026-12-06")),
+        ("follow_m", "m", ("flat", 40, "2026-12-06")),
     ]),
     # Venom Strike is the user's own skill (2026-11-16, docs/handoffs/claude-magical-babbage-slwwpn.md, decisions 10 and 11):
     # "25% at level 1, 100% at 20"; eitr "7, +0.5 per level" = Plague Javelin's mana. A poison cloud 3 m in every

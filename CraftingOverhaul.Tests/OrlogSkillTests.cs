@@ -62,9 +62,10 @@ namespace CraftingOverhaul.Tests
             // and Venom Strike (2026-11-16), Snipe and Shackle Shot (2026-11-18); Inner Sight and
             // the five passives; the five spear skills whose numbers are in (they act with roadmap C6); Pierce and Lightning Fury
             // (2026-11-29); Odin's Dance and God's Rebuke (2026-12-04, replacing Fend and Charged Strike); Thunderstride
-            // (2026-12-05, replacing Lightning Strike).
-            Assert.Equal(25, t.Skills.Count(s => s.Built));
-            Assert.Equal(2, t.Skills.Count(s => s.Status == "later"));
+            // (2026-12-05, replacing Lightning Strike); Valkyrie (2026-12-06). Decoy is the last one left.
+            Assert.Equal(26, t.Skills.Count(s => s.Built));
+            Assert.Equal(1, t.Skills.Count(s => s.Status == "later"));
+            Assert.Equal("v1", t.Find("Valkyrie").Status);
             Assert.Null(t.Find("LightningStrike"));
             Assert.Null(t.Find("Fend"));
             Assert.Null(t.Find("ChargedStrike"));
