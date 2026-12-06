@@ -103,7 +103,7 @@ Chosen by the group (2026-10-30). She fits Valheim well: bows and spears are van
 - Fire, frost, poison and silver (spirit) arrows: their damage and effects for Fire, Cold and Magic Arrow.
 - Status effects `Burning`, `Frost` (slow), `Poison`, `Lightning`, `Immobilized` (speed −1000, 5 s: a freeze) and `Tared` (speed −50%).
 - Staffs that fire several projectiles (`StaffIceShards`), explode (`StaffClusterbomb`) or throw lightning (`StaffLightning`): effects to reuse for Multiple Shot, Exploding Arrow and the lightning javelins.
-- A summon system with a friendly creature (`Skeleton_Friendly`, faction Players) for Decoy and Valkyrie.
+- A summon system with a friendly creature (`Skeleton_Friendly`, faction Players) for Valkyrie (Decoy, which also needed it, was replaced by Sharpshooter on 2026-12-06).
 
 **How her skills are used (proposed):** D2 puts the chosen skill on the right mouse button; Valheim's bow has no secondary attack and the spear throws on its secondary. So:
 - **Bow skills fire on the skill button** (§4): the attack button shoots a normal arrow; the skill button draws and shoots the chosen skill and pays its cost. Example: Multiple Shot chosen, the skill button fans out several arrows for one arrow from the quiver; Magic Arrow works with an empty quiver.
@@ -134,7 +134,7 @@ Chosen by the group (2026-10-30). She fits Valheim well: bows and spears are van
 | | Dodge | Chance to avoid a melee hit while standing or attacking | v1 |
 | | Avoid | Chance to avoid a projectile while standing or attacking | v1 |
 | | Evade | Chance to avoid any hit while moving | v1 |
-| | Decoy | A tinted, standing copy of you that creatures attack instead. **To be replaced or reworked** (Krogon, 2026-12-06: Valkyrie took the taunt) | later |
+| | Sharpshooter | **Replaces Decoy** (Krogon, 2026-12-06, `claude/great-newton-ikhpot`, decision 16; Diablo 3's demon hunter passive). **Built, untested:** critical hit chance builds every second, 4% → 14% by skill level, up to +100%, on top of Critical Strike's (total at most 100%), all the time; the first crit keeps it for 1 s → 2 s, then it starts again from 0; your own hits only, not your Valkyrie's; a buff icon shows it (`FEATURES.md` → Sharpshooter) | v1 |
 | | Valkyrie | A tinted copy of a player character that fights for you. **Agreed and built 2026-12-06 (`claude/great-newton-ikhpot`, decisions 1-14; untested):** a woman in gold armour (Drake Helmet, Bronze plate) with a long braid, glowing pale gold, see-through to other players; a copy of your bow, crossbow or spear with its affixes, each hit 60% → 150% of yours; 100% → 400% of your health, your armour; a red taunt every 15 s (16.5 m, 3 s); follows you, back at your side past 40 m; 10 → 29 eitr, 60 s cooldown (`FEATURES.md` → Valkyrie) | v1 |
 | | Pierce | Chance for an arrow or javelin to pass through and hit the next enemy. **Agreed and built 2026-11-29 (`claude/trusting-tesla-f8nozb`, decisions 2 and 12-14; untested):** Diablo 2's 23% → 85%, rolled at each enemy, full damage; plain hits only (normal shots, Multishot, Strafe, Snipe, Forked Lightning, Gungnir's Throw, Lightning Fury) | v1 |
 | Javelin and Spear | Jab | A fast series of thrusts. **Agreed and built 2026-11-28 (`claude/friendly-feynman-wfriwf`, decisions 2-8; merged untested in PR #108):** hold right click to keep thrusting (**since the play-test of 2026-11-30: short pokes looping around full reach while held**); the spear's own thrust at 2.5× speed (attack-speed bonuses multiply), each 85% → 142% of the thrust (Diablo 2's −15% → +42%), 1 → 3.375 eitr (half of Diablo 2's) and half the thrust's stamina; a faint gold streak | v1 |
@@ -173,7 +173,7 @@ Chosen by the group (2026-10-30). She fits Valheim well: bows and spears are van
 | | Penetrate | Reworked (user, 2026-10-30): chance for a hit to ignore the creature's resistance to its damage type (a resistant or very resistant creature takes normal damage). **Not immunity; Critical Strike's chance curve** (user, 2026-11-11) | reworked |
 | | Pierce | Chance for an arrow or javelin to pass through and hit the next enemy | later |
 | | Slow Missiles | Enemy projectiles near you slow down (they belong to their shooter's game, so it needs messages) | later |
-| | Decoy | A tinted, standing copy of you that creatures attack instead | later |
+| | Sharpshooter | Replaces Decoy (2026-12-06): critical hit chance that builds every second until you crit | v1 |
 | | Valkyrie | A tinted copy of a player character that fights for you | later |
 | Javelin and Spear | Jab | A fast series of thrusts | v1 |
 | | Power Strike | Adds lightning damage to the thrust | v1 |

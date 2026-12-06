@@ -103,7 +103,7 @@ AMAZON = [
         ("Dodge", "v1", "passive", "", "Chance to avoid a melee hit while standing or attacking"),
         ("Avoid", "v1", "passive", "", "Chance to avoid a projectile while standing or attacking"),
         ("Evade", "v1", "passive", "", "Chance to avoid any hit while moving"),
-        ("Decoy", "later", "cast", "", "A tinted, standing copy of you that creatures attack instead"),
+        ("Sharpshooter", "v1", "passive", "", "Gain critical hit chance every second until you land a critical hit; the bonus resets shortly after"),
         ("Valkyrie", "v1", "cast", "", "Summon a gold-armoured Valkyrie who fights beside you with a copy of your bow, crossbow or spear, and taunts nearby creatures onto herself"),
         ("Pierce", "v1", "passive", "", "Chance for an arrow or javelin to pass through and hit the next enemy"),
     ]),
@@ -288,6 +288,15 @@ NEW_SKILLS = {
     # weapon's normal hit (decision 8); her taunt every "15 second[s]" (decision 5), reaching Inner Sight's 18 yards
     # (16.5 m) and holding 3 s (Dota 2's Berserker's Call, 2 -> 3.2 s), both recommended and waiting for Krogon (F1);
     # she fights enemies within 20 m of you (decision 6) and comes back to your side past 40 m (decision 10).
+    # Sharpshooter (Krogon, 2026-12-06, docs/handoffs/claude-great-newton-ikhpot.md, decision 16; replaces Decoy): Diablo 3's
+    # demon hunter passive. His table: critical hit chance gained a second "+4.0% / +6.0% / +8.5% / +11.0% / +14.0%" and
+    # the grace window after a crit "1.0 / 1.2 / 1.5 / 1.8 / 2.0 sec" at skill levels 1 / 5 / 10 / 15 / 20, even steps
+    # between them (S1). The bonus builds to 100%.
+    "Sharpshooter": (None, [
+        ("crit_per_s", "%", ("anchors", [(1, 4), (5, 6), (10, 8.5), (15, 11), (20, 14)], 2, "2026-12-06")),
+        ("grace_s", "s", ("anchors", [(1, 1.0), (5, 1.2), (10, 1.5), (15, 1.8), (20, 2.0)], 2, "2026-12-06")),
+        ("max_bonus_pct", "%", ("flat", 100, "2026-12-06")),
+    ]),
     "Valkyrie": (None, [
         ("mana_cost", "flat", ("line", 10, 29, "2026-12-06")),
         ("cooldown_s", "s", ("flat", 60, "2026-12-06")),
@@ -391,7 +400,10 @@ def number(value):
 def own_eitr(name):
     """A new skill with no D2 skill behind its cost (NEW_SKILLS[name][0] is None): its eitr at level 1 and the average
     rise per level, from its own mana_cost row (the row is what the game uses; these columns are only a fallback)."""
-    rule = [r for v, _, r in NEW_SKILLS[name][1] if v == "mana_cost"][0]
+    rules = [r for v, _, r in NEW_SKILLS[name][1] if v == "mana_cost"]
+    if not rules:
+        return {"mana_base": "0", "mana_per_lvl": "0"}  # a passive: no cost
+    rule = rules[0]
     first, last = (rule[1], rule[1]) if rule[0] == "flat" else (rule[1], rule[2])
     return {"mana_base": number(first), "mana_per_lvl": number(round((last - first) / 19.0, 3))}
 
@@ -404,6 +416,16 @@ def new_skill_rows(name, per_level, rules=None):
             source = per_level[(rule[1], rule[2])]
             levels = [number(float(source["l%d" % i]) + rule[3]) for i in range(1, 21)]
             note = "%s %s (%s)%s" % (rule[1], rule[2], source["source"], " +%d" % rule[3] if rule[3] else "")
+        elif rule[0] == "anchors":
+            # Values given at some levels (level, value), straight lines between them.
+            points = rule[1]
+            levels = []
+            for i in range(1, 21):
+                for (l0, v0), (l1, v1) in zip(points, points[1:]):
+                    if l0 <= i <= l1:
+                        levels.append(number(round(v0 + (v1 - v0) * (i - l0) / float(l1 - l0), rule[2])))
+                        break
+            note = "user " + rule[3]
         elif rule[0] == "flat":
             levels = [number(rule[1])] * 20
             note = "user " + (rule[2] if len(rule) > 2 else "2026-11-16")
@@ -557,6 +579,8 @@ def main():
                             source["mana_base"] if costs else "0", source["mana_per_lvl"] if costs else "0", text])
                 if status in ("v1", "reworked") and kind != "passive":
                     built_active.append(d2_name)
+                elif status in ("v1", "reworked") and name in NEW_SKILLS:
+                    built_active.append(name)  # a passive with numbers of its own (Sharpshooter)
         for i, (name, kind, needs, text) in enumerate(BASIC):
             w.writerow([name.replace(" ", "").replace("'", ""), name, -1, 1, i + 1, "basic", kind, needs, "0", "0", text])
     per_level = {(r["skill"], r["value"]): r for r in read_csv(os.path.join(ROOT, "data", "d2-reference", "amazon_levels.csv"))}

@@ -162,12 +162,21 @@ namespace Orlog.Content
             }
 
             /// <summary>Critical Strike and Penetrate on a hit the local player makes on a creature.</summary>
-            private static void OwnHit(Player player, Character target, HitData hit, bool penetrate)
+            /// <param name="own">The player's own hit (Penetrate and Sharpshooter apply), not their Valkyrie's.</param>
+            private static void OwnHit(Player player, Character target, HitData hit, bool own)
             {
                 var d = hit.m_damage;
+                bool penetrate = own;
+                // Sharpshooter's bonus adds to the player's own hits only (Krogon, 2026-12-06, decision 16, S2 and S6).
+                bool sharp = own && Sharpshooter.Active;
+                float chance = sharp ? SharpshooterState.Total(Chance(player, "crit"), Sharpshooter.Bonus) : Chance(player, "crit");
                 // God's Rebuke's bash is a sure critical already counted in its damage (Krogon's design, 2026-11-29): no roll.
-                if (d.m_blunt + d.m_slash + d.m_pierce > 0f && !GodsRebuke.Bashing && Roll(Chance(player, "crit")))
+                if (d.m_blunt + d.m_slash + d.m_pierce > 0f && !GodsRebuke.Bashing && Roll(chance))
                 {
+                    if (sharp)
+                    {
+                        Sharpshooter.OnCrit();
+                    }
                     hit.m_damage.m_blunt *= PassiveRules.CritMultiplier;
                     hit.m_damage.m_slash *= PassiveRules.CritMultiplier;
                     hit.m_damage.m_pierce *= PassiveRules.CritMultiplier;

@@ -45,6 +45,8 @@
   <ItemGroup>
     <!-- The levelling tables (made by tools/make_orlog_tables.py). Compiled in, so rebuild after editing them. -->
     <EmbeddedResource Include="Data\*.csv" LogicalName="Orlog.Data.%(Filename)%(Extension)" />
+    <!-- Sharpshooter's buff icon: the skill icon tools/make_skill_icons.py draws for CraftingOverhaul. -->
+    <EmbeddedResource Include="..\CraftingOverhaul\Assets\Skills\Sharpshooter.rgba" LogicalName="Orlog.Assets.Sharpshooter.rgba" />
   </ItemGroup>
 
   <ItemGroup>

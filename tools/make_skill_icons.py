@@ -801,24 +801,27 @@ def icon_penetrate(cv):
     arrow(cv, c, H, fletching=False)
 
 
-def bust_mask(c, scale=1.0):
-    """Head and shoulders of a figure."""
-    C = V(*c)
-    head = m_circle(C + V(0, -10) * scale, 7.5 * scale)
-    body = m_ellipse(C + V(0, 13) * scale, 15.5 * scale, 13.5 * scale) * (GY < C[1] + 17 * scale)
-    return union(head, body)
-
-
-def icon_decoy(cv):
-    aura(cv, GLOW_SPIRIT, 0.2)
-    ghost = bust_mask((61, 44), 1.05)
-    fade = np.clip((63 - GY) / 12, 0.1, 1)          # the double thins out towards its base
-    glow(cv, ghost * fade, GLOW_SPIRIT, 3, 1.1)
-    fill(cv, ghost * fade, SPIRIT, 0.42, depth=3, bias=0.1)
-    flat(cv, np.clip(dilate(ghost, 0.9) - ghost, 0, 1) * fade, hexc("#FFF4D6"), 0.9)
-    solid(cv, bust_mask((41, 53), 1.05), pal("#3a3020", "#8a7650", "#D8C08A", "#FFF0C8"), depth=3, line=1.8)
-    for c, r, d in (((76, 30), 3.6, 0), ((78, 58), 2.6, 45), ((68, 22), 2.2, 45)):
-        sparkle(cv, c, r, (1, 1, 1), GLOW_SPIRIT, d)
+def icon_sharpshooter(cv):
+    """Sharpshooter (Krogon, 2026-12-06, decision 16; replaces Decoy): Diablo 3's passive, crit chance building every
+    second. A gold eye inside a crosshair whose four ticks close in on it, with a bright glint in the pupil."""
+    aura(cv, GLOW_GOLD, 0.2)
+    c = V(50, 50)
+    ring = m_ring(c, 33, 29.5)
+    glow(cv, ring, GLOW_GOLD, 2.5, 0.8)
+    solid(cv, ring, GOLD, depth=0.8, line=1.1)
+    # Four ticks pointing in, wide at the ring and sharp at the eye: the aim narrowing.
+    for deg in (0, 90, 180, 270):
+        outer, inner = polar(c, deg, 31), polar(c, deg, 18)
+        tick = m_stroke([outer, inner], np.linspace(6.0, 0.8, 2))
+        solid(cv, tick, GOLD, depth=0.6, line=1.0)
+    # The eye: an almond, its iris and pupil.
+    lid = m_ellipse(c, 15.5, 9.5)
+    glow(cv, lid, GLOW_GOLD, 2.2, 0.7)
+    solid(cv, lid, pal("#3a3020", "#8a7650", "#F0E2BC", "#FFFFFF"), depth=1.2, line=1.2)
+    iris = m_circle(c, 7.2)
+    solid(cv, iris, GOLD, depth=2.0, bias=0.2, line=1.0)
+    flat(cv, m_circle(c, 3.4), hexc("#0a0806"), 0.95)
+    sparkle(cv, V(52.5, 47.5), 3.2, (1, 1, 1), None, 45)
 
 
 def feather_masks(root, angles, lengths, widths, bend):
@@ -1176,7 +1179,7 @@ TABS = [
     ("Passive and Magic", [
         ("InnerSight", icon_inner_sight), ("CriticalStrike", icon_critical_strike), ("Penetrate", icon_penetrate),
         ("Dodge", icon_dodge), ("Avoid", icon_avoid), ("Evade", icon_evade),
-        ("Decoy", icon_decoy), ("Valkyrie", icon_valkyrie), ("Pierce", icon_pierce)]),
+        ("Sharpshooter", icon_sharpshooter), ("Valkyrie", icon_valkyrie), ("Pierce", icon_pierce)]),
     ("Javelin and Spear", [
         ("Jab", icon_jab), ("Impale", icon_impale), ("OdinsDance", icon_odins_dance),
         ("GodsRebuke", icon_gods_rebuke), ("Thunderstride", icon_thunderstride), ("LightningBolt", icon_lightning_bolt),

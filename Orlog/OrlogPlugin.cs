@@ -37,6 +37,7 @@ namespace Orlog
             PrefabManager.OnPrefabsRegistered += () => Safe.Run("make the ghost javelins", Javelins.Build);
             // The Valkyrie copies the player prefab and the friendly skeleton's brain (roadmap C7).
             PrefabManager.OnVanillaPrefabsAvailable += () => Safe.Run("make the Valkyrie", ValkyriePrefab.Build);
+            PrefabManager.OnVanillaPrefabsAvailable += () => Safe.Run("add Sharpshooter's buff", Sharpshooter.RegisterStatusEffect);
 
             _harmony = new Harmony(PluginGUID);
             PatchAllSafely();
@@ -62,6 +63,7 @@ namespace Orlog
             Safe.Run("keep God's Rebuke", GodsRebuke.Tick);
             Safe.Run("watch Thunderstride", Thunderstride.Tick);
             Safe.Run("keep the Valkyrie", ValkyrieSummon.Tick);
+            Safe.Run("build Sharpshooter", Sharpshooter.Tick);
         }
 
         private void OnDestroy()

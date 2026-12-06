@@ -4,7 +4,7 @@
 
 Built from your answers (decisions 1-15): F1-F5 and F7 as recommended, eitr 10 + 1 per level (F6).
 
-Part 1 (`vk-p*`) is the prototype: whether a copy of the player body works as a creature at all. If any `vk-p` step fails badly, stop there and tell me, because the rest depends on it.
+Part 3 (`ss-*`) is Sharpshooter, which replaces Decoy (decision 16). Part 1 (`vk-p*`) is the prototype: whether a copy of the player body works as a creature at all. If any `vk-p` step fails badly, stop there and tell me, because the rest depends on it.
 
 **Build:** the build stamp from the log (`Orlog 0.15.0 loaded (build: claude/great-newton-ikhpot …)`). Use Corruption and CraftingOverhaul from the same build: Corruption for her affixes, CraftingOverhaul for the new icon.
 
@@ -65,6 +65,17 @@ Part 1 (`vk-p*`) is the prototype: whether a copy of the player body works as a 
     - With the spear in hand: `co_affix fire_damage_prefix`, then `co_affix life_steal`.
     - Cast her → her hits carry the fire (orange numbers), and life steal heals **her**, not you. Check it with `orlog_valkyrie info` after she takes a few hits.
 22. [ ] `vk-17` Rips: in a rip, corrupted creatures attack her too, and her kills give you XP and loot.
+
+### Part 3: Sharpshooter (replaces Decoy)
+Setup: `orlog_skill Sharpshooter 1`, a bow and arrows, `spawn TrainingDummy`. Leave Critical Strike at 0 points for the first steps (`orlog_respec` then only Sharpshooter), and turn `orlog_passive` off.
+23. [ ] `ss-1` The skills panel: Sharpshooter sits where Decoy was, with its icon (a gold eye in a crosshair) and a text that matches; Decoy is gone.
+24. [ ] `ss-2` Right after learning it, a buff icon "Sharpshooter" appears by your status effects, its number rising by about 4% a second; after about 25 s it stops at 100%.
+25. [ ] `ss-3` Wait for 100%, then shoot the dummy → the first arrow crits (the game's critical-hit effect). The number turns gold, and every arrow in the next second still crits. Then it drops to 0% and climbs again.
+26. [ ] `ss-4` With devcommands on, the top-left says "Sharpshooter: 100% used, resets in 1 s" at the crit, and "Sharpshooter reset" a second later.
+27. [ ] `ss-5` `orlog_skill Sharpshooter 19` more (level 20) → it climbs about 14% a second (100% in about 7 s) and stays gold for 2 s after a crit.
+28. [ ] `ss-6` Put points in Critical Strike too → crits come sooner after a reset (the two add up).
+29. [ ] `ss-7` Lightning-only hits (Forked Lightning's forks) don't use it up. Your Valkyrie's crits don't reset it either: summon her and let her fight the dummy while you watch the number climb.
+30. [ ] `ss-8` Die, or log out and back in → it starts again from 0%.
 
 ### Needs two players (for the group evening)
 - Each player sees their own Valkyrie solid and the other player's see-through gold. The log line "Valkyrie's look: … drawn see-through with …" names the look used.

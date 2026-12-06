@@ -42,11 +42,12 @@ namespace CraftingOverhaul.Tests
         public void EveryBuiltActiveSkillHasValuesAndText()
         {
             var v = Values();
-            var built = Tree().Skills.Where(s => s.Built && s.Kind != "passive").ToList();
+            // Sharpshooter (2026-12-06) is the one passive with numbers in this table.
+            var built = Tree().Skills.Where(s => s.Built && (s.Kind != "passive" || s.Id == "Sharpshooter")).ToList();
             Assert.Equal(built.Select(s => s.Id).OrderBy(x => x), v.SkillIds.OrderBy(x => x));
             // The bow skills and Inner Sight (C5), and the spear skills built so far (C6), have their tooltip text.
             foreach (var id in new[] { "MultipleShot", "FreezingArrow", "InnerSight", "ForkedLightning", "WindLance", "Strafe", "ImmolationArrow", "VenomStrike", "Snipe", "ShackleShot",
-                         "LightningBolt", "PlagueJavelin", "GungnirsThrow", "Jab", "Impale", "RansHook" })
+                         "LightningBolt", "PlagueJavelin", "GungnirsThrow", "Jab", "Impale", "RansHook", "Valkyrie", "Sharpshooter" })
             {
                 Assert.False(string.IsNullOrEmpty(ActiveSkillRules.Describe(id, v, 1, 1f, 25f)), id);
             }
@@ -245,7 +246,8 @@ namespace CraftingOverhaul.Tests
         {
             var t = Tree();
             Assert.Equal("Passive skills don't take a slot", ActiveSkillRules.SlotRefusal(t.Find("Dodge"), 3));
-            Assert.Equal("Coming later", ActiveSkillRules.SlotRefusal(t.Find("Decoy"), 0));
+            // Every Amazon skill is built since Sharpshooter replaced Decoy (2026-12-06): a made-up later skill.
+            Assert.Equal("Coming later", ActiveSkillRules.SlotRefusal(new SkillTable.Skill { Id = "Later", Status = "later", Kind = "cast" }, 0));
             Assert.Equal("Not learned yet", ActiveSkillRules.SlotRefusal(t.Find("MultipleShot"), 0));
             Assert.Equal("", ActiveSkillRules.SlotRefusal(t.Find("MultipleShot"), 1));
             Assert.Equal("Unknown skill", ActiveSkillRules.SlotRefusal(null, 1));
