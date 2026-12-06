@@ -4,7 +4,7 @@
 
 ## Stage
 
-*Waiting for Krogon's playtest.* Everything is built; nothing has been tried in the game yet.
+*Ready to merge.* Krogon's single-player play-test passed every step (2026-12-06); two players left for the group evening.
 
 ## Purpose
 
@@ -12,14 +12,16 @@ C7 part 2 ([#44](https://github.com/krogon-games/JotunnModStub/issues/44)): **Va
 
 ## Done
 
-Nothing confirmed in game yet.
+Confirmed by Krogon in game (single player, 2026-12-06, phone page: all 40 steps Pass, no notes; "I love the look and feel of the valkyrie", "everything looks good"):
+- **Valkyrie:** the prototype (`vk-p1`…`vk-p5`), the skill (`vk-1`…`vk-17`) and her behaviour from decision 17 (`ai-1`…`ai-10`).
+- **Sharpshooter** (`ss-1`…`ss-8`).
 
 ## Half-done and known issues
 
-All built, untested in game (`FEATURES.md` → Valkyrie, Sharpshooter):
+As built (`FEATURES.md` → Valkyrie, Sharpshooter); two players untested:
 - **Valkyrie:** the player prefab run as a creature (`ValkyriePrefab`, `ValkyrieCharacter`, `ValkyrieAI`); the cast, weapon copy, taunt, look, kill credit, her owner's passives; her behaviour from decision 17 (roam, follow, 40 m leash, attackers of the owner first, taunt when it matters, giving up on what a spear can't reach, backing off with a bow). Rules in `ValkyrieRules`. Corruption: her weapon's affixes work on her hits, kills and attack speed; corrupted creatures fight her (`ValkyrieLink`).
 - **Sharpshooter:** the bonus, grace window and buff icon (`SharpshooterState`); Decoy and its icon removed.
-- The prototype question (does the player body work as a creature everywhere, on every game) is play-test part 1 (`vk-p*`).
+- The prototype question (does the player body work as a creature) passed alone; other players' games untested.
 - Claude's choices, all in `amazon_skill_values.csv` or named constants: her attack pacing (0.25 s melee, 0.2 s shots), 30 m shooting reach, skin and hair colours, sounds (Dvergr shout, the player's spawn and leave sounds), the see-through shader (named in the log); decision 17's numbers (8 m roam, 12 m follow, 60 m / 8 s reappear, 8 m for unaware creatures, 6 s threat memory, 4 m back-off, 10 s give-up).
 - Known limits: other players' see-through Valkyrie doesn't show her armour's painted-on parts; in a world with a world level above 0 she also gets the game's creature armour; Sharpshooter's bonus builds by real time on your own game.
 - Installed for checks, outside the repository: `ilspycmd` 8.2 (global .NET tool) and EquipmentAndQuickSlots 3.2.2, AdventureBackpacks 2.4.11, PlantEasily 2.3.1 from Thunderstore in the scratch folder. No overlap with the new patches (`docs/mod-compatibility.md`).
@@ -53,7 +55,7 @@ Krogon's references (2026-12-06): Diablo 2's Valkyrie icon (a white horned helme
 
 Checklist: `docs/playtests/claude-great-newton-ikhpot.md`, also on the phone page under "This round": `vk-p1`…`vk-p5` (the prototype, first), `vk-1`…`vk-17`, her behaviour `ai-1`…`ai-10`, Sharpshooter `ss-1`…`ss-8`. Two-player steps are listed there for the group evening.
 
-Krogon's feedback so far (not from a play-test): on the first build, "I love the look and feel of the valkyrie" (led to decision 17); on decision 17's plan, "everything looks good".
+Passed 2026-12-06 (single player): every step, marked on the phone page, and came off it. Feedback: on the first build, "I love the look and feel of the valkyrie" (led to decision 17); then "everything looks good". Two players: `PLAYTEST.md` → Session 2, 2j step 15 (`mpe-2j-15` on the phone page).
 
 ## Open questions for Krogon
 
@@ -61,14 +63,13 @@ None.
 
 ## Next steps
 
-1. Krogon's play-test, part 1 (`vk-p*`) first; fix what fails.
-2. The rest of the checklist, then a final check.
-3. Two players at the group evening (see-through look, taunt on another player's creatures).
+1. Merge (Krogon asks for the PR); the coordinator raises the versions.
+2. Two players at the group evening (2j step 15).
 
 ## Checks
 
-`/handoff`, 2026-12-06: **Build** PASS (882 tests; CraftingOverhaul, Corruption and Orlog build). **Version:** gameplay changed, bump needed at merge (Orlog, Corruption, CraftingOverhaul); none changed here. **Multiplayer sync:** read in code, not tested: her network object carries her owner, name, armour, max health and taunts (`orlog_valkyrie_*` keys); taunts and flashes go through the registered `Orlog_ValkyrieTaunt` and `Orlog_ValkyrieFlash` messages; her prefab is registered in `OnVanillaPrefabsAvailable`; Sharpshooter is local. **Assets and names** PASS (`Sharpshooter.rgba` embedded in Orlog too; vanilla prefab names checked in the game dump). **FEATURES.md** PASS. **In-game:** needs Krogon's playtest.
+`/handoff`, 2026-12-06: **Build** PASS (882 tests; CraftingOverhaul, Corruption and Orlog build). **Version:** gameplay changed, bump needed at merge (Orlog, Corruption, CraftingOverhaul); none changed here. **Multiplayer sync:** read in code, not tested: her network object carries her owner, name, armour, max health and taunts (`orlog_valkyrie_*` keys); taunts and flashes go through the registered `Orlog_ValkyrieTaunt` and `Orlog_ValkyrieFlash` messages; her prefab is registered in `OnVanillaPrefabsAvailable`; Sharpshooter is local. **Assets and names** PASS (`Sharpshooter.rgba` embedded in Orlog too; vanilla prefab names checked in the game dump). **FEATURES.md** PASS. **In-game:** solo passed (all 40 steps, 2026-12-06); two players to do.
 
 ## Merge notes
 
-**Not ready:** waiting for Krogon's play-test. **Gameplay changed: version bump needed at merge: Orlog, Corruption, CraftingOverhaul** (Corruption for her affixes and corrupted targeting; CraftingOverhaul for the two icons). Up to date with `master`; no other remote branch with unmerged commits touches these files. Shared docs changed (add-only): `FEATURES.md`, `docs/CURRENT_STATE.md`, `docs/class-design.md`, `docs/mod-compatibility.md`, `docs/ARCHITECTURE.md`, `docs/GAME_DESIGN.md`.
+**Ready to merge:** Krogon's play-test passed (single player), no check failed, up to date with `master`, pushed. **Gameplay changed: version bump needed at merge: Orlog, Corruption, CraftingOverhaul** (Corruption for her affixes and corrupted targeting; CraftingOverhaul for the two icons). Up to date with `master`; no other remote branch with unmerged commits touches these files. Shared docs changed (add-only): `FEATURES.md`, `docs/CURRENT_STATE.md`, `docs/class-design.md`, `docs/mod-compatibility.md`, `docs/ARCHITECTURE.md`, `docs/GAME_DESIGN.md`.
