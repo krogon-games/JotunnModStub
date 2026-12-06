@@ -12,7 +12,7 @@ namespace Orlog.Content
     ///     along a line through every enemy in the way, coming out at the far end.
     ///     <para>
     ///         On the skill button with a spear (decisions 2-10 of <c>docs/handoffs/claude-lucid-dijkstra-5b9f7u.md</c>): a tap
-    ///         dashes 6 → 12 m (by skill level) where the camera faces at 32 m/s, untouchable on the way (the game's dodge
+    ///         dashes 12 → 24 m (by skill level; doubled after the play-test, decision 12) where the camera faces at 32 m/s, untouchable on the way (the game's dodge
     ///         rule); every enemy within 0.75 m of the path is struck once for 110% → 225% of a thrust, all lightning; 9 → 28
     ///         eitr, a thrust's stamina, 10 s cooldown; the spear wears once. Its look is <see cref="ThunderstrideLook" />.
     ///     </para>
@@ -269,7 +269,7 @@ namespace Orlog.Content
                 player.Message(MessageHud.MessageType.Center, "$msg_staminarequired");
                 return;
             }
-            float length = Value(skill, level, "length_m", 6f);
+            float length = Value(skill, level, "length_m", 12f);
             float speed = Mathf.Max(1f, Value(skill, level, "speed_mps", 32f));
             Vector3 aim = GameCamera.instance ? GameCamera.instance.transform.forward : player.transform.forward;
             var probed = Probe(player, aim, length, Extension);

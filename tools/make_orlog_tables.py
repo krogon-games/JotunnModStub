@@ -270,11 +270,12 @@ NEW_SKILLS = {
     # Lightning Strike): a lightning dash along the ground. Eitr "9 eitr + 1 per level" (D2's Lightning Strike's 9, plus
     # 1 a level), "10 sec cooldown", one thrust's stamina; each enemy passed through hit once for Odin's Dance's
     # "110% -> 225%" of a thrust, all lightning; within Wind Lance's 0.75 m either side of the line; the length "grow[s]
-    # with level", 6 m -> 12 m (the option offered); the prototype's 8 m in 0.25 s as its speed (32 m/s).
+    # with level", 6 m -> 12 m (the option offered), doubled to 12 m -> 24 m after the play-test (decision 12); the prototype's 8 m in 0.25 s as its speed (32 m/s).
     "Thunderstride": (None, [
         ("mana_cost", "flat", ("line", 9, 28, "2026-12-05")),
         ("weapon_damage_pct", "%", ("line", 110, 225, "2026-12-05")),
-        ("length_m", "m", ("line", 6, 12, "2026-12-05", 1)),
+        # Doubled after the play-test (2026-12-06, decision 12: "double the distance for each level, all the way from level 1 to 20").
+        ("length_m", "m", ("line", 12, 24, "2026-12-06", 1)),
         ("width_m", "m", ("flat", 0.75, "2026-12-05")),
         ("speed_mps", "m/s", ("flat", 32, "2026-12-05")),
         ("stamina_pct", "%", ("flat", 100, "2026-12-05")),

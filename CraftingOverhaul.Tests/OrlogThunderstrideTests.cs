@@ -224,9 +224,10 @@ namespace CraftingOverhaul.Tests
             // Decision 6: Odin's Dance's 110% -> 225% of a thrust.
             Assert.Equal(110f, v.Get("Thunderstride", "weapon_damage_pct", 1));
             Assert.Equal(225f, v.Get("Thunderstride", "weapon_damage_pct", 20));
-            // Decision 3: the length grows with level, 6 m -> 12 m; Wind Lance's 0.75 m either side.
-            Assert.Equal(6f, v.Get("Thunderstride", "length_m", 1));
-            Assert.Equal(12f, v.Get("Thunderstride", "length_m", 20));
+            // Decision 3: the length grows with level; doubled after the play-test (decision 12): 12 m -> 24 m.
+            // Wind Lance's 0.75 m either side.
+            Assert.Equal(12f, v.Get("Thunderstride", "length_m", 1));
+            Assert.Equal(24f, v.Get("Thunderstride", "length_m", 20));
             Assert.Equal(0.75f, v.Get("Thunderstride", "width_m", 20));
             Assert.Equal(32f, v.Get("Thunderstride", "speed_mps", 1));
             Assert.NotNull(ActiveSkillRules.Describe("Thunderstride", v, 1, 1f, 0f));

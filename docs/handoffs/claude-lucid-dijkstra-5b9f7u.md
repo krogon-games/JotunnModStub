@@ -4,7 +4,7 @@
 
 ## Stage
 
-*Waiting for Krogon's playtest* (the skill built from decisions 2-11; movement steps `st-*` and skill steps `ts-*`).
+*Waiting for Krogon's playtest*: the final check of the doubled length (`fin-1`); the solo play-test passed 2026-12-06.
 
 ## Purpose
 
@@ -12,12 +12,14 @@ C7 part 1 ([#44](https://github.com/krogon-games/JotunnModStub/issues/44)): **Th
 
 ## Done
 
-Nothing confirmed in game yet.
+Confirmed by Krogon in game (single player, 2026-12-06: "well done on this one. executed perfectly. the skill works great, no issues"):
+- **Thunderstride** on the skill button with a spear: the tap dash through creatures, the stops, the lightning hits, untouchable, the cost and 10 s cooldown, the bolt, trail and burst, the icon (`ts-1`…`ts-14`), and the movement test command (`st-1`…`st-11`).
 
 ## Half-done and known issues
 
-- **Thunderstride built, untested** (`FEATURES.md` → Thunderstride): a tap of the skill button with a spear dashes 6 → 12 m where the camera faces, untouchable, through creatures; stops at walls, steep ground, cliff edges and deep water, never ends inside a creature; every enemy within 0.75 m of the path struck once for 110% → 225% of a thrust as lightning; 9 → 28 eitr, a thrust's stamina, 10 s cooldown; the spear wears once per dash that hits; you vanish into a bolt and reappear in a lightning burst, sent to every player. New icon. Pure path rules in `Orlog/Rules/StridePath.cs` and the table numbers tested (16 tests).
-- Claude's choices inside the decisions (to confirm in the play-test): the speed stays 32 m/s, so a 12 m dash takes 0.375 s; the hit band is 0.15–1.65 m above the ground (high flyers aren't struck); the spear wears and the Spears skill rises only when the dash hits something; up to 3 m past the end is looked at to come out past a creature.
+- **The doubled length (decision 12) is untested:** 12 → 24 m, the same 32 m/s. Final check `fin-1`.
+- **Thunderstride as built** (`FEATURES.md` → Thunderstride): a tap of the skill button with a spear dashes 12 → 24 m (6 → 12 m in the play-test) where the camera faces, untouchable, through creatures; stops at walls, steep ground, cliff edges and deep water, never ends inside a creature; every enemy within 0.75 m of the path struck once for 110% → 225% of a thrust as lightning; 9 → 28 eitr, a thrust's stamina, 10 s cooldown; the spear wears once per dash that hits; you vanish into a bolt and reappear in a lightning burst, sent to every player. New icon. Pure path rules in `Orlog/Rules/StridePath.cs` and the table numbers tested (16 tests).
+- Claude's choices inside the decisions (no complaints in the play-test): the speed stays 32 m/s, so a 24 m dash takes 0.75 s; the hit band is 0.15–1.65 m above the ground (high flyers aren't struck); the spear wears and the Spears skill rises only when the dash hits something; up to 3 m past the end is looked at to come out past a creature.
 - The three new patches (`Humanoid.CustomFixedUpdate`, `Player.IsDodgeInvincible`, `Game.Start`) aren't checked against the group's other mods' code (installing the decompiler was refused in this session).
 - Not tested with two players: others seeing the bolt and you vanishing, hits on creatures another player's game runs. For the group evening.
 
@@ -35,19 +37,21 @@ Nothing confirmed in game yet.
 10. **2026-12-05 (T9): no special rules in rips or against bosses** ("★").
 11. **2026-12-05 (T10): Claude draws the icon** ("★ draw it"): a spear inside a zig-zag bolt, in `tools/make_skill_icons.py`; Lightning Strike's icon goes.
 
+12. **2026-12-06 (play-test of `ts-*`): the length doubled at every level** ("well done on this one. executed perfectly. the skill works great, no issues. Just asking for 1 change. double the distance for each level, all the way from level 1 to 20"): **12 m at skill level 1 → 24 m at 20** (was 6 → 12; table `length_m`), the speed unchanged (32 m/s), so the longest dash takes 0.75 s.
+
 ## Playtest
 
-Checklist: `docs/playtests/claude-lucid-dijkstra-5b9f7u.md`: the movement prototype (`st-1`…`st-11`) and the skill (`ts-1`…`ts-14`), both on the phone page. No feedback yet.
+Checklist: `docs/playtests/claude-lucid-dijkstra-5b9f7u.md`. The skill (`ts-1`…`ts-14`) and the movement (`st-1`…`st-11`) passed 2026-12-06 and came off the phone page; the final check `fin-1` (the doubled length) is on it.
 
 ## Open questions for Krogon
 
-None open; T1–T10 answered (decisions 2-11).
+None.
 
 ## Next steps
 
-1. Krogon play-tests `st-*` and `ts-*`; fix what he reports.
+1. Krogon's final check `fin-1`.
 2. Check the three new patches in the group's mods' code.
-3. After his final play-test: `/handoff`, then a PR into `master`; add a two-player step for the group evening (`PLAYTEST.md` → Session 2, 2j).
+3. `/handoff`, then a PR into `master`; add a two-player step for the group evening (`PLAYTEST.md` → Session 2, 2j).
 
 ## Checks
 
