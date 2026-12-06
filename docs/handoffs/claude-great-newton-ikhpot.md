@@ -1,14 +1,14 @@
 # Handoff: `claude/great-newton-ikhpot`
 
-**Written:** 2026-12-06 (started). Started from `master` (`c3595e3` and the coordinator's update after PR #120). No PR yet.
+**Written:** 2026-12-06 (`/handoff`). Started from `master` (`c3595e3` and the coordinator's update after PR #120). 11 commits ahead of `master`, 0 behind. No PR yet.
 
 ## Stage
 
-*Waiting for Krogon's playtest* (built 2026-12-06).
+*Waiting for Krogon's playtest.* Everything is built; nothing has been tried in the game yet.
 
 ## Purpose
 
-C7 part 2 ([#44](https://github.com/krogon-games/JotunnModStub/issues/44)): **Valkyrie** on the Amazon's Passive and Magic tab: a gold-armoured copy of a player character that fights for you; and **Sharpshooter**, a passive from Diablo 3 that replaces Decoy (decision 16).
+C7 part 2 ([#44](https://github.com/krogon-games/JotunnModStub/issues/44)): **Valkyrie** on the Amazon's Passive and Magic tab, a gold-armoured copy of a player character that fights for you (the player-clone prototype and the skill); and **Sharpshooter**, Diablo 3's passive, replacing Decoy (decision 16). With them every Amazon skill is built.
 
 ## Done
 
@@ -16,13 +16,13 @@ Nothing confirmed in game yet.
 
 ## Half-done and known issues
 
-- **Built, untested** (`FEATURES.md` → Valkyrie): the player prefab run as a creature (`ValkyriePrefab`, `ValkyrieCharacter`, `ValkyrieAI`), the cast, weapon copy, taunt, look and her rules (`ValkyrieRules`, 11 tests; 874 pass). Corruption: her weapon's affixes work on her hits, kills and attack speed; corrupted creatures fight her (`ValkyrieLink`).
-- The prototype's question (does the player body work as a creature everywhere) is play-test part 1 (`vk-p*`); no game here to try it.
-- Claude's choices: a 0.25 s pause between her melee attacks and 0.2 s between shots; she shoots from up to 30 m; her skin and hair colours; the taunt's Dvergr shout, her arrival sound (the player's spawn sound) and the leave sound (the player's leave sound); the see-through look uses the plainest see-through shader the game has (named in the log).
-- **Her behaviour (decision 17) built, untested:** roaming, following, the 40 m leash, attackers of the owner first, the taunt saved for when it matters, giving up on what a spear can't reach, backing off with a bow (`FEATURES.md` → Valkyrie → Behaviour). The scenarios and numbers (8 m roam, 12 m follow, 60 m / 8 s reappear, 8 m for unaware creatures, 6 s threat memory, 4 m back-off) are Claude's, in the table.
-- **Sharpshooter built, untested** (`FEATURES.md` → Sharpshooter): decision 16 as answered; `SharpshooterState` (4 tests; 878 pass); its buff icon is the skill icon embedded in Orlog; Decoy and its icon are gone, so every Amazon skill is built.
-- Known limits: other players' see-through Valkyrie doesn't show her armour's painted-on parts (the helmet and weapon models do); in a world with a world level above 0 she also gets the game's creature armour.
-- Installed for the check, outside the repository: `ilspycmd` 8.2 (global .NET tool) and the three group mods from Thunderstore in the scratch folder. No overlap with the new patches (`docs/mod-compatibility.md`).
+All built, untested in game (`FEATURES.md` → Valkyrie, Sharpshooter):
+- **Valkyrie:** the player prefab run as a creature (`ValkyriePrefab`, `ValkyrieCharacter`, `ValkyrieAI`); the cast, weapon copy, taunt, look, kill credit, her owner's passives; her behaviour from decision 17 (roam, follow, 40 m leash, attackers of the owner first, taunt when it matters, giving up on what a spear can't reach, backing off with a bow). Rules in `ValkyrieRules`. Corruption: her weapon's affixes work on her hits, kills and attack speed; corrupted creatures fight her (`ValkyrieLink`).
+- **Sharpshooter:** the bonus, grace window and buff icon (`SharpshooterState`); Decoy and its icon removed.
+- The prototype question (does the player body work as a creature everywhere, on every game) is play-test part 1 (`vk-p*`).
+- Claude's choices, all in `amazon_skill_values.csv` or named constants: her attack pacing (0.25 s melee, 0.2 s shots), 30 m shooting reach, skin and hair colours, sounds (Dvergr shout, the player's spawn and leave sounds), the see-through shader (named in the log); decision 17's numbers (8 m roam, 12 m follow, 60 m / 8 s reappear, 8 m for unaware creatures, 6 s threat memory, 4 m back-off, 10 s give-up).
+- Known limits: other players' see-through Valkyrie doesn't show her armour's painted-on parts; in a world with a world level above 0 she also gets the game's creature armour; Sharpshooter's bonus builds by real time on your own game.
+- Installed for checks, outside the repository: `ilspycmd` 8.2 (global .NET tool) and EquipmentAndQuickSlots 3.2.2, AdventureBackpacks 2.4.11, PlantEasily 2.3.1 from Thunderstore in the scratch folder. No overlap with the new patches (`docs/mod-compatibility.md`).
 
 ## Decisions
 
@@ -32,13 +32,13 @@ Krogon's references (2026-12-06): Diablo 2's Valkyrie icon (a white horned helme
 2. **2026-12-06 (V1): the look** ("★"): a woman warrior with long braided hair, always in the same gold armour put together from the game's own gear (the Drake Helmet, the Bronze Plate Tunic and Leggings), tinted pale gold with a soft glow and a small light; not see-through for her owner; hover name "*Name*'s Valkyrie". The armour is looks only.
 3. **2026-12-06 (V2): one at a time** ("★"): she stays until killed; casting again replaces her at full health; she leaves when you log out or die.
 4. **2026-12-06 (V3): health and dying** ("★"): **100% → 400% of your max health** (skill level 1 → 20, Diablo 2's ×4 growth, 528 → 2,200); her armour equals yours; no healing over time; she can die, fading in a gold flash, no drops, no body.
-5. **2026-12-06 (V4): a taunt of her own** (over the recommended "no taunt"; Krogon: "Decoy will be replaced/reworked. Give Valkyrie a taunt ability that she can cast on a 15 second cooldown. Like a red burst of light from her body in all directions."): she casts it herself every **15 s**, a **red burst of light from her body in all directions**, drawing creatures onto her. Otherwise creatures fight her as they fight a tame; bosses, rip creatures and corrupted creatures fight her too. (Radius, how long it holds, bosses: see Open questions.)
+5. **2026-12-06 (V4): a taunt of her own** (over the recommended "no taunt"; Krogon: "Decoy will be replaced/reworked. Give Valkyrie a taunt ability that she can cast on a 15 second cooldown. Like a red burst of light from her body in all directions."): she casts it herself every **15 s**, a **red burst of light from her body in all directions**, drawing creatures onto her. Otherwise creatures fight her as they fight a tame; bosses, rip creatures and corrupted creatures fight her too. (Radius, how long it holds, bosses: answered in decision 15; when she uses it: decision 17.)
 6. **2026-12-06 (V5): who she fights** ("★"): only creatures hostile to players; never harmless animals, tames, players or buildings; enemies within about 20 m of you.
-7. **2026-12-06 (V6): her weapon** ("★ with 1 change. she can wield a bow, crossbow or spear. she copies the weapon and its affixes."): **a copy of your bow, crossbow or spear, with its affixes**, using that weapon's normal attacks and animations; no shield, no blocking, no skills; your weapon doesn't wear. (Which one when you hold something else, and her arrows: see Open questions.)
+7. **2026-12-06 (V6): her weapon** ("★ with 1 change. she can wield a bow, crossbow or spear. she copies the weapon and its affixes."): **a copy of your bow, crossbow or spear, with its affixes**, using that weapon's normal attacks and animations; no shield, no blocking, no skills; your weapon doesn't wear. (Which one when you hold something else, and her arrows: answered in decision 15.)
 8. **2026-12-06 (V7): her damage** ("★ with 1 change … The weapon carries same affixes."): each hit **60% → 150% of the weapon's normal hit** (skill level 1 → 20), in its own damage type; bosses full damage; **the copied weapon's affixes work on her hits** (over the recommended "no affixes"); she gets your Critical Strike, Dodge, Avoid and Evade chances (Diablo 2's).
 9. **2026-12-06 (V8): her kills are yours** ("★"): your XP, your loot (the personal-loot lock), your boss kill.
-10. **2026-12-06 (V9): following** ("★"): she follows you like a tame told to follow; more than 40 m away (portal, boat, a fast run), she reappears beside you in a gold flash with the health she had.
-11. **2026-12-06 (V10): casting, cost and cooldown** ("★ except cost and cooldown. make it expensive. 50 eitr and 1 minute cooldown"): quick cast from her slot key, no weapon needed; the game's Forsaken-power raise; she appears about 2 m in front of you in a pillar of gold light with a sound. **50 eitr** (every skill level) and a **60 s cooldown**.
+10. **2026-12-06 (V9): following** ("★"): she follows you like a tame told to follow; more than 40 m away (portal, boat, a fast run), she reappears beside you in a gold flash with the health she had. (Replaced by decision 17's leash.)
+11. **2026-12-06 (V10): casting, cost and cooldown** ("★ except cost and cooldown. make it expensive. 50 eitr and 1 minute cooldown"): quick cast from her slot key, no weapon needed; the game's Forsaken-power raise; she appears about 2 m in front of you in a pillar of gold light with a sound. **50 eitr** (every skill level; replaced by decision 15: 10 → 29) and a **60 s cooldown**.
 12. **2026-12-06 (V11): other players' Valkyries are see-through** ("★ Since all players will play amazon, they will have their own valkyries. Other player's valkyries should be made transparent."): each player sees their own Valkyrie solid and everyone else's transparent; otherwise everyone sees the same (her, the flash, the light); players can't hurt her and she never hurts them.
 13. **2026-12-06 (V12): no special rules in rips or against bosses** ("★").
 14. **2026-12-06 (V13): the icon from Diablo 2's** ("Icon changed - from from D2"): a white horned helmet on dark brown, drawn by Claude in `tools/make_skill_icons.py` to match our other icons.
@@ -51,7 +51,9 @@ Krogon's references (2026-12-06): Diablo 2's Valkyrie icon (a white horned helme
 
 ## Playtest
 
-Checklist: `docs/playtests/claude-great-newton-ikhpot.md` (`vk-p1`…`vk-p5`, `vk-1`…`vk-17`, her behaviour `ai-1`…`ai-10`, then Sharpshooter's `ss-1`…`ss-8`), also on the phone page under "This round". Two-player steps listed there for the group evening.
+Checklist: `docs/playtests/claude-great-newton-ikhpot.md`, also on the phone page under "This round": `vk-p1`…`vk-p5` (the prototype, first), `vk-1`…`vk-17`, her behaviour `ai-1`…`ai-10`, Sharpshooter `ss-1`…`ss-8`. Two-player steps are listed there for the group evening.
+
+Krogon's feedback so far (not from a play-test): on the first build, "I love the look and feel of the valkyrie" (led to decision 17); on decision 17's plan, "everything looks good".
 
 ## Open questions for Krogon
 
@@ -59,13 +61,14 @@ None.
 
 ## Next steps
 
-1. His play-test (part 1 first); fix what fails.
-2. `/handoff`.
+1. Krogon's play-test, part 1 (`vk-p*`) first; fix what fails.
+2. The rest of the checklist, then a final check.
+3. Two players at the group evening (see-through look, taunt on another player's creatures).
 
 ## Checks
 
-Not run yet (`/handoff`). Builds and 874 tests pass (2026-12-06).
+`/handoff`, 2026-12-06: **Build** PASS (882 tests; CraftingOverhaul, Corruption and Orlog build). **Version:** gameplay changed, bump needed at merge (Orlog, Corruption, CraftingOverhaul); none changed here. **Multiplayer sync:** read in code, not tested: her network object carries her owner, name, armour, max health and taunts (`orlog_valkyrie_*` keys); taunts and flashes go through the registered `Orlog_ValkyrieTaunt` and `Orlog_ValkyrieFlash` messages; her prefab is registered in `OnVanillaPrefabsAvailable`; Sharpshooter is local. **Assets and names** PASS (`Sharpshooter.rgba` embedded in Orlog too; vanilla prefab names checked in the game dump). **FEATURES.md** PASS. **In-game:** needs Krogon's playtest.
 
 ## Merge notes
 
-Not ready. Gameplay will change (Orlog, CraftingOverhaul for the icon, maybe Corruption for affixes on her hits): version bump needed at merge.
+**Not ready:** waiting for Krogon's play-test. **Gameplay changed: version bump needed at merge: Orlog, Corruption, CraftingOverhaul** (Corruption for her affixes and corrupted targeting; CraftingOverhaul for the two icons). Up to date with `master`; no other remote branch with unmerged commits touches these files. Shared docs changed (add-only): `FEATURES.md`, `docs/CURRENT_STATE.md`, `docs/class-design.md`, `docs/mod-compatibility.md`, `docs/ARCHITECTURE.md`, `docs/GAME_DESIGN.md`.
