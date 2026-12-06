@@ -83,3 +83,7 @@ Setup: `orlog_skill Sharpshooter 1`, a bow and arrows, `spawn TrainingDummy`. Le
 - Players can't hurt each other's Valkyries.
 
 ### Your feedback
+- Krogon (2026-12-06, before the checklist): "I think you nailed it in a lot of aspects. I love the look and feel of the valkyrie. i would love to see some more advanced AI behavior though. Also, when nothing is happening and the valk is idle, let her roam around a little instead of standing right next to me. once I move a certain distance away from her, she responds. She should have a leash of say 40 meters or so. if an enemy is attacking it, valk should prioritise killing or taunting it away from me."
+
+### What changed after the feedback
+- Her behaviour (decision 17): roaming when idle, following once you're 12 m away, a 40 m leash, enemies attacking you first and her taunt saved to pull them off you. New steps `ai-1`…`ai-10` below.
