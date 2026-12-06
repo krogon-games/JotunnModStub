@@ -19,7 +19,7 @@ Confirmed by Krogon in game (single player, 2026-12-06: "well done on this one. 
 
 - **The doubled length (decision 12) is untested:** 12 → 24 m, the same 32 m/s. Final check `fin-1`.
 - **Thunderstride as built:** `FEATURES.md` → Thunderstride (decisions 2-12). Path rules in `Orlog/Rules/StridePath.cs`; 16 tests.
-- Claude's choices inside the decisions (no complaints in the play-test): the speed stays 32 m/s, so a 24 m dash takes 0.75 s; the hit band is 0.15–1.65 m above the ground (high flyers aren't struck); the spear wears and the Spears skill rises only when the dash hits something; up to 3 m past the end is looked at to come out past a creature.
+- Claude's choices (no complaints in the play-test): 32 m/s; hits 0.15–1.65 m above the ground; wear and Spears skill only on a dash that hits.
 - The three new patches (`Humanoid.CustomFixedUpdate`, `Player.IsDodgeInvincible`, `Game.Start`) aren't checked against the group's other mods' code (installing the decompiler was refused in this session).
 - Not tested with two players: others seeing the bolt and you vanishing, hits on creatures another player's game runs. For the group evening.
 
@@ -54,13 +54,7 @@ None.
 
 ## Checks
 
-`/handoff`, 2026-12-06:
-- **Build:** PASS (`dotnet test`: 863 passed; Orlog and CraftingOverhaul build with no errors, against the stand-in game folder).
-- **Version:** gameplay changed: version bump needed at merge (Orlog, CraftingOverhaul). This branch changed no version.
-- **Multiplayer sync:** read in code, not tested: the look goes to every player through a registered message (`Orlog_Stride`); hits on another player's creatures go through the game's own damage message; no new settings; the table changes sync through the version bump.
-- **Assets and names:** PASS: the new icon is picked up by the existing `Assets\Skills\*.rgba` entry; no new text tokens (`$msg_staminarequired` is the game's own); the Dundr staff (`StaffLightning`) is reused through existing code.
-- **FEATURES.md:** PASS: row, section, patch list and changelog updated.
-- **In-game:** solo play-test passed (Krogon, 2026-12-06: "the skill works great, no issues"); the doubled length needs Krogon's final check (`fin-1`); two players untested.
+`/handoff`, 2026-12-06: **Build** PASS (863 tests; Orlog and CraftingOverhaul build). **Version:** bump needed at merge (Orlog, CraftingOverhaul); none changed here. **Multiplayer sync:** read in code, not tested (the look via the registered `Orlog_Stride` message; hits via the game's damage message). **Assets and names** PASS. **FEATURES.md** PASS. **In-game:** solo passed (2026-12-06); `fin-1` and two players to do.
 
 ## Merge notes
 
