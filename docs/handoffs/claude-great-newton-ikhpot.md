@@ -1,10 +1,10 @@
 # Handoff: `claude/great-newton-ikhpot`
 
-**Written:** 2026-12-06 (`/handoff`). Started from `master` (`c3595e3` and the coordinator's update after PR #120). 11 commits ahead of `master`, 0 behind. No PR yet.
+**Written:** 2026-12-06 (`/handoff`); merge noted the same day by the coordinator. Started from `master` (`c3595e3` and the coordinator's update after PR #120). **Merged into `master` as PR #122** (merge commit `ed50921`), with Orlog 0.16.0, Corruption 0.15.0 and CraftingOverhaul 0.11.0.
 
 ## Stage
 
-*Ready to merge.* Krogon's single-player play-test passed every step (2026-12-06); two players left for the group evening.
+*Merged* (PR #122, 2026-12-06). Krogon's single-player play-test passed every step; two players left for the group evening (`PLAYTEST.md` → Session 2, 2j step 15).
 
 ## Purpose
 
@@ -63,8 +63,7 @@ None.
 
 ## Next steps
 
-1. Merge (Krogon asks for the PR); the coordinator raises the versions.
-2. Two players at the group evening (2j step 15).
+1. Two players at the group evening (2j step 15).
 
 ## Checks
 
@@ -72,4 +71,4 @@ None.
 
 ## Merge notes
 
-**Ready to merge:** Krogon's play-test passed (single player), no check failed, up to date with `master`, pushed. **Gameplay changed: version bump needed at merge: Orlog, Corruption, CraftingOverhaul** (Corruption for her affixes and corrupted targeting; CraftingOverhaul for the two icons). Up to date with `master`; no other remote branch with unmerged commits touches these files. Shared docs changed (add-only): `FEATURES.md`, `docs/CURRENT_STATE.md`, `docs/class-design.md`, `docs/mod-compatibility.md`, `docs/ARCHITECTURE.md`, `docs/GAME_DESIGN.md`.
+**Merged** (PR #122, 2026-12-06, merge commit `ed50921`), on Krogon's word ("Merge this branch into master using a pull request. Raise the version of gameplay changed"). Versions raised on the branch before the PR: **Orlog 0.15.0 → 0.16.0, Corruption 0.14.0 → 0.15.0, CraftingOverhaul 0.10.0 → 0.11.0**. Decisions 1–17 copied into `docs/DECISIONS.md` by the coordinator; [#44](https://github.com/krogon-games/JotunnModStub/issues/44) closed. The branch is **safe to delete** once the coordinator's update is merged.
