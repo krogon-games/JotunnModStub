@@ -47,9 +47,9 @@ namespace CraftingOverhaul.Tests
         public void TheTableHoldsKrogonsNumbers()
         {
             var v = Values();
-            // Decision 11: "50 eitr and 1 minute cooldown", at every level.
-            Assert.Equal(50f, v.Get("Valkyrie", "mana_cost", 1));
-            Assert.Equal(50f, v.Get("Valkyrie", "mana_cost", 20));
+            // Decision 15: "10 Eitr for now and scaling +1 Eitr per level"; decision 11: a 1 minute cooldown.
+            Assert.Equal(10f, v.Get("Valkyrie", "mana_cost", 1));
+            Assert.Equal(29f, v.Get("Valkyrie", "mana_cost", 20));
             Assert.Equal(60f, v.Get("Valkyrie", "cooldown_s", 20));
             // Decision 4: 100% -> 400% of your health; decision 8: 60% -> 150% of the weapon's hit.
             Assert.Equal(100f, v.Get("Valkyrie", "health_pct", 1));

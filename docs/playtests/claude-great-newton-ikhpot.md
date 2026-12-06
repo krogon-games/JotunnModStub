@@ -2,7 +2,7 @@
 
 ## Round: Valkyrie (2026-12-06)
 
-Built from your answers (decisions 1-14). F1-F7 are built as I recommended, until you answer them; changing them is quick.
+Built from your answers (decisions 1-15): F1-F5 and F7 as recommended, eitr 10 + 1 per level (F6).
 
 Part 1 (`vk-p*`) is the prototype: whether a copy of the player body works as a creature at all. If any `vk-p` step fails badly, stop there and tell me, because the rest depends on it.
 
@@ -13,7 +13,7 @@ Part 1 (`vk-p*`) is the prototype: whether a copy of the player body works as a 
 - Put Valkyrie on a slot. She casts from the slot key.
 - Spawn the weapons: `spawn SpearBronze`, `spawn BowFineWood`, `spawn ArrowFire 20`, `spawn CrossbowArbalest`, `spawn BoltIron 20`.
 - `god` off unless a step says otherwise.
-- Eitr: you need 50. Use `orlog_stat ene 30`, or eat eitr food.
+- Eitr: 10 at skill level 1, 29 at level 20 (your answer to F6).
 - `orlog_valkyrie` brings her out for free (no eitr, no cooldown), and `orlog_valkyrie 20` at skill level 20.
 - `orlog_valkyrie info` prints her health, weapon, ammo and target in the console (F5).
 - `orlog_valkyrie dismiss` sends her away, and `orlog_valkyrie ready` clears the cooldown.
@@ -27,7 +27,7 @@ Part 1 (`vk-p*`) is the prototype: whether a copy of the player body works as a 
 
 ### Part 2: the skill
 6. [ ] `vk-1` The skills panel: Valkyrie (Passive and Magic tab) has the new icon, a white horned helmet on dark brown. Its text matches what she does. Decoy still says "Coming later".
-7. [ ] `vk-2` Cast her from the slot key → you raise your hand with the Forsaken-power motion. Your Forsaken power does **not** start. Eitr drops by 50.
+7. [ ] `vk-2` Cast her from the slot key → you raise your hand with the Forsaken-power motion. Your Forsaken power does **not** start. Eitr drops by 10 at skill level 1 (29 at level 20).
 8. [ ] `vk-3` The slot shows a 60 s cooldown, and pressing the key during it says how long is left. Log out and back in during the cooldown → it is still running.
 9. [ ] `vk-4` Weapon choice:
    - Hold a sword, axe or nothing → she takes your strongest spear, bow or crossbow from your bag.

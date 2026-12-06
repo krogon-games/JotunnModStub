@@ -10,7 +10,7 @@ namespace Orlog.Content
     /// <summary>
     ///     Casting the Valkyrie and keeping her (Krogon, 2026-12-06, <c>docs/handoffs/claude-great-newton-ikhpot.md</c>):
     ///     <list type="bullet">
-    ///         <item>the cast (decision 11): quick cast from her slot key, the game's Forsaken-power raise, 50 eitr, a 60 s
+    ///         <item>the cast (decision 11): quick cast from her slot key, the game's Forsaken-power raise, 10 eitr + 1 per skill level (decision 15), a 60 s
     ///         cooldown that survives logging out; she appears 2 m in front of you in a pillar of gold light;</item>
     ///         <item>her weapon (decision 7, F2-F3): a copy of the bow, crossbow or spear in your hands, else your strongest
     ///         of those in your bag (its affixes come with it: they are on the item); copies of your arrows or bolts, never

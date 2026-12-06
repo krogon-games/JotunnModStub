@@ -282,13 +282,14 @@ NEW_SKILLS = {
         ("cooldown_s", "s", ("flat", 10, "2026-12-05")),
     ]),
     # Valkyrie (Krogon, 2026-12-06, docs/handoffs/claude-great-newton-ikhpot.md, decisions 2-14): a gold-armoured copy of
-    # a player character that fights beside you. "make it expensive. 50 eitr and 1 minute cooldown" (decision 11); her
+    # a player character that fights beside you. "1 minute cooldown" (decision 11); eitr "10 Eitr for now and scaling +1
+    # Eitr per level" (decision 15, 2026-12-06, replacing decision 11's 50); her
     # health "100% -> 400%" of yours (Diablo 2's x4 growth, 528 -> 2,200; decision 4); each hit "60% -> 150%" of the
     # weapon's normal hit (decision 8); her taunt every "15 second[s]" (decision 5), reaching Inner Sight's 18 yards
     # (16.5 m) and holding 3 s (Dota 2's Berserker's Call, 2 -> 3.2 s), both recommended and waiting for Krogon (F1);
     # she fights enemies within 20 m of you (decision 6) and comes back to your side past 40 m (decision 10).
     "Valkyrie": (None, [
-        ("mana_cost", "flat", ("flat", 50, "2026-12-06")),
+        ("mana_cost", "flat", ("line", 10, 29, "2026-12-06")),
         ("cooldown_s", "s", ("flat", 60, "2026-12-06")),
         ("health_pct", "%", ("line", 100, 400, "2026-12-06")),
         ("weapon_damage_pct", "%", ("line", 60, 150, "2026-12-06")),

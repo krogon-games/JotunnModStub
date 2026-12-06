@@ -4,7 +4,7 @@
 
 ## Stage
 
-*Waiting for Krogon's playtest* (built 2026-12-06; F1-F7 built as recommended until he answers).
+*Waiting for Krogon's playtest* (built 2026-12-06).
 
 ## Purpose
 
@@ -41,19 +41,20 @@ Krogon's references (2026-12-06): Diablo 2's Valkyrie icon (a white horned helme
 13. **2026-12-06 (V12): no special rules in rips or against bosses** ("★").
 14. **2026-12-06 (V13): the icon from Diablo 2's** ("Icon changed - from from D2"): a white horned helmet on dark brown, drawn by Claude in `tools/make_skill_icons.py` to match our other icons.
 
+15. **2026-12-06 (F1-F7): "F1-F7 all ★ except F6. Make it 10 Eitr for now and scaling +1 Eitr per level."** F1 the taunt: on arrival and then every 15 s with an enemy near, 16.5 m (Inner Sight's reach), holds 3 s (Dota 2's Berserker's Call), bosses too. F2: the bow, crossbow or spear in your hands, else the strongest of those in your bag, none refuses the cast; she keeps it until the next cast. F3: copies of the arrows or bolts you'd shoot, never yours; none: wood arrows or bone bolts. F4: her hit is the hit you'd make with that weapon (your skill, its affixes) times her share. F5: Life Steal and Bloodforged heal her, Fenrir and Swift speed her; parry, stamina and durability affixes do nothing on her; enemy-side affixes work as on yours. F6 (changed): **eitr 10 + 1 per skill level (10 → 29)**, replacing decision 11's 50; the 60 s cooldown stays. F7: other players' Valkyries about 40% visible.
+
 ## Playtest
 
 Checklist: `docs/playtests/claude-great-newton-ikhpot.md` (`vk-p1`…`vk-p5`, then `vk-1`…`vk-17`), also on the phone page under "This round". Two-player steps listed there for the group evening.
 
 ## Open questions for Krogon
 
-Asked 2026-12-06, built as recommended until answered: F1 the taunt (16.5 m, holds 3 s, bosses too, first on arrival), F2 the weapon when you hold none of the three (strongest in the bag; kept until the next cast), F3 her arrows (copies of yours, else wood arrows/bone bolts), F4 her hit = your hit with that weapon, F5 which affixes go to her, F6 50 eitr out of reach until about level 24, F7 others' Valkyries about 40% visible.
+None.
 
 ## Next steps
 
-1. Krogon's answers to F1-F7; change what he changes.
-2. His play-test (part 1 first); fix what fails.
-3. `/handoff`.
+1. His play-test (part 1 first); fix what fails.
+2. `/handoff`.
 
 ## Checks
 

@@ -15,7 +15,7 @@ Dodge,Dodge,1,2,1,v1,passive,,0,0,Chance to avoid a melee hit while standing or 
 Avoid,Avoid,1,2,2,v1,passive,,0,0,Chance to avoid a projectile while standing or attacking
 Evade,Evade,1,2,3,v1,passive,,0,0,Chance to avoid any hit while moving
 Decoy,Decoy,1,3,1,later,cast,,19,-0.75,"A tinted, standing copy of you that creatures attack instead"
-Valkyrie,Valkyrie,1,3,2,v1,cast,,50,0,"Summon a gold-armoured Valkyrie who fights beside you with a copy of your bow, crossbow or spear, and taunts nearby creatures onto herself"
+Valkyrie,Valkyrie,1,3,2,v1,cast,,10,1,"Summon a gold-armoured Valkyrie who fights beside you with a copy of your bow, crossbow or spear, and taunts nearby creatures onto herself"
 Pierce,Pierce,1,3,3,v1,passive,,0,0,Chance for an arrow or javelin to pass through and hit the next enemy
 Jab,Jab,2,1,1,v1,attack,spear,2,0.25,A fast series of thrusts
 Impale,Impale,2,1,2,v1,attack,spear,3,0,One heavy thrust; wears the spear down faster
