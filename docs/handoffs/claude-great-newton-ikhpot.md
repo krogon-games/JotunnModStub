@@ -4,7 +4,7 @@
 
 ## Stage
 
-*Asking Krogon questions* (the last few), then *building*: the player-copy prototype first.
+*Waiting for Krogon's playtest* (built 2026-12-06; F1-F7 built as recommended until he answers).
 
 ## Purpose
 
@@ -16,7 +16,11 @@ Nothing confirmed in game yet.
 
 ## Half-done and known issues
 
-- Not started: the prototype (a copy of a player character the game treats as a friendly creature, seen on every player's game).
+- **Built, untested** (`FEATURES.md` → Valkyrie): the player prefab run as a creature (`ValkyriePrefab`, `ValkyrieCharacter`, `ValkyrieAI`), the cast, weapon copy, taunt, look and her rules (`ValkyrieRules`, 11 tests; 874 pass). Corruption: her weapon's affixes work on her hits, kills and attack speed; corrupted creatures fight her (`ValkyrieLink`).
+- The prototype's question (does the player body work as a creature everywhere) is play-test part 1 (`vk-p*`); no game here to try it.
+- Claude's choices: a 0.25 s pause between her melee attacks and 0.2 s between shots; she shoots from up to 30 m; her skin and hair colours; the taunt's Dvergr shout, her arrival sound (the player's spawn sound) and the leave sound (the player's leave sound); the see-through look uses the plainest see-through shader the game has (named in the log).
+- Known limits: other players' see-through Valkyrie doesn't show her armour's painted-on parts (the helmet and weapon models do); in a world with a world level above 0 she also gets the game's creature armour.
+- Installed for the check, outside the repository: `ilspycmd` 8.2 (global .NET tool) and the three group mods from Thunderstore in the scratch folder. No overlap with the new patches (`docs/mod-compatibility.md`).
 
 ## Decisions
 
@@ -39,21 +43,21 @@ Krogon's references (2026-12-06): Diablo 2's Valkyrie icon (a white horned helme
 
 ## Playtest
 
-Nothing to test yet. Checklist (when written): `docs/playtests/claude-great-newton-ikhpot.md`.
+Checklist: `docs/playtests/claude-great-newton-ikhpot.md` (`vk-p1`…`vk-p5`, then `vk-1`…`vk-17`), also on the phone page under "This round". Two-player steps listed there for the group evening.
 
 ## Open questions for Krogon
 
-Asked 2026-12-06: the taunt's details (radius, how long it holds, bosses), which weapon she takes when you hold none of the three, her arrows and bolts, and 50 eitr being out of reach for a new character.
+Asked 2026-12-06, built as recommended until answered: F1 the taunt (16.5 m, holds 3 s, bosses too, first on arrival), F2 the weapon when you hold none of the three (strongest in the bag; kept until the next cast), F3 her arrows (copies of yours, else wood arrows/bone bolts), F4 her hit = your hit with that weapon, F5 which affixes go to her, F6 50 eitr out of reach until about level 24, F7 others' Valkyries about 40% visible.
 
 ## Next steps
 
-1. Prototype: the player copy as a friendly creature, seen by every player, with gear and a weapon.
-2. Build Valkyrie to the decisions above.
-3. Write the checklist (and the phone page).
+1. Krogon's answers to F1-F7; change what he changes.
+2. His play-test (part 1 first); fix what fails.
+3. `/handoff`.
 
 ## Checks
 
-Not run yet.
+Not run yet (`/handoff`). Builds and 874 tests pass (2026-12-06).
 
 ## Merge notes
 
