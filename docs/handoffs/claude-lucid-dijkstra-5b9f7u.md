@@ -1,10 +1,10 @@
 # Handoff: `claude/lucid-dijkstra-5b9f7u`
 
-**Written:** 2026-12-06 (`/handoff`). Started from `master` (`8da986a`, which already has `6fcb8cc`); 7 commits ahead of `master`, 0 behind. No PR.
+**Written:** 2026-12-06 (`/handoff`); merge noted the same day by the coordinator. Started from `master` (`8da986a`, which already has `6fcb8cc`). **Merged into `master` as PR #118** (merge commit `c3595e3`), with Orlog 0.15.0 and CraftingOverhaul 0.10.0.
 
 ## Stage
 
-*Ready to merge*: the solo play-test passed 2026-12-06, and the final check of the doubled length (`fin-1`) too ("fin-1 passed").
+*Merged* (PR #118, 2026-12-06). The solo play-test and the final check passed (single player); two players left for the group evening (`PLAYTEST.md` → Session 2, 2j step 14).
 
 ## Purpose
 
@@ -48,7 +48,7 @@ None.
 
 ## Next steps
 
-1. Merge into `master` (Orlog 0.15.0, CraftingOverhaul 0.10.0); two-player step 2j-14 for the group evening.
+1. Two players: `PLAYTEST.md` → Session 2, 2j step 14.
 2. Check the three new patches in the group's mods' code (#86 or the next session that can install the decompiler).
 
 ## Checks
@@ -57,4 +57,4 @@ None.
 
 ## Merge notes
 
-**Ready to merge** (Krogon, 2026-12-06: "fin-1 passed, Merge this branch"). The three new patches aren't checked in the group's other mods' code; merged with that noted in `docs/mod-compatibility.md`. Up to date with `master` (0 behind); no other remote branch has unmerged commits, so no file clashes. Gameplay changed: version bump needed at merge (Orlog: the skill and tables; CraftingOverhaul: the new icon). Shares `FEATURES.md`, `docs/mod-compatibility.md`, `docs/CURRENT_STATE.md`, `docs/GAME_DESIGN.md`, `docs/class-design.md`, `docs/PLAYTEST.md` and `docs/images/skill_icons_preview.png` with other branches (added to, nothing rewritten).
+**Merged** (PR #118, 2026-12-06, merge commit `c3595e3`), on Krogon's word ("fin-1 passed, Merge this branch"). Versions raised on the branch before the PR: Orlog 0.14.0 → 0.15.0, CraftingOverhaul 0.9.0 → 0.10.0. The three new patches still aren't checked in the group's other mods' code (`docs/mod-compatibility.md`). The branch is **safe to delete** once the coordinator's update is merged.
