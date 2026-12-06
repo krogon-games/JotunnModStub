@@ -55,6 +55,10 @@ Open the console with F5 while in a world (start the game with `-console` if it 
 - If two players take from the same unopened chest in the same instant, the last write wins.
 
 ## Changelog
+- 0.10.0 (2026-12-06): Thunderstride's skill icon (Lightning Strike's removed) (PR #118). Needs Orlog 0.15.0.
+- 0.9.0 (2026-12-05): Odin's Dance's and God's Rebuke's skill icons (Fend's and Charged Strike's removed) (PR #115).
+- 0.8.0 (2026-11-29): Rán's Hook's skill icon (Poison Javelin's removed) (PR #108).
+- 0.7.0 (2026-11-28): the skills panel's Basic card above the tabs and Gungnir's Throw's icon (PR #106).
 - 0.6.0 (2026-11-26): works with Valheim 1.0.30. The game removed `SoftReference.Name`, which stopped biome detection's Locations collector (the other collectors carried on); it now uses the loaded prefab's own name. No other change.
 - 0.5.0 (2026-11-15): the skills panel shows skill cards (#66, PR #68): nine cards per tab with icon, name, rank and a rank bar, a gold glow on the selected card, the Learn button beside the skill slots, and icons on the four attributes. The old tree view with its tiers and arrows is gone. Needs Orlog 0.4.0.
 - 0.4.0 (2026-11-15): biome grouping no longer freezes the game for about 20 seconds after spawning: the result is saved to `BepInEx/cache/CraftingOverhaul.biomes.txt` and reused while the game and mods are unchanged, and is otherwise worked out in the background. The classes UI's sample ("demo") data, its `Demo` setting and the `co_classes_stone` command are removed; the screens show Orlog's answers. The skills panel is larger (`SkillsPanelSize` fixes a size); right-click a skill cross slot to toggle quick cast.

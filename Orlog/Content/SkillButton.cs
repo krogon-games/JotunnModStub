@@ -91,7 +91,7 @@ namespace Orlog.Content
         private static class Controls
         {
             private static void Prefix(Player __instance, ref bool attack, ref bool attackHold, ref bool secondaryAttack, ref bool secondaryAttackHold,
-                ref bool block, ref bool blockHold, ref bool run)
+                ref bool block, ref bool blockHold, ref bool run, ref bool jump, ref bool dodge)
             {
                 if (__instance != Player.m_localPlayer || !Progress.Ready || Attributes.ClassOf(__instance) == null)
                 {
@@ -109,6 +109,11 @@ namespace Orlog.Content
                     if (GodsRebuke.Active)
                     {
                         attack = attackHold = secondaryAttack = secondaryAttackHold = block = blockHold = run = false;
+                    }
+                    // Mid-dash in Thunderstride: nothing else starts until it ends.
+                    if (Thunderstride.Dashing)
+                    {
+                        attack = attackHold = secondaryAttack = secondaryAttackHold = block = blockHold = run = jump = dodge = false;
                     }
                 }
                 catch (System.Exception ex)
@@ -260,6 +265,15 @@ namespace Orlog.Content
                     attack = false;
                     attackHold = false;
                     GodsRebuke.Hold(player, skill, pressed);
+                    return;
+                }
+                if (ActiveSkillRules.IsThunderstride(skill.Id))
+                {
+                    // Thunderstride: no attack; a tap dashes (Thunderstride, decision 2).
+                    s_pending = null;
+                    attack = false;
+                    attackHold = false;
+                    Thunderstride.Use(player, skill, pressed);
                     return;
                 }
                 if (ActiveSkillRules.Throws(skill.Id))

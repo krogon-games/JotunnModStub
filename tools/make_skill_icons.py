@@ -1026,17 +1026,27 @@ def icon_gods_rebuke(cv):
     sparkle(cv, V(66, 38), 7, (1, 1, 1), GLOW_GOLD)
 
 
-def icon_lightning_strike(cv):
-    aura(cv, GLOW_SPARK, 0.22)
-    nodes = [V(22, 62), V(40, 30), V(60, 64), V(78, 34)]
-    for i in range(3):
-        bolt(cv, bolt_points(nodes[i], nodes[i + 1], 6, 3.4, 40 + i), 3.4, 2.0)
-    for i, p in enumerate(nodes):
-        orb = m_circle(p, 5.5 if i else 4.5)
-        glow(cv, orb, GLOW_SPARK, 3, 1.6)
-        outline(cv, orb, 0.8, BOLT_EDGE, 0.8)
-        fill(cv, orb, SPARK, depth=1.8, bias=0.2)
-        sparkle(cv, p, 8 if i else 6.5, (1, 1, 1))
+def icon_thunderstride(cv):
+    """Thunderstride (2026-12-05, replaces Lightning Strike): the Amazon become a bolt, a spear riding a broad zig-zag
+    lightning stroke from the bottom left to the top right, with motion streaks behind it and a flash where it lands."""
+    aura(cv, GLOW_SPARK, 0.24)
+    start, end = V(22, 76), V(76, 26)
+    # The bolt the spear rides: a broad zig-zag, the spear's own line.
+    bolt(cv, bolt_points(start, end, 4, 17, 71), 7.0, 3.4, glow_s=1.4, glow_r=3.4)
+    # Streaks behind it: the dash.
+    d = unit(end - start)
+    n = perp(d)
+    streaks = []
+    for off, back, length in ((-9, 4, 16), (8, 8, 13), (-3, 14, 10)):
+        tail = start + n * off + d * back
+        streaks.append([tail, tail + d * length])
+    speed_lines(cv, streaks, 2.4, SPARK, alpha=0.75, glow_colour=GLOW_SPARK)
+    spear(cv, start + d * 18, end - d * 4, head_len=17, head_w=10, shaft=3.6,
+          glow_colour=GLOW_SPARK, glow_s=0.8)
+    orb = m_circle(end, 6)
+    glow(cv, orb, GLOW_SPARK, 3.5, 2.0)
+    fill(cv, orb, SPARK, depth=2, bias=0.35)
+    sparkle(cv, end, 11, (1, 1, 1), None, 45)
 
 
 def icon_lightning_fury(cv):
@@ -1158,7 +1168,7 @@ TABS = [
         ("Decoy", icon_decoy), ("Valkyrie", icon_valkyrie), ("Pierce", icon_pierce)]),
     ("Javelin and Spear", [
         ("Jab", icon_jab), ("Impale", icon_impale), ("OdinsDance", icon_odins_dance),
-        ("GodsRebuke", icon_gods_rebuke), ("LightningStrike", icon_lightning_strike), ("LightningBolt", icon_lightning_bolt),
+        ("GodsRebuke", icon_gods_rebuke), ("Thunderstride", icon_thunderstride), ("LightningBolt", icon_lightning_bolt),
         ("RansHook", icon_rans_hook), ("PlagueJavelin", icon_plague_javelin), ("LightningFury", icon_lightning_fury)]),
 ]
 CLASS_ICON = ("Amazon", icon_amazon)

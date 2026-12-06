@@ -21,7 +21,7 @@ Jab,Jab,2,1,1,v1,attack,spear,2,0.25,A fast series of thrusts
 Impale,Impale,2,1,2,v1,attack,spear,3,0,One heavy thrust; wears the spear down faster
 OdinsDance,Odin's Dance,2,1,3,v1,attack,spear,5,0,"Sweep the spear all round you, hitting every enemy within reach once; keeps spinning while held"
 GodsRebuke,God's Rebuke,2,2,1,v1,attack,spear,4,0.25,"Brace behind your shield: hits from the front and sides are halved, and a full stagger bar turns into a shield bash"
-LightningStrike,Lightning Strike,2,2,2,later,attack,spear,9,0,The thrust releases chain lightning to nearby enemies
+Thunderstride,Thunderstride,2,2,2,v1,attack,spear,9,1,"Become a bolt: dash along the ground where you look, striking every enemy you pass through with lightning"
 LightningBolt,Lightning Bolt,2,2,3,v1,attack,spear,6,0.25,The javelin (a spectral copy) turns into lightning
 RansHook,Rán's Hook,2,3,1,v1,attack,spear,9,0.25,A ghost javelin on a line drags the creature it hits to you; a boss pulls you to it
 PlagueJavelin,Plague Javelin,2,3,2,v1,attack,spear,7,0.5,A spreading poison cloud where the javelin (a spectral copy) lands

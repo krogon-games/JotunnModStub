@@ -29,6 +29,7 @@ namespace Orlog.Content
             CommandManager.Instance.AddConsoleCommand(new ShockwaveCommand());
             CommandManager.Instance.AddConsoleCommand(new DanceHoldCommand());
             CommandManager.Instance.AddConsoleCommand(new DanceDamageCommand());
+            CommandManager.Instance.AddConsoleCommand(new Thunderstride.StrideCommand());
         }
 
         private static void Say(string text)
