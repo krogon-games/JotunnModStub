@@ -20,7 +20,7 @@ Confirmed by Krogon in game (single player, 2026-12-06: "well done on this one. 
 
 - **Thunderstride as built:** `FEATURES.md` → Thunderstride (decisions 2-12). Path rules in `Orlog/Rules/StridePath.cs`; 16 tests.
 - Claude's choices (no complaints in the play-test): 32 m/s; hits 0.15–1.65 m above the ground; wear and Spears skill only on a dash that hits.
-- The three new patches (`Humanoid.CustomFixedUpdate`, `Player.IsDodgeInvincible`, `Game.Start`) aren't checked against the group's other mods' code (installing the decompiler was refused in this session).
+- The three new patches were checked against the group's other mods' code on 2026-12-06 (after Krogon's rule to allow installing tools, PR #120): no overlap (`docs/mod-compatibility.md`). Installed for it, outside the repository: `ilspycmd` 8.2 (a global .NET tool) and the three mods from Thunderstore, in the session's scratch folder.
 - Not tested with two players: others seeing the bolt and you vanishing, hits on creatures another player's game runs. For the group evening.
 
 ## Decisions
@@ -49,7 +49,6 @@ None.
 ## Next steps
 
 1. Two players: `PLAYTEST.md` → Session 2, 2j step 14.
-2. Check the three new patches in the group's mods' code (#86 or the next session that can install the decompiler).
 
 ## Checks
 
@@ -57,4 +56,4 @@ None.
 
 ## Merge notes
 
-**Merged** (PR #118, 2026-12-06, merge commit `c3595e3`), on Krogon's word ("fin-1 passed, Merge this branch"). Versions raised on the branch before the PR: Orlog 0.14.0 → 0.15.0, CraftingOverhaul 0.9.0 → 0.10.0. The three new patches still aren't checked in the group's other mods' code (`docs/mod-compatibility.md`). The branch is **safe to delete** once the coordinator's update is merged.
+**Merged** (PR #118, 2026-12-06, merge commit `c3595e3`), on Krogon's word ("fin-1 passed, Merge this branch"). Versions raised on the branch before the PR: Orlog 0.14.0 → 0.15.0, CraftingOverhaul 0.9.0 → 0.10.0. The three new patches were checked in the group's other mods' code afterwards (2026-12-06): no overlap. The branch is **safe to delete** once the coordinator's update is merged.

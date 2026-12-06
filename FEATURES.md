@@ -1909,7 +1909,7 @@ Look B (decision 8): a see-through gold copy of the shield's model with a gold l
 
 **Harmony patch targets:** `Humanoid.CustomFixedUpdate` postfix (`Thunderstride.Carry`: only the local player while dashing; sets its body's position and velocity and `m_maxAirAltitude`; never skips the game's code); `Player.IsDodgeInvincible` postfix (`Thunderstride.Untouchable`: true for the local player while dashing); `Game.Start` postfix (`ThunderstrideLook.RegisterRpc`, registers `Orlog_Stride`). The existing `Player.SetControls` prefix (`SkillButton`) turns attacks, block, running, jumping and dodging off during the dash.
 
-**Known issues:** two players untested (others seeing the bolt and the dasher vanish, hits on creatures another player's game runs). A flying creature more than about 1.65 m above the ground isn't struck. Not checked in EquipmentAndQuickSlots', AdventureBackpacks' or PlantEasily's code for the three new patches (none of our recorded lists has them). Other players' name tags stay visible while the dasher is hidden.
+**Known issues:** two players untested (others seeing the bolt and the dasher vanish, hits on creatures another player's game runs). A flying creature more than about 1.65 m above the ground isn't struck. Checked 2026-12-06 in EquipmentAndQuickSlots 3.2.2', AdventureBackpacks 2.4.11' and PlantEasily 2.3.1's code: none patches the methods Thunderstride hooks (`docs/mod-compatibility.md`). Other players' name tags stay visible while the dasher is hidden.
 
 ## Boss bonus skill points
 
@@ -1936,6 +1936,9 @@ Diablo 2-style classes in a separate plugin: the Amazon first (group vote, 2026-
 ---
 
 ## Changelog
+
+### 2026-12-06 (coordinator, after PR #120)
+- **Thunderstride's patches checked against the group's mods:** EquipmentAndQuickSlots 3.2.2, AdventureBackpacks 2.4.11 and PlantEasily 2.3.1 (decompiled) patch none of `Humanoid.CustomFixedUpdate`, `Player.IsDodgeInvincible`, `Game.Start` or `Player.SetControls`. No code change.
 
 ### 2026-12-06 (coordinator, PR #118)
 - **Version bump for the Thunderstride round (`claude/lucid-dijkstra-5b9f7u`):** **Orlog 0.14.0 → 0.15.0** (Thunderstride, its tables and patches) and **CraftingOverhaul 0.9.0 → 0.10.0** (its skill icon) in each `.csproj`, main `.cs` and `Package/manifest.json`; Corruption 0.14.0 unchanged. Everyone and the server need the new build. Merged after Krogon's single-player play-test and final check passed; two players in `PLAYTEST.md` → Session 2, 2j step 14. The Orlog and CraftingOverhaul READMEs' changelogs caught up (0.11.0–0.15.0 and 0.7.0–0.10.0), and `PLAYER_SETUP.md`'s build check follows.
