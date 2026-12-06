@@ -8,7 +8,7 @@
 
 ## Purpose
 
-C7 part 2 ([#44](https://github.com/krogon-games/JotunnModStub/issues/44)): **Valkyrie** on the Amazon's Passive and Magic tab: a gold-armoured copy of a player character that fights for you. Decoy is not in this round (Krogon: it will be replaced or reworked).
+C7 part 2 ([#44](https://github.com/krogon-games/JotunnModStub/issues/44)): **Valkyrie** on the Amazon's Passive and Magic tab: a gold-armoured copy of a player character that fights for you; and **Sharpshooter**, a passive from Diablo 3 that replaces Decoy (decision 16).
 
 ## Done
 
@@ -42,6 +42,8 @@ Krogon's references (2026-12-06): Diablo 2's Valkyrie icon (a white horned helme
 14. **2026-12-06 (V13): the icon from Diablo 2's** ("Icon changed - from from D2"): a white horned helmet on dark brown, drawn by Claude in `tools/make_skill_icons.py` to match our other icons.
 
 15. **2026-12-06 (F1-F7): "F1-F7 all ★ except F6. Make it 10 Eitr for now and scaling +1 Eitr per level."** F1 the taunt: on arrival and then every 15 s with an enemy near, 16.5 m (Inner Sight's reach), holds 3 s (Dota 2's Berserker's Call), bosses too. F2: the bow, crossbow or spear in your hands, else the strongest of those in your bag, none refuses the cast; she keeps it until the next cast. F3: copies of the arrows or bolts you'd shoot, never yours; none: wood arrows or bone bolts. F4: her hit is the hit you'd make with that weapon (your skill, its affixes) times her share. F5: Life Steal and Bloodforged heal her, Fenrir and Swift speed her; parry, stamina and durability affixes do nothing on her; enemy-side affixes work as on yours. F6 (changed): **eitr 10 + 1 per skill level (10 → 29)**, replacing decision 11's 50; the 60 s cooldown stays. F7: other players' Valkyries about 40% visible.
+
+16. **2026-12-06: Sharpshooter replaces Decoy** (Krogon: "We are replacing Decoy with a Diablo 3 demon hunter passive called Sharpshooter. Gain 4% Critical Hit Chance every second. This bonus is reset 1 second after you successfully critically hit", with his level 1-20 table: crit gain +4% / +6% / +8.5% / +11% / +14% a second and a grace window of 1.0 / 1.2 / 1.5 / 1.8 / 2.0 s at skill levels 1 / 5 / 10 / 15 / 20). His answers to S1-S9 ("All ★"): S1 the table exactly, even steps between its levels; S2 the bonus adds to Critical Strike's chance (0% without points), the total capped at 100%, the bonus itself building to 100%; S3 it builds all the time, in and out of a fight; S4 after the first crit every hit keeps the full bonus for the grace window, then it drops to 0 and builds again; crits in the window don't extend it; S5 the same hits as Critical Strike (any weapon, creatures only; a crit doubles physical damage only); S6 the Valkyrie's crits use only Critical Strike's chance and never reset the bonus; S7 a buff icon showing the bonus ("Sharpshooter 36%"), gold during the grace window, the game's crit effect as usual, a top-left message with devcommands on; S8 the name Sharpshooter, an icon by Claude (an eye in a narrowing crosshair, gold); S9 dying and logging out reset it to 0. Built on this branch (part of #44).
 
 ## Playtest
 
