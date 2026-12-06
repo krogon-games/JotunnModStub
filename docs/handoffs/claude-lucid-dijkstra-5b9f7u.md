@@ -1,6 +1,6 @@
 # Handoff: `claude/lucid-dijkstra-5b9f7u`
 
-**Written:** 2026-12-05 (during the round, not by `/handoff`). Started from `master` (`8da986a`, which already has `6fcb8cc`). No PR.
+**Written:** 2026-12-06 (`/handoff`). Started from `master` (`8da986a`, which already has `6fcb8cc`); 7 commits ahead of `master`, 0 behind. No PR.
 
 ## Stage
 
@@ -36,7 +36,6 @@ Confirmed by Krogon in game (single player, 2026-12-06: "well done on this one. 
 9. **2026-12-05 (T8): other players see the same** ("Same. ★"): you vanish, the bolt, trail, burst and sound, drawn by each player's own game.
 10. **2026-12-05 (T9): no special rules in rips or against bosses** ("★").
 11. **2026-12-05 (T10): Claude draws the icon** ("★ draw it"): a spear inside a zig-zag bolt, in `tools/make_skill_icons.py`; Lightning Strike's icon goes.
-
 12. **2026-12-06 (play-test of `ts-*`): the length doubled at every level** ("well done on this one. executed perfectly. the skill works great, no issues. Just asking for 1 change. double the distance for each level, all the way from level 1 to 20"): **12 m at skill level 1 → 24 m at 20** (was 6 → 12; table `length_m`), the speed unchanged (32 m/s), so the longest dash takes 0.75 s.
 
 ## Playtest
@@ -51,12 +50,18 @@ None.
 
 1. Krogon's final check `fin-1`.
 2. Check the three new patches in the group's mods' code.
-3. `/handoff`, then a PR into `master`; add a two-player step for the group evening (`PLAYTEST.md` → Session 2, 2j).
+3. Once `fin-1` passes: a PR into `master`; add a two-player step for the group evening (`PLAYTEST.md` → Session 2, 2j).
 
 ## Checks
 
-Not run yet (`/handoff` runs them). Build (Orlog, CraftingOverhaul) and `dotnet test` (863 passed) passed in the session (2026-12-05).
+`/handoff`, 2026-12-06:
+- **Build:** PASS (`dotnet test`: 863 passed; Orlog and CraftingOverhaul build with no errors, against the stand-in game folder).
+- **Version:** gameplay changed: version bump needed at merge (Orlog, CraftingOverhaul). This branch changed no version.
+- **Multiplayer sync:** read in code, not tested: the look goes to every player through a registered message (`Orlog_Stride`); hits on another player's creatures go through the game's own damage message; no new settings; the table changes sync through the version bump.
+- **Assets and names:** PASS: the new icon is picked up by the existing `Assets\Skills\*.rgba` entry; no new text tokens (`$msg_staminarequired` is the game's own); the Dundr staff (`StaffLightning`) is reused through existing code.
+- **FEATURES.md:** PASS: row, section, patch list and changelog updated.
+- **In-game:** solo play-test passed (Krogon, 2026-12-06: "the skill works great, no issues"); the doubled length needs Krogon's final check (`fin-1`); two players untested.
 
 ## Merge notes
 
-Not ready: the skill isn't built or play-tested. Gameplay changed: version bump needed at merge (Orlog: the skill and tables; CraftingOverhaul: the new icon). Shares `FEATURES.md`, `docs/mod-compatibility.md`, `docs/CURRENT_STATE.md`, `docs/GAME_DESIGN.md`, `docs/class-design.md`, `docs/PLAYTEST.md` and `docs/images/skill_icons_preview.png` with other branches (added to, nothing rewritten).
+**Not ready yet:** Krogon's final check `fin-1` (the doubled length) is still to do, and the three new patches aren't checked in the group's other mods' code. Up to date with `master` (0 behind); no other remote branch has unmerged commits, so no file clashes. Gameplay changed: version bump needed at merge (Orlog: the skill and tables; CraftingOverhaul: the new icon). Shares `FEATURES.md`, `docs/mod-compatibility.md`, `docs/CURRENT_STATE.md`, `docs/GAME_DESIGN.md`, `docs/class-design.md`, `docs/PLAYTEST.md` and `docs/images/skill_icons_preview.png` with other branches (added to, nothing rewritten).
