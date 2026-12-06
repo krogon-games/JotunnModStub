@@ -287,7 +287,7 @@ NEW_SKILLS = {
     # health "100% -> 400%" of yours (Diablo 2's x4 growth, 528 -> 2,200; decision 4); each hit "60% -> 150%" of the
     # weapon's normal hit (decision 8); her taunt every "15 second[s]" (decision 5), reaching Inner Sight's 18 yards
     # (16.5 m) and holding 3 s (Dota 2's Berserker's Call, 2 -> 3.2 s), both recommended and waiting for Krogon (F1);
-    # she fights enemies within 20 m of you (decision 6) and comes back to your side past 40 m (decision 10).
+    # she fights enemies within 20 m of you (decision 6); her leash and behaviour numbers below (decision 17).
     # Sharpshooter (Krogon, 2026-12-06, docs/handoffs/claude-great-newton-ikhpot.md, decision 16; replaces Decoy): Diablo 3's
     # demon hunter passive. His table: critical hit chance gained a second "+4.0% / +6.0% / +8.5% / +11.0% / +14.0%" and
     # the grace window after a crit "1.0 / 1.2 / 1.5 / 1.8 / 2.0 sec" at skill levels 1 / 5 / 10 / 15 / 20, even steps
@@ -306,7 +306,16 @@ NEW_SKILLS = {
         ("taunt_radius_m", "m", ("flat", 16.5, "2026-12-06")),
         ("taunt_s", "s", ("flat", 3, "2026-12-06")),
         ("engage_m", "m", ("flat", 20, "2026-12-06")),
-        ("follow_m", "m", ("flat", 40, "2026-12-06")),
+        # Decision 17 (2026-12-06): "a leash of say 40 meters"; the rest are Claude's numbers for the behaviour he asked for
+        # (roaming when idle, following once he moves away, attackers of the owner first), tunable here.
+        ("leash_m", "m", ("flat", 40, "2026-12-06")),
+        ("teleport_m", "m", ("flat", 60, "2026-12-06")),
+        ("stuck_s", "s", ("flat", 8, "2026-12-06")),
+        ("roam_m", "m", ("flat", 8, "2026-12-06")),
+        ("follow_start_m", "m", ("flat", 12, "2026-12-06")),
+        ("idle_engage_m", "m", ("flat", 8, "2026-12-06")),
+        ("threat_s", "s", ("flat", 6, "2026-12-06")),
+        ("backoff_m", "m", ("flat", 4, "2026-12-06")),
     ]),
     # Venom Strike is the user's own skill (2026-11-16, docs/handoffs/claude-magical-babbage-slwwpn.md, decisions 10 and 11):
     # "25% at level 1, 100% at 20"; eitr "7, +0.5 per level" = Plague Javelin's mana. A poison cloud 3 m in every

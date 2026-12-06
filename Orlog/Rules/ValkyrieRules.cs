@@ -112,10 +112,87 @@ namespace Orlog.Rules
             return trainingDummy || (hostileToPlayers && !harmless);
         }
 
-        /// <summary>She comes back to her owner's side (decision 10) once farther than <paramref name="followMetres" />.</summary>
-        public static bool TooFar(float metresFromOwner, float followMetres)
+        // ---------------------------------------------------------------- behaviour (decision 17)
+
+        /// <summary>What she is doing: fighting, running back inside her leash, following her owner, or roaming near them.</summary>
+        public enum Mode
         {
-            return metresFromOwner > followMetres;
+            Fight = 0,
+            Return = 1,
+            Follow = 2,
+            Roam = 3
+        }
+
+        /// <summary>
+        ///     Decision 17's modes. Outside the leash she runs back whatever else is going on; with a target she fights; a
+        ///     follow carries on until she is close and her owner has stopped; she starts following once her owner is
+        ///     <paramref name="followStart" /> away; otherwise she roams near them.
+        /// </summary>
+        public static Mode Decide(bool haveTarget, float metresFromOwner, float leash, float followStart, bool following, bool ownerStill,
+            float closeEnough)
+        {
+            if (metresFromOwner > leash)
+            {
+                return Mode.Return;
+            }
+            if (haveTarget)
+            {
+                return Mode.Fight;
+            }
+            if (following && (metresFromOwner > closeEnough || !ownerStill))
+            {
+                return Mode.Follow;
+            }
+            return metresFromOwner > followStart ? Mode.Follow : Mode.Roam;
+        }
+
+        /// <summary>
+        ///     Whether she takes a creature on (decisions 6 and 17). One that attacked her owner or her lately, or the one she
+        ///     is fighting, she follows anywhere inside the leash; one that is alert (has noticed someone), or the training
+        ///     dummy, within her fighting area round her owner; one that hasn't noticed anyone only when it comes close to her
+        ///     owner, so she doesn't start fights with sleeping or grazing wildlife.
+        /// </summary>
+        public static bool Engages(bool threatening, bool current, bool alerted, bool trainingDummy, float metresFromOwner, float engage,
+            float idleEngage, float leash)
+        {
+            if (threatening || current)
+            {
+                return metresFromOwner <= leash;
+            }
+            if (alerted || trainingDummy)
+            {
+                return metresFromOwner <= engage;
+            }
+            return metresFromOwner <= idleEngage;
+        }
+
+        /// <summary>
+        ///     Her choice among the creatures she engages (lower is better): the nearest to her, but one attacking her owner
+        ///     comes before anything else anywhere inside her leash (80 m outweighs any distance there), one attacking her
+        ///     before the rest within 20 m; she sticks a little (3 m) to the one she fights, so she doesn't flick between two.
+        /// </summary>
+        public static float TargetScore(float metresFromHer, bool attackingOwner, bool attackingHer, bool current)
+        {
+            return metresFromHer - (attackingOwner ? 80f : 0f) - (attackingHer ? 20f : 0f) - (current ? 3f : 0f);
+        }
+
+        /// <summary>
+        ///     Her taunt when it is ready (decisions 5 and 17): to pull a creature off her owner, or into a crowd (three or
+        ///     more enemies in reach), or at a boss; not on a lone creature already fighting her.
+        /// </summary>
+        public static bool ShouldTaunt(bool ready, int onOwnerInReach, int foesInReach, bool bossInReach)
+        {
+            return ready && (onOwnerInReach > 0 || foesInReach >= 3 || bossInReach);
+        }
+
+        /// <summary>
+        ///     She reappears at her owner's side (decision 17, replacing decision 10's 40 m): only when she is farther than
+        ///     <paramref name="teleport" />, or has been outside her leash for <paramref name="stuckSeconds" /> (a boat, a
+        ///     portal, a cliff she can't get round).
+        /// </summary>
+        public static bool ShouldReappear(float metresFromOwner, float teleport, float secondsOutsideLeash, float stuckSeconds)
+        {
+            return metresFromOwner > teleport || secondsOutsideLeash >= stuckSeconds;
         }
 
         /// <summary>

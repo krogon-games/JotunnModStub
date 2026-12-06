@@ -19,6 +19,7 @@ Nothing confirmed in game yet.
 - **Built, untested** (`FEATURES.md` → Valkyrie): the player prefab run as a creature (`ValkyriePrefab`, `ValkyrieCharacter`, `ValkyrieAI`), the cast, weapon copy, taunt, look and her rules (`ValkyrieRules`, 11 tests; 874 pass). Corruption: her weapon's affixes work on her hits, kills and attack speed; corrupted creatures fight her (`ValkyrieLink`).
 - The prototype's question (does the player body work as a creature everywhere) is play-test part 1 (`vk-p*`); no game here to try it.
 - Claude's choices: a 0.25 s pause between her melee attacks and 0.2 s between shots; she shoots from up to 30 m; her skin and hair colours; the taunt's Dvergr shout, her arrival sound (the player's spawn sound) and the leave sound (the player's leave sound); the see-through look uses the plainest see-through shader the game has (named in the log).
+- **Her behaviour (decision 17) built, untested:** roaming, following, the 40 m leash, attackers of the owner first, the taunt saved for when it matters, giving up on what a spear can't reach, backing off with a bow (`FEATURES.md` → Valkyrie → Behaviour). The scenarios and numbers (8 m roam, 12 m follow, 60 m / 8 s reappear, 8 m for unaware creatures, 6 s threat memory, 4 m back-off) are Claude's, in the table.
 - **Sharpshooter built, untested** (`FEATURES.md` → Sharpshooter): decision 16 as answered; `SharpshooterState` (4 tests; 878 pass); its buff icon is the skill icon embedded in Orlog; Decoy and its icon are gone, so every Amazon skill is built.
 - Known limits: other players' see-through Valkyrie doesn't show her armour's painted-on parts (the helmet and weapon models do); in a world with a world level above 0 she also gets the game's creature armour.
 - Installed for the check, outside the repository: `ilspycmd` 8.2 (global .NET tool) and the three group mods from Thunderstore in the scratch folder. No overlap with the new patches (`docs/mod-compatibility.md`).
@@ -50,7 +51,7 @@ Krogon's references (2026-12-06): Diablo 2's Valkyrie icon (a white horned helme
 
 ## Playtest
 
-Checklist: `docs/playtests/claude-great-newton-ikhpot.md` (`vk-p1`…`vk-p5`, `vk-1`…`vk-17`, then Sharpshooter's `ss-1`…`ss-8`), also on the phone page under "This round". Two-player steps listed there for the group evening.
+Checklist: `docs/playtests/claude-great-newton-ikhpot.md` (`vk-p1`…`vk-p5`, `vk-1`…`vk-17`, her behaviour `ai-1`…`ai-10`, then Sharpshooter's `ss-1`…`ss-8`), also on the phone page under "This round". Two-player steps listed there for the group evening.
 
 ## Open questions for Krogon
 

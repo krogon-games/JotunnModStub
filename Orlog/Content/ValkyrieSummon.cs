@@ -17,8 +17,9 @@ namespace Orlog.Content
     ///         yours;</item>
     ///         <item>one at a time (decision 3): casting again replaces her at full health; she leaves when you die or log
     ///         out;</item>
-    ///         <item>following (decision 10): farther than 40 m (a portal, a boat), she comes back to your side in a gold
-    ///         flash with the health she had;</item>
+    ///         <item>her leash (decision 17, replacing decision 10's 40 m): outside 40 m she runs back (<see cref="ValkyrieAI" />);
+    ///         stuck outside it for 8 s, or more than 60 m away (a portal, a boat), she reappears at your side in a gold flash
+    ///         with the health she had;</item>
     ///         <item>her taunt (decision 5, F1): a red burst; creatures within 16.5 m attack only her for 3 s, bosses too;</item>
     ///         <item>her hits (decisions 6-8): never players, tames or buildings; the game's creature scaling taken back so
     ///         her hit is her owner's hit times her share; players never hurt her.</item>
@@ -50,6 +51,7 @@ namespace Orlog.Content
         private static float s_maxHealth;
         private static bool s_active;
         private static long s_ownerId;
+        private static float s_outsideLeash;
 
         /// <summary>Her share of the weapon's hit, with the admin's skill damage multiplier (decision 8).</summary>
         public static float DamageFactor { get; private set; } = 1f;
@@ -57,7 +59,20 @@ namespace Orlog.Content
         public static float TauntRadius { get; private set; } = 16.5f;
         public static float TauntSeconds { get; private set; } = 3f;
         public static float EngageMetres { get; private set; } = 20f;
-        public static float FollowMetres { get; private set; } = 40f;
+        /// <summary>Her leash round her owner (decision 17: "a leash of say 40 meters or so").</summary>
+        public static float LeashMetres { get; private set; } = 40f;
+        /// <summary>She reappears beside her owner past this, or after <see cref="StuckSeconds" /> outside the leash.</summary>
+        public static float TeleportMetres { get; private set; } = 60f;
+        public static float StuckSeconds { get; private set; } = 8f;
+        /// <summary>Idle: she roams this far round her owner, and follows once they are <see cref="FollowStartMetres" /> off.</summary>
+        public static float RoamMetres { get; private set; } = 8f;
+        public static float FollowStartMetres { get; private set; } = 12f;
+        /// <summary>A creature that hasn't noticed anyone is taken on only this close to her owner.</summary>
+        public static float IdleEngageMetres { get; private set; } = 8f;
+        /// <summary>How long a creature that hit her owner or her counts as attacking them.</summary>
+        public static float ThreatSeconds { get; private set; } = 6f;
+        /// <summary>With a bow or crossbow, a creature this close at her makes her back off.</summary>
+        public static float BackoffMetres { get; private set; } = 4f;
 
         public static ValkyrieCharacter Current => s_current;
 
@@ -117,7 +132,14 @@ namespace Orlog.Content
             TauntRadius = Get("taunt_radius_m", 16.5f);
             TauntSeconds = Get("taunt_s", 3f);
             EngageMetres = Get("engage_m", 20f);
-            FollowMetres = Get("follow_m", 40f);
+            LeashMetres = Get("leash_m", 40f);
+            TeleportMetres = Get("teleport_m", 60f);
+            StuckSeconds = Get("stuck_s", 8f);
+            RoamMetres = Get("roam_m", 8f);
+            FollowStartMetres = Get("follow_start_m", 12f);
+            IdleEngageMetres = Get("idle_engage_m", 8f);
+            ThreatSeconds = Get("threat_s", 6f);
+            BackoffMetres = Get("backoff_m", 4f);
             CooldownTotal = Get("cooldown_s", 60f);
             s_healthPercent = Get("health_pct", 100f);
         }
@@ -339,10 +361,13 @@ namespace Orlog.Content
                 }
                 s_health = me.GetHealth();
                 float far = Vector3.Distance(me.transform.position, owner.transform.position);
-                if (ValkyrieRules.TooFar(far, FollowMetres) && !owner.IsTeleporting())
+                // Outside her leash she runs back (ValkyrieAI); stuck there (a boat, a cliff) or far off, she reappears.
+                s_outsideLeash = far > LeashMetres ? s_outsideLeash + Time.deltaTime : 0f;
+                if (ValkyrieRules.ShouldReappear(far, TeleportMetres, s_outsideLeash, StuckSeconds) && !owner.IsTeleporting())
                 {
                     ValkyrieLook.SendFlash(me.transform.position, ValkyrieLook.FlashKind.Leave);
                     s_current = null;
+                    s_outsideLeash = 0f;
                     ZNetScene.instance.Destroy(me.gameObject);
                     Return(owner);
                 }

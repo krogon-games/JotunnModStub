@@ -43,18 +43,15 @@ Part 3 (`ss-*`) is Sharpshooter, which replaces Decoy (decision 16). Part 1 (`vk
     - `orlog_valkyrie 20` → her hits are about 150% of yours.
 13. [ ] `vk-8` Health: `orlog_valkyrie info` shows the same max health as yours at level 1, and 4× yours at level 20 (`orlog_valkyrie 20`). Let something hurt her, then wait → she doesn't heal.
 14. [ ] `vk-9` Taunt:
-    - When she appears with enemies near, she lets out a red burst of light: a red ring racing outwards, red sparks and a shout.
+    - With `spawn Greydwarf 5` around you, she lets out a red burst of light: a red ring racing outwards, red sparks and a shout.
     - Creatures within about 16 m turn on her for 3 s.
-    - With enemies near, it comes again every 15 s.
-    - Check with `spawn Greydwarf 5` while you stand close to them.
+    - It's ready again 15 s later, and she uses it when something is on you, three or more are near her, or a boss is (decision 17).
 15. [ ] `vk-10` Who she fights:
     - `spawn Deer` and `spawn Neck` near you → she ignores the deer and fights the neck.
     - She never hits you, your tames or buildings. Test buildings by letting a greydwarf stand next to a wall while she fights it.
-    - Creatures farther than 20 m from you are left alone.
+    - Alert creatures farther than 20 m from you are left alone.
 16. [ ] `vk-11` A boss (`spawn Eikthyr`, `god` on) → her taunt turns him onto her, and she fights him.
-17. [ ] `vk-12` Coming back:
-    - Run or row more than 40 m away from her → she vanishes in a gold flash and reappears beside you with the health she had.
-    - Go through a portal → she comes out with you.
+17. [ ] `vk-12` Coming back (changed by `ai-*` below): row away on a boat, or go through a portal → within about 8 s she vanishes in a gold flash and reappears beside you with the health she had.
 18. [ ] `vk-13` Dying:
     - Let her die (`spawn Troll` with `god` on) → a gold flash, no body, no drops.
     - The next cast brings her back at full health.
@@ -65,6 +62,19 @@ Part 3 (`ss-*`) is Sharpshooter, which replaces Decoy (decision 16). Part 1 (`vk
     - With the spear in hand: `co_affix fire_damage_prefix`, then `co_affix life_steal`.
     - Cast her → her hits carry the fire (orange numbers), and life steal heals **her**, not you. Check it with `orlog_valkyrie info` after she takes a few hits.
 22. [ ] `vk-17` Rips: in a rip, corrupted creatures attack her too, and her kills give you XP and loot.
+
+### Part 2b: her behaviour (after your feedback, decision 17)
+Setup: a spear, `orlog_valkyrie`, open ground in the Meadows. `orlog_valkyrie info` shows her target.
+20b. [ ] `ai-1` Stand still with nothing around → she wanders within about 8 m of you: walks to a spot, waits a few seconds, walks to another. She never wanders off.
+20c. [ ] `ai-2` Walk away slowly → she keeps roaming until you're about 12 m from her, then follows (running when far), and settles near you once you stop.
+20d. [ ] `ai-3` Keep walking or running → she stays with you; when you stop, after a couple of seconds she starts roaming again.
+20e. [ ] `ai-4` `spawn Greydwarf 4` about 15 m away and let one hit you (`god` off, or on and watch) → she goes for the one hitting **you** first, even if another is nearer to her. If her taunt is ready, the red burst comes at once and the greydwarfs turn on her.
+20f. [ ] `ai-5` Lone creature already on her → no taunt (it's saved); three or more near her, or a boss → taunt.
+20g. [ ] `ai-6` Deer or boars grazing 15 m away that haven't noticed you → she leaves them alone. One wandering within 8 m of you → she attacks it.
+20h. [ ] `ai-7` Leash: lead her into a fight, then run straight away from her → once you're 40 m from her she drops the fight and runs after you. She doesn't chase a fleeing creature past 40 m from you.
+20i. [ ] `ai-8` Stuck: go up somewhere she can't follow, or row away on a boat → she tries for about 8 s, then reappears beside you in a gold flash.
+20j. [ ] `ai-9` Spear vs. something she can't reach (`spawn Deathsquito`, or a creature on a rock ledge) → she tries, then gives up on it for about 10 s and goes back to you or another target. She doesn't stand under it forever.
+20k. [ ] `ai-10` Bow: let a greydwarf run at her → she backs off a few steps, then shoots again.
 
 ### Part 3: Sharpshooter (replaces Decoy)
 Setup: `orlog_skill Sharpshooter 1`, a bow and arrows, `spawn TrainingDummy`. Leave Critical Strike at 0 points for the first steps (`orlog_respec` then only Sharpshooter), and turn `orlog_passive` off.

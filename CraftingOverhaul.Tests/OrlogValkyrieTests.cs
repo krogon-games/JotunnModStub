@@ -59,7 +59,8 @@ namespace CraftingOverhaul.Tests
             // Decision 5: her taunt every 15 s.
             Assert.Equal(15f, v.Get("Valkyrie", "taunt_every_s", 1));
             Assert.Equal(20f, v.Get("Valkyrie", "engage_m", 1));
-            Assert.Equal(40f, v.Get("Valkyrie", "follow_m", 1));
+            // Decision 17: "a leash of say 40 meters".
+            Assert.Equal(40f, v.Get("Valkyrie", "leash_m", 1));
         }
 
         private static SkillValueTable Values()
@@ -108,14 +109,65 @@ namespace CraftingOverhaul.Tests
         }
 
         [Fact]
-        public void SheComesBackPastFortyMetres()
+        public void HerModes()
         {
-            Assert.False(ValkyrieRules.TooFar(40f, 40f));
-            Assert.True(ValkyrieRules.TooFar(40.1f, 40f));
+            // Outside the 40 m leash she runs back, even mid-fight.
+            Assert.Equal(ValkyrieRules.Mode.Return, ValkyrieRules.Decide(true, 41f, 40f, 12f, false, true, 5f));
+            Assert.Equal(ValkyrieRules.Mode.Fight, ValkyrieRules.Decide(true, 30f, 40f, 12f, false, true, 5f));
+            // Idle near her owner: roams; once they are 12 m off: follows, until close and they have stopped.
+            Assert.Equal(ValkyrieRules.Mode.Roam, ValkyrieRules.Decide(false, 6f, 40f, 12f, false, true, 5f));
+            Assert.Equal(ValkyrieRules.Mode.Follow, ValkyrieRules.Decide(false, 13f, 40f, 12f, false, true, 5f));
+            Assert.Equal(ValkyrieRules.Mode.Follow, ValkyrieRules.Decide(false, 4f, 40f, 12f, true, false, 5f));
+            Assert.Equal(ValkyrieRules.Mode.Follow, ValkyrieRules.Decide(false, 8f, 40f, 12f, true, true, 5f));
+            Assert.Equal(ValkyrieRules.Mode.Roam, ValkyrieRules.Decide(false, 4f, 40f, 12f, true, true, 5f));
         }
 
         [Fact]
-        public void HerTauntComesEveryFifteenSecondsWithAnEnemyNear()
+        public void WhomSheTakesOn()
+        {
+            // An attacker of her owner or her: anywhere inside the leash.
+            Assert.True(ValkyrieRules.Engages(true, false, true, false, 35f, 20f, 8f, 40f));
+            Assert.False(ValkyrieRules.Engages(true, false, true, false, 41f, 20f, 8f, 40f));
+            // An alert creature or the dummy: within 20 m of her owner.
+            Assert.True(ValkyrieRules.Engages(false, false, true, false, 19f, 20f, 8f, 40f));
+            Assert.False(ValkyrieRules.Engages(false, false, true, false, 21f, 20f, 8f, 40f));
+            Assert.True(ValkyrieRules.Engages(false, false, false, true, 15f, 20f, 8f, 40f));
+            // Wildlife that hasn't noticed anyone: only close to her owner.
+            Assert.False(ValkyrieRules.Engages(false, false, false, false, 12f, 20f, 8f, 40f));
+            Assert.True(ValkyrieRules.Engages(false, false, false, false, 7f, 20f, 8f, 40f));
+        }
+
+        [Fact]
+        public void AnAttackerOfHerOwnerComesFirst()
+        {
+            float onOwnerFar = ValkyrieRules.TargetScore(18f, true, false, false);
+            float onHerNear = ValkyrieRules.TargetScore(3f, false, true, false);
+            float idleNearest = ValkyrieRules.TargetScore(2f, false, false, false);
+            Assert.True(onOwnerFar < onHerNear);
+            Assert.True(onHerNear < idleNearest);
+            Assert.True(ValkyrieRules.TargetScore(5f, false, false, true) < ValkyrieRules.TargetScore(6f, false, false, false));
+        }
+
+        [Fact]
+        public void SheSavesHerTauntForWhenItMatters()
+        {
+            Assert.True(ValkyrieRules.ShouldTaunt(true, 1, 1, false)); // something on her owner
+            Assert.True(ValkyrieRules.ShouldTaunt(true, 0, 3, false)); // a crowd
+            Assert.True(ValkyrieRules.ShouldTaunt(true, 0, 1, true)); // a boss
+            Assert.False(ValkyrieRules.ShouldTaunt(true, 0, 2, false)); // two already on her
+            Assert.False(ValkyrieRules.ShouldTaunt(false, 2, 5, true)); // not ready
+        }
+
+        [Fact]
+        public void SheReappearsOnlyWhenStuckOrFarAway()
+        {
+            Assert.False(ValkyrieRules.ShouldReappear(45f, 60f, 3f, 8f));
+            Assert.True(ValkyrieRules.ShouldReappear(45f, 60f, 8f, 8f));
+            Assert.True(ValkyrieRules.ShouldReappear(61f, 60f, 0f, 8f));
+        }
+
+        [Fact]
+        public void HerTauntIsReadyEveryFifteenSeconds()
         {
             Assert.True(ValkyrieRules.TauntDue(0f, float.MinValue, 15f, true)); // as she appears
             Assert.False(ValkyrieRules.TauntDue(0f, float.MinValue, 15f, false));
