@@ -4,7 +4,7 @@
 
 ## Stage
 
-*Waiting for Krogon's playtest*: the final check of the doubled length (`fin-1`); the solo play-test passed 2026-12-06.
+*Ready to merge*: the solo play-test passed 2026-12-06, and the final check of the doubled length (`fin-1`) too ("fin-1 passed").
 
 ## Purpose
 
@@ -13,11 +13,11 @@ C7 part 1 ([#44](https://github.com/krogon-games/JotunnModStub/issues/44)): **Th
 ## Done
 
 Confirmed by Krogon in game (single player, 2026-12-06: "well done on this one. executed perfectly. the skill works great, no issues"):
+- **The doubled length** (decision 12): `fin-1`, "fin-1 passed" (2026-12-06).
 - **Thunderstride** on the skill button with a spear: the tap dash through creatures, the stops, the lightning hits, untouchable, the cost and 10 s cooldown, the bolt, trail and burst, the icon (`ts-1`…`ts-14`), and the movement test command (`st-1`…`st-11`).
 
 ## Half-done and known issues
 
-- **The doubled length (decision 12) is untested:** 12 → 24 m, the same 32 m/s. Final check `fin-1`.
 - **Thunderstride as built:** `FEATURES.md` → Thunderstride (decisions 2-12). Path rules in `Orlog/Rules/StridePath.cs`; 16 tests.
 - Claude's choices (no complaints in the play-test): 32 m/s; hits 0.15–1.65 m above the ground; wear and Spears skill only on a dash that hits.
 - The three new patches (`Humanoid.CustomFixedUpdate`, `Player.IsDodgeInvincible`, `Game.Start`) aren't checked against the group's other mods' code (installing the decompiler was refused in this session).
@@ -40,7 +40,7 @@ Confirmed by Krogon in game (single player, 2026-12-06: "well done on this one. 
 
 ## Playtest
 
-Checklist: `docs/playtests/claude-lucid-dijkstra-5b9f7u.md`. The skill (`ts-1`…`ts-14`) and the movement (`st-1`…`st-11`) passed 2026-12-06 and came off the phone page; the final check `fin-1` (the doubled length) is on it.
+Checklist: `docs/playtests/claude-lucid-dijkstra-5b9f7u.md`. The skill (`ts-1`…`ts-14`), the movement (`st-1`…`st-11`) and the final check `fin-1` (the doubled length) passed 2026-12-06 and came off the phone page.
 
 ## Open questions for Krogon
 
@@ -48,14 +48,13 @@ None.
 
 ## Next steps
 
-1. Krogon's final check `fin-1`.
-2. Check the three new patches in the group's mods' code.
-3. Once `fin-1` passes: a PR into `master`; add a two-player step for the group evening (`PLAYTEST.md` → Session 2, 2j).
+1. Merge into `master` (Orlog 0.15.0, CraftingOverhaul 0.10.0); two-player step 2j-14 for the group evening.
+2. Check the three new patches in the group's mods' code (#86 or the next session that can install the decompiler).
 
 ## Checks
 
-`/handoff`, 2026-12-06: **Build** PASS (863 tests; Orlog and CraftingOverhaul build). **Version:** bump needed at merge (Orlog, CraftingOverhaul); none changed here. **Multiplayer sync:** read in code, not tested (the look via the registered `Orlog_Stride` message; hits via the game's damage message). **Assets and names** PASS. **FEATURES.md** PASS. **In-game:** solo passed (2026-12-06); `fin-1` and two players to do.
+`/handoff`, 2026-12-06: **Build** PASS (863 tests; Orlog and CraftingOverhaul build). **Version:** bump needed at merge (Orlog, CraftingOverhaul); none changed here. **Multiplayer sync:** read in code, not tested (the look via the registered `Orlog_Stride` message; hits via the game's damage message). **Assets and names** PASS. **FEATURES.md** PASS. **In-game:** solo passed, `fin-1` passed (2026-12-06); two players to do.
 
 ## Merge notes
 
-**Not ready yet:** Krogon's final check `fin-1` (the doubled length) is still to do, and the three new patches aren't checked in the group's other mods' code. Up to date with `master` (0 behind); no other remote branch has unmerged commits, so no file clashes. Gameplay changed: version bump needed at merge (Orlog: the skill and tables; CraftingOverhaul: the new icon). Shares `FEATURES.md`, `docs/mod-compatibility.md`, `docs/CURRENT_STATE.md`, `docs/GAME_DESIGN.md`, `docs/class-design.md`, `docs/PLAYTEST.md` and `docs/images/skill_icons_preview.png` with other branches (added to, nothing rewritten).
+**Ready to merge** (Krogon, 2026-12-06: "fin-1 passed, Merge this branch"). The three new patches aren't checked in the group's other mods' code; merged with that noted in `docs/mod-compatibility.md`. Up to date with `master` (0 behind); no other remote branch has unmerged commits, so no file clashes. Gameplay changed: version bump needed at merge (Orlog: the skill and tables; CraftingOverhaul: the new icon). Shares `FEATURES.md`, `docs/mod-compatibility.md`, `docs/CURRENT_STATE.md`, `docs/GAME_DESIGN.md`, `docs/class-design.md`, `docs/PLAYTEST.md` and `docs/images/skill_icons_preview.png` with other branches (added to, nothing rewritten).

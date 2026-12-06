@@ -55,4 +55,6 @@ Krogon, 2026-12-06: "well done on this one. executed perfectly. the skill works 
 - The length doubled at every level (decision 12): 12 m at skill level 1 → 24 m at 20 (was 6 → 12), the same speed (32 m/s), so the longest dash takes 0.75 s.
 
 ### Final play-test
-1. [ ] `fin-1` `orlog_skill Thunderstride 1`: the dash is 12 m. `orlog_skill Thunderstride 20`: 24 m, still smooth (about three-quarters of a second), still stopping before walls and cliffs, no errors in F5.
+1. [x] `fin-1` `orlog_skill Thunderstride 1`: the dash is 12 m. `orlog_skill Thunderstride 20`: 24 m, still smooth (about three-quarters of a second), still stopping before walls and cliffs, no errors in F5.
+
+Krogon, 2026-12-06: "fin-1 passed". **The round passed.**
