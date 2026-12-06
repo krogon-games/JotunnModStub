@@ -60,7 +60,8 @@ namespace CraftingOverhaul.Tests
             var t = Amazon();
             var errors = new List<string>();
             var tree = SkillTable.Parse(File.ReadAllText(Path.Combine(RepoRoot(), "Orlog", "Data", "amazon_skills.csv")), "amazon_skills.csv", errors);
-            var builtPassives = tree.Skills.Where(s => s.Kind == "passive" && s.Built).Select(s => s.Id).OrderBy(x => x);
+            // Sharpshooter (2026-12-06) has numbers of its own (amazon_skill_values.csv), not a chance per level.
+            var builtPassives = tree.Skills.Where(s => s.Kind == "passive" && s.Built && s.Id != "Sharpshooter").Select(s => s.Id).OrderBy(x => x);
             Assert.Equal(builtPassives, t.Passives.Select(p => p.Id).OrderBy(x => x));
             Assert.Equal("CriticalStrike", t.ForEffect("crit").Id);
             Assert.Equal("Penetrate", t.ForEffect("penetrate").Id);

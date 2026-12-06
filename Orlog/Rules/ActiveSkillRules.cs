@@ -1182,6 +1182,16 @@ namespace Orlog.Rules
                     return $"Throws a sea-green ghost spear on a line for {N(v.Get(id, "weapon_damage_pct", level))}% of the throw's damage: a creature it hits within {N(v.Get(id, "reach_m", level))} m " +
                            $"is dragged to about {N(v.Get(id, "stop_m", level))} m in front of you and stunned for {N(v.Get(id, "stun_s", level))} s; a boss pulls you to it instead. " +
                            "Costs the throw's stamina too; the spear stays in your hand";
+                case "Sharpshooter":
+                    return $"Gain {N(v.Get(id, "crit_per_s", level))}% critical hit chance every second, up to {N(v.Get(id, "max_bonus_pct", level))}%, " +
+                           $"on top of Critical Strike's. Your first critical hit keeps it for {N(v.Get(id, "grace_s", level))} s more, then it starts again from 0";
+                case ValkyrieRules.SkillId:
+                    return $"Summons a gold-armoured Valkyrie beside you with a copy of your bow, crossbow or spear and its affixes (the one in your hands, " +
+                           $"else your strongest): each of her hits deals {N(v.Get(id, "weapon_damage_pct", level))}% of your hit with it. She has " +
+                           $"{N(v.Get(id, "health_pct", level))}% of your health and your armour, never heals, follows you and fights enemies within " +
+                           $"{N(v.Get(id, "engage_m", level))} m of you. Every {N(v.Get(id, "taunt_every_s", level))} s she taunts: creatures within " +
+                           $"{N(v.Get(id, "taunt_radius_m", level))} m attack only her for {N(v.Get(id, "taunt_s", level))} s. One at a time. " +
+                           $"{N(v.Get(id, "cooldown_s", level))} s cooldown";
                 case "InnerSight":
                     return $"Enemies within {N(v.Get(id, "radius_yards", level) * MetresPerYard)} m glow and take {N(innerSightPercent)}% more damage for {N(v.Get(id, "duration_s", level))} s";
                 default:

@@ -4,7 +4,7 @@
     <AssemblyName>Orlog</AssemblyName>
     <RootNamespace>Orlog</RootNamespace>
     <LangVersion>latest</LangVersion>
-    <Version>0.15.0</Version>
+    <Version>0.16.0</Version>
     <Product>Orlog</Product>
     <Description>Diablo 2-style classes for Valheim: character levels from XP, stat and skill points, class skill trees.</Description>
     <Copyright>Copyright © 2026</Copyright>
@@ -45,6 +45,8 @@
   <ItemGroup>
     <!-- The levelling tables (made by tools/make_orlog_tables.py). Compiled in, so rebuild after editing them. -->
     <EmbeddedResource Include="Data\*.csv" LogicalName="Orlog.Data.%(Filename)%(Extension)" />
+    <!-- Sharpshooter's buff icon: the skill icon tools/make_skill_icons.py draws for CraftingOverhaul. -->
+    <EmbeddedResource Include="..\CraftingOverhaul\Assets\Skills\Sharpshooter.rgba" LogicalName="Orlog.Assets.Sharpshooter.rgba" />
   </ItemGroup>
 
   <ItemGroup>

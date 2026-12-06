@@ -185,7 +185,7 @@ namespace Corruption.Content
         ///     Attack speed from parry and kill buffs (Skald's, Fenrir) on the local player, in percent. Swift's attack-speed
         ///     path adds it before the shared cap (affix_caps.csv → attack_speed: "Swift, Skald's and Fenrir together").
         /// </summary>
-        public static float BuffAttackSpeedPercent(Player player)
+        public static float BuffAttackSpeedPercent(Character player)
         {
             var seman = player ? player.GetSEMan() : null;
             if (seman == null)
@@ -242,7 +242,7 @@ namespace Corruption.Content
             }
         }
 
-        private static HitData NewProcHit(Player player, Character target, Vector3 from)
+        private static HitData NewProcHit(Character player, Character target, Vector3 from)
         {
             var dir = target.transform.position - from;
             dir.y = 0f;
@@ -250,7 +250,7 @@ namespace Corruption.Content
             {
                 m_point = target.GetCenterPoint(),
                 m_dir = dir.sqrMagnitude > 0.0001f ? dir.normalized : player.transform.forward,
-                m_hitType = HitData.HitType.PlayerHit,
+                m_hitType = player.IsPlayer() ? HitData.HitType.PlayerHit : HitData.HitType.EnemyHit,
                 // Procs never backstab (the knockback/backstab prefix multiplies this, and 0 stays 0).
                 m_backstabBonus = 0f
             };
@@ -359,7 +359,8 @@ namespace Corruption.Content
         {
             private static void Prefix(Attack __instance)
             {
-                s_wrathSwing = __instance.m_character == Player.m_localPlayer && __instance.m_weapon != null &&
+                // The local player's swing, or their Valkyrie's (ValkyrieLink).
+                s_wrathSwing = ValkyrieLink.OwnSide(__instance.m_character) && __instance.m_weapon != null &&
                                __instance.m_attackChainLevels > 1 && __instance.m_currentAttackCainLevel == __instance.m_attackChainLevels - 1 &&
                                Loot.Total(__instance.m_weapon, "combo_shockwave") > 0f;
             }
@@ -374,6 +375,7 @@ namespace Corruption.Content
         {
             public HitData.DamageTypes Damage;
             public ItemDrop.ItemData Weapon;
+            public Character Attacker;
         }
 
         /// <summary>
@@ -387,8 +389,9 @@ namespace Corruption.Content
             private static void Prefix(Character __instance, HitData hit, out HitState __state)
             {
                 __state = null;
-                var player = Player.m_localPlayer;
-                if (hit == null || !player || __instance == player || ProcHits.Contains(hit) || hit.GetAttacker() != player ||
+                // The local player's hits, and their Valkyrie's with her copy of their weapon (ValkyrieLink).
+                var player = hit != null ? ValkyrieLink.OwnSide(hit.GetAttacker()) : null;
+                if (hit == null || !player || __instance == player || ProcHits.Contains(hit) ||
                     HitSources.IsDamageOverTime(hit) || !BaseAI.IsEnemy(player, __instance))
                 {
                     return;
@@ -417,9 +420,9 @@ namespace Corruption.Content
                         hit.m_damage.m_frost += frost;
                         // The game shows one number per hit (frost folded in) and Skadi's small frost slows only for a
                         // blink, so Skadi can't be seen in play. With devcommands on (testing), say what it added.
-                        if (Terminal.m_cheat)
+                        if (Terminal.m_cheat && Player.m_localPlayer)
                         {
-                            player.Message(MessageHud.MessageType.TopLeft,
+                            Player.m_localPlayer.Message(MessageHud.MessageType.TopLeft,
                                 $"Skadi: stack {stacks}, +{frost:0.#} frost ({Loot.ColoredName(weapon) ?? weapon.m_shared.m_name})");
                         }
                     }
@@ -427,7 +430,7 @@ namespace Corruption.Content
                     if (s_wrathSwing)
                     {
                         s_wrathSwing = false;
-                        state = new HitState { Damage = hit.m_damage, Weapon = weapon };
+                        state = new HitState { Damage = hit.m_damage, Weapon = weapon, Attacker = player };
                     }
                 });
                 __state = state;
@@ -440,7 +443,7 @@ namespace Corruption.Content
                 {
                     return;
                 }
-                Safe.Run("send Wrath's shockwave", () => Shockwave(Player.m_localPlayer, __state.Weapon, __state.Damage, hit.m_point));
+                Safe.Run("send Wrath's shockwave", () => Shockwave(__state.Attacker, __state.Weapon, __state.Damage, hit.m_point));
             }
         }
 
@@ -448,7 +451,7 @@ namespace Corruption.Content
         ///     Wrath: every enemy within <see cref="ProcRules.WrathRadius" /> of the hit takes the rolled share of the hit's
         ///     damage, pushed away from it with the weapon's own knockback (the struck enemy too).
         /// </summary>
-        private static void Shockwave(Player player, ItemDrop.ItemData weapon, HitData.DamageTypes damage, Vector3 center)
+        private static void Shockwave(Character player, ItemDrop.ItemData weapon, HitData.DamageTypes damage, Vector3 center)
         {
             float percent = Loot.Total(weapon, "combo_shockwave");
             if (!player || weapon == null || percent <= 0f)
@@ -505,7 +508,9 @@ namespace Corruption.Content
                     {
                         return;
                     }
-                    var killer = __instance.m_lastHit != null ? __instance.m_lastHit.GetAttacker() as Player : null;
+                    // A player, or a Valkyrie (her owner's game runs her: ValkyrieLink).
+                    var attacker = __instance.m_lastHit != null ? __instance.m_lastHit.GetAttacker() : null;
+                    var killer = attacker is Player || ValkyrieLink.Is(attacker) ? attacker : null;
                     var zdo = killer && killer.m_nview ? killer.m_nview.GetZDO() : null;
                     if (zdo == null)
                     {
@@ -524,7 +529,12 @@ namespace Corruption.Content
             {
                 var killer = package.ReadZDOID();
                 var player = Player.m_localPlayer;
-                if (!player || player.GetZDOID() != killer || player.IsDead())
+                if (player && player.GetZDOID() != killer)
+                {
+                    ValkyrieKill(killer);
+                    return;
+                }
+                if (!player || player.IsDead())
                 {
                     return;
                 }
@@ -539,6 +549,31 @@ namespace Corruption.Content
                     player.GetSEMan().AddStatusEffect(Hash(FenrirEffect), true, 0, speed);
                 }
             });
+        }
+
+        /// <summary>
+        ///     The local player's Valkyrie made the kill: her weapon's Bloodforged heals her and its Fenrir speeds her up (F5:
+        ///     what helps the one holding the weapon goes to her). Her owner's own gear doesn't count for her kills.
+        /// </summary>
+        private static void ValkyrieKill(ZDOID killer)
+        {
+            var go = ZNetScene.instance ? ZNetScene.instance.FindInstance(killer) : null;
+            var valkyrie = go ? go.GetComponent<Humanoid>() : null;
+            if (!valkyrie || valkyrie.IsDead() || !ValkyrieLink.IsLocalPlayers(valkyrie))
+            {
+                return;
+            }
+            var weapon = valkyrie.GetCurrentWeapon();
+            float heal = Loot.Total(weapon, "heal_on_kill");
+            if (heal > 0f)
+            {
+                valkyrie.Heal(valkyrie.GetMaxHealth() * heal / 100f);
+            }
+            float speed = Loot.Total(weapon, "attack_speed_on_kill");
+            if (speed > 0f)
+            {
+                valkyrie.GetSEMan().AddStatusEffect(Hash(FenrirEffect), true, 0, speed);
+            }
         }
 
         // ---- Deathless ----

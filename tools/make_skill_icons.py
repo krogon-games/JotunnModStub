@@ -801,24 +801,27 @@ def icon_penetrate(cv):
     arrow(cv, c, H, fletching=False)
 
 
-def bust_mask(c, scale=1.0):
-    """Head and shoulders of a figure."""
-    C = V(*c)
-    head = m_circle(C + V(0, -10) * scale, 7.5 * scale)
-    body = m_ellipse(C + V(0, 13) * scale, 15.5 * scale, 13.5 * scale) * (GY < C[1] + 17 * scale)
-    return union(head, body)
-
-
-def icon_decoy(cv):
-    aura(cv, GLOW_SPIRIT, 0.2)
-    ghost = bust_mask((61, 44), 1.05)
-    fade = np.clip((63 - GY) / 12, 0.1, 1)          # the double thins out towards its base
-    glow(cv, ghost * fade, GLOW_SPIRIT, 3, 1.1)
-    fill(cv, ghost * fade, SPIRIT, 0.42, depth=3, bias=0.1)
-    flat(cv, np.clip(dilate(ghost, 0.9) - ghost, 0, 1) * fade, hexc("#FFF4D6"), 0.9)
-    solid(cv, bust_mask((41, 53), 1.05), pal("#3a3020", "#8a7650", "#D8C08A", "#FFF0C8"), depth=3, line=1.8)
-    for c, r, d in (((76, 30), 3.6, 0), ((78, 58), 2.6, 45), ((68, 22), 2.2, 45)):
-        sparkle(cv, c, r, (1, 1, 1), GLOW_SPIRIT, d)
+def icon_sharpshooter(cv):
+    """Sharpshooter (Krogon, 2026-12-06, decision 16; replaces Decoy): Diablo 3's passive, crit chance building every
+    second. A gold eye inside a crosshair whose four ticks close in on it, with a bright glint in the pupil."""
+    aura(cv, GLOW_GOLD, 0.2)
+    c = V(50, 50)
+    ring = m_ring(c, 33, 29.5)
+    glow(cv, ring, GLOW_GOLD, 2.5, 0.8)
+    solid(cv, ring, GOLD, depth=0.8, line=1.1)
+    # Four ticks pointing in, wide at the ring and sharp at the eye: the aim narrowing.
+    for deg in (0, 90, 180, 270):
+        outer, inner = polar(c, deg, 31), polar(c, deg, 18)
+        tick = m_stroke([outer, inner], np.linspace(6.0, 0.8, 2))
+        solid(cv, tick, GOLD, depth=0.6, line=1.0)
+    # The eye: an almond, its iris and pupil.
+    lid = m_ellipse(c, 15.5, 9.5)
+    glow(cv, lid, GLOW_GOLD, 2.2, 0.7)
+    solid(cv, lid, pal("#3a3020", "#8a7650", "#F0E2BC", "#FFFFFF"), depth=1.2, line=1.2)
+    iris = m_circle(c, 7.2)
+    solid(cv, iris, GOLD, depth=2.0, bias=0.2, line=1.0)
+    flat(cv, m_circle(c, 3.4), hexc("#0a0806"), 0.95)
+    sparkle(cv, V(52.5, 47.5), 3.2, (1, 1, 1), None, 45)
 
 
 def feather_masks(root, angles, lengths, widths, bend):
@@ -855,23 +858,34 @@ def icon_evade(cv):
 
 
 def icon_valkyrie(cv):
-    aura(cv, GLOW_SPIRIT, 0.22)
-    left = feather_masks((40, 50), (-112, -130, -150, -170), (19, 24, 24, 20), (7, 7.5, 7.5, 7), 2.5)
-    right = feather_masks((60, 50), (-68, -50, -30, -10), (19, 24, 24, 20), (7, 7.5, 7.5, 7), -2.5)
-    glow(cv, union(*left, *right), GLOW_SPIRIT, 3, 1.3)
-    for f in left + right:
-        solid(cv, f, SPIRIT, depth=1.0, line=1.0)
-    c = V(50, 56)
-    dome = m_circle(c, 13) * (GY <= c[1] + 0.5)
-    cheeks = m_poly([V(37, 56), V(63, 56), V(62, 70), V(56, 74), V(54, 64), V(46, 64), V(44, 74), V(38, 70)])
-    solid(cv, union(dome, cheeks), STEEL, depth=2.6)
-    brow = m_poly([V(36, 53.5), V(64, 53.5), V(64, 58), V(36, 58)]) * m_circle(c, 14.5)
-    crest = m_poly([V(48.6, 43), V(51.4, 43), V(51.4, 56), V(48.6, 56)])
-    nose = m_poly([V(48.4, 57), V(51.6, 57), V(51, 69), V(50, 71), V(49, 69)])
-    solid(cv, union(brow, crest), GOLD, depth=0.7, line=1.0)
-    solid(cv, nose, GOLD, depth=0.6, line=1.0)
-    eyes = union(m_ellipse(V(44.6, 61), 3.0, 2.1, deg=10), m_ellipse(V(55.4, 61), 3.0, 2.1, deg=-10))
-    flat(cv, eyes, hexc("#0a0806"), 0.9)
+    """Valkyrie (Krogon, 2026-12-06, decision 14: "Icon changed - from from D2"): after Diablo 2's icon, a white horned
+    helmet seen from the front on a dark brown face, the horns sweeping up and out like a crescent."""
+    face = m_circle(V(50, 50), 36)
+    fill(cv, face, pal("#1c1008", "#3a2414", "#5a3a20", "#7a5434"), depth=2.4, bias=-0.15, gloss=0.25, shade=0.6)
+    aura(cv, GLOW_SPIRIT, 0.16, radius=24.0, c=(50, 54))
+    white = pal("#5c5a56", "#b8b4ac", "#ECE8E0", "#FFFFFF")
+    horn = pal("#4c4438", "#a89c88", "#E6DCC8", "#FFFFFF")
+    # The horns: thick at the helmet, tapering to points that curl up and inwards.
+    left = m_stroke(bezier(V(35, 58), V(18, 56), V(14, 40), V(24, 24)), np.linspace(7.5, 0.6, 40))
+    right = m_stroke(bezier(V(65, 58), V(82, 56), V(86, 40), V(76, 24)), np.linspace(7.5, 0.6, 40))
+    glow(cv, union(left, right), GLOW_SPIRIT, 2.5, 0.7)
+    solid(cv, left, horn, depth=1.2, bias=-0.1, line=1.2)
+    solid(cv, right, horn, depth=1.2, bias=0.1, line=1.2)
+    # The dome and its cheek guards.
+    c = V(50, 60)
+    dome = m_ellipse(c, 17, 19) * (GY <= c[1] + 0.5)
+    cheeks = m_poly([V(33, 60), V(67, 60), V(66, 72), V(58, 78), V(56, 68), V(44, 68), V(42, 78), V(34, 72)])
+    glow(cv, union(dome, cheeks), GLOW_SPIRIT, 2.5, 0.8)
+    solid(cv, union(dome, cheeks), white, depth=2.6)
+    # A band round the brow, a ridge over the crown and a nose guard.
+    brow = m_poly([V(32, 57), V(68, 57), V(68, 62), V(32, 62)]) * m_ellipse(c, 18.5, 20)
+    ridge = m_poly([V(48.4, 41.5), V(51.6, 41.5), V(51.6, 58), V(48.4, 58)])
+    nose = m_poly([V(48.2, 61), V(51.8, 61), V(51.2, 74), V(50, 76), V(48.8, 74)])
+    solid(cv, union(brow, ridge), white, depth=0.8, bias=0.2, line=1.0)
+    solid(cv, nose, white, depth=0.6, line=1.0)
+    eyes = union(m_ellipse(V(43.5, 66), 3.4, 2.2, deg=10), m_ellipse(V(56.5, 66), 3.4, 2.2, deg=-10))
+    flat(cv, eyes, hexc("#0a0806"), 0.92)
+    sparkle(cv, V(40, 46), 4.5, (1, 1, 1), None, 45)
 
 
 def icon_pierce(cv):
@@ -1165,7 +1179,7 @@ TABS = [
     ("Passive and Magic", [
         ("InnerSight", icon_inner_sight), ("CriticalStrike", icon_critical_strike), ("Penetrate", icon_penetrate),
         ("Dodge", icon_dodge), ("Avoid", icon_avoid), ("Evade", icon_evade),
-        ("Decoy", icon_decoy), ("Valkyrie", icon_valkyrie), ("Pierce", icon_pierce)]),
+        ("Sharpshooter", icon_sharpshooter), ("Valkyrie", icon_valkyrie), ("Pierce", icon_pierce)]),
     ("Javelin and Spear", [
         ("Jab", icon_jab), ("Impale", icon_impale), ("OdinsDance", icon_odins_dance),
         ("GodsRebuke", icon_gods_rebuke), ("Thunderstride", icon_thunderstride), ("LightningBolt", icon_lightning_bolt),

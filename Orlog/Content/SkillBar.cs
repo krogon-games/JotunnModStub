@@ -224,6 +224,12 @@ namespace Orlog.Content
                 state.Blocked = "cooldown";
                 state.Usable = false;
             }
+            // Valkyrie's 60 s cooldown (Krogon, 2026-12-06, decision 11).
+            if (skill != null && skill.Id == ValkyrieRules.SkillId && ValkyrieSummon.CooldownLeft > 0f)
+            {
+                state.Blocked = "cooldown";
+                state.Usable = false;
+            }
             // Thunderstride's 10 s cooldown (Krogon, 2026-12-05, decision 7).
             if (skill != null && ActiveSkillRules.IsThunderstride(skill.Id) && Thunderstride.CooldownLeft > 0f)
             {
@@ -475,12 +481,13 @@ namespace Orlog.Content
             json.Append("\"usable\":").Append(state.Usable ? "true" : "false").Append(',');
             json.Append("\"blocked\":\"").Append(state.Blocked).Append("\",");
             json.Append("\"needs\":\"").Append(state.Needs).Append("\",");
-            // God's Rebuke (4 s) and Thunderstride (10 s) have a cooldown; D2's bow skills and Inner Sight have none.
+            // God's Rebuke (4 s), Thunderstride (10 s) and Valkyrie (60 s) have a cooldown; D2's bow skills and Inner Sight have none.
             var skill = SkillPoints.TableOf(player)?.Find(Slots(player)[slot]);
             bool rebuke = skill != null && ActiveSkillRules.IsGodsRebuke(skill.Id);
             bool stride = skill != null && ActiveSkillRules.IsThunderstride(skill.Id);
-            float left = rebuke ? GodsRebuke.CooldownLeft : stride ? Thunderstride.CooldownLeft : 0f;
-            float total = rebuke ? GodsRebuke.CooldownTotal : stride ? Thunderstride.CooldownTotal : 0f;
+            bool valkyrie = skill != null && skill.Id == ValkyrieRules.SkillId;
+            float left = rebuke ? GodsRebuke.CooldownLeft : stride ? Thunderstride.CooldownLeft : valkyrie ? ValkyrieSummon.CooldownLeft : 0f;
+            float total = rebuke ? GodsRebuke.CooldownTotal : stride ? Thunderstride.CooldownTotal : valkyrie ? ValkyrieSummon.CooldownTotal : 0f;
             json.Append("\"cooldown\":").Append(left.ToString("0.###", CultureInfo.InvariantCulture))
                 .Append(",\"cooldownTotal\":").Append(total.ToString("0.###", CultureInfo.InvariantCulture)).Append(',');
             json.Append("\"eitrCost\":").Append(state.EitrCost.ToString("0.###", CultureInfo.InvariantCulture));

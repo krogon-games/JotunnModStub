@@ -509,13 +509,15 @@ namespace Corruption.Content
     {
         private static void Prefix(Character __instance, HitData hit)
         {
-            if (hit == null || !Player.m_localPlayer || hit.GetAttacker() != Player.m_localPlayer || HitSources.IsDamageOverTime(hit))
+            // The local player's hits, and their Valkyrie's with her copy of their weapon (ValkyrieLink).
+            var side = hit != null ? ValkyrieLink.OwnSide(hit.GetAttacker()) : null;
+            if (!side || HitSources.IsDamageOverTime(hit))
             {
                 return;
             }
             Safe.Run("apply knockback and backstab affixes", () =>
             {
-                var weapon = HitSources.For(hit, Player.m_localPlayer);
+                var weapon = HitSources.For(hit, side);
                 hit.m_pushForce *= 1f + Loot.Total(weapon, "knockback_percent") / 100f;
                 hit.m_backstabBonus *= 1f + Loot.Total(weapon, "backstab_percent") / 100f;
 
@@ -537,7 +539,8 @@ namespace Corruption.Content
                         elemental *= rip.ElementalTaken;
                     }
                     float damage = physical + elemental + d.m_spirit;
-                    Player.m_localPlayer.Heal(damage * steal);
+                    // To whoever made the hit: the player, or their Valkyrie (her weapon's life steal heals her, F5).
+                    side.Heal(damage * steal);
                 }
             });
         }

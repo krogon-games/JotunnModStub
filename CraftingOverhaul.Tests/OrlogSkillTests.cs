@@ -62,9 +62,13 @@ namespace CraftingOverhaul.Tests
             // and Venom Strike (2026-11-16), Snipe and Shackle Shot (2026-11-18); Inner Sight and
             // the five passives; the five spear skills whose numbers are in (they act with roadmap C6); Pierce and Lightning Fury
             // (2026-11-29); Odin's Dance and God's Rebuke (2026-12-04, replacing Fend and Charged Strike); Thunderstride
-            // (2026-12-05, replacing Lightning Strike).
-            Assert.Equal(25, t.Skills.Count(s => s.Built));
-            Assert.Equal(2, t.Skills.Count(s => s.Status == "later"));
+            // (2026-12-05, replacing Lightning Strike); Valkyrie and Sharpshooter (2026-12-06, Sharpshooter replacing Decoy):
+            // every Amazon skill is built.
+            Assert.Equal(27, t.Skills.Count(s => s.Built));
+            Assert.Equal(0, t.Skills.Count(s => s.Status == "later"));
+            Assert.Equal("v1", t.Find("Valkyrie").Status);
+            Assert.Null(t.Find("Decoy"));
+            Assert.Equal("passive", t.Find("Sharpshooter").Kind);
             Assert.Null(t.Find("LightningStrike"));
             Assert.Null(t.Find("Fend"));
             Assert.Null(t.Find("ChargedStrike"));
@@ -79,9 +83,9 @@ namespace CraftingOverhaul.Tests
             var t = Amazon();
             Assert.All(t.Skills.Where(s => s.Tab == 0), s => Assert.Equal("bow", s.Needs));
             Assert.All(t.Skills.Where(s => s.Tab == 2), s => Assert.Equal("spear", s.Needs));
-            Assert.Equal(new[] { "Avoid", "CriticalStrike", "Dodge", "Evade", "Penetrate", "Pierce" },
+            Assert.Equal(new[] { "Avoid", "CriticalStrike", "Dodge", "Evade", "Penetrate", "Pierce", "Sharpshooter" },
                 t.Skills.Where(s => s.Kind == "passive").Select(s => s.Id).OrderBy(x => x));
-            Assert.Equal(new[] { "Decoy", "InnerSight", "Valkyrie" },
+            Assert.Equal(new[] { "InnerSight", "Valkyrie" },
                 t.Skills.Where(s => s.Kind == "cast").Select(s => s.Id).OrderBy(x => x));
         }
 
@@ -196,12 +200,15 @@ namespace CraftingOverhaul.Tests
         public void EitrCostIsDiablo2sMana()
         {
             var t = Amazon();
-            // Arreat / D2R: Multishot 4 mana at level 1, +1 per level; Decoy 19, -0.75 per level; never below 0.
+            // Arreat / D2R: Multishot 4 mana at level 1, +1 per level; a skill whose cost falls (D2's Decoy: 19, -0.75 per
+            // level, the skill gone since 2026-12-06) never goes below 0.
             Assert.Equal(4f, SkillRules.EitrCost(t.Find("MultipleShot"), 1), 3);
             Assert.Equal(8f, SkillRules.EitrCost(t.Find("MultipleShot"), 5), 3);
-            Assert.Equal(19f, SkillRules.EitrCost(t.Find("Decoy"), 1), 3);
-            Assert.Equal(4.75f, SkillRules.EitrCost(t.Find("Decoy"), 20), 3);
-            Assert.Equal(0f, SkillRules.EitrCost(t.Find("Decoy"), 40), 3);
+            var falling = new SkillTable.Skill { Id = "Falling", Kind = "cast", Status = "v1", Eitr = 19f, EitrPerLevel = -0.75f };
+            Assert.Equal(19f, SkillRules.EitrCost(falling, 1), 3);
+            Assert.Equal(4.75f, SkillRules.EitrCost(falling, 20), 3);
+            Assert.Equal(0f, SkillRules.EitrCost(falling, 40), 3);
+            Assert.Equal(0f, SkillRules.EitrCost(t.Find("Sharpshooter"), 5), 3);
             Assert.Equal(0f, SkillRules.EitrCost(t.Find("Dodge"), 5), 3);
             // Agreed 2026-11-18: Snipe costs what Freezing Arrow does (9, +0.25 per level).
             Assert.Equal(9f, SkillRules.EitrCost(t.Find("Snipe"), 1), 3);
