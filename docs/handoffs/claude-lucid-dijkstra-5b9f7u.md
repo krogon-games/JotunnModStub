@@ -18,7 +18,7 @@ Confirmed by Krogon in game (single player, 2026-12-06: "well done on this one. 
 ## Half-done and known issues
 
 - **The doubled length (decision 12) is untested:** 12 → 24 m, the same 32 m/s. Final check `fin-1`.
-- **Thunderstride as built** (`FEATURES.md` → Thunderstride): a tap of the skill button with a spear dashes 12 → 24 m (6 → 12 m in the play-test) where the camera faces, untouchable, through creatures; stops at walls, steep ground, cliff edges and deep water, never ends inside a creature; every enemy within 0.75 m of the path struck once for 110% → 225% of a thrust as lightning; 9 → 28 eitr, a thrust's stamina, 10 s cooldown; the spear wears once per dash that hits; you vanish into a bolt and reappear in a lightning burst, sent to every player. New icon. Pure path rules in `Orlog/Rules/StridePath.cs` and the table numbers tested (16 tests).
+- **Thunderstride as built:** `FEATURES.md` → Thunderstride (decisions 2-12). Path rules in `Orlog/Rules/StridePath.cs`; 16 tests.
 - Claude's choices inside the decisions (no complaints in the play-test): the speed stays 32 m/s, so a 24 m dash takes 0.75 s; the hit band is 0.15–1.65 m above the ground (high flyers aren't struck); the spear wears and the Spears skill rises only when the dash hits something; up to 3 m past the end is looked at to come out past a creature.
 - The three new patches (`Humanoid.CustomFixedUpdate`, `Player.IsDodgeInvincible`, `Game.Start`) aren't checked against the group's other mods' code (installing the decompiler was refused in this session).
 - Not tested with two players: others seeing the bolt and you vanishing, hits on creatures another player's game runs. For the group evening.
