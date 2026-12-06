@@ -87,7 +87,8 @@ namespace Orlog.Content
             int taunts = m_nview.GetZDO().GetInt(ValkyrieCharacter.TauntKey);
             if (m_taunts >= 0 && taunts > m_taunts)
             {
-                Safe.Run("show the Valkyrie's taunt", () => TauntBurst(transform.position + Vector3.up * 1f, ValkyrieSummon.TauntRadius));
+                float reach = m_nview.GetZDO().GetFloat(ValkyrieCharacter.TauntRadiusKey, ValkyrieSummon.TauntRadius);
+                Safe.Run("show the Valkyrie's taunt", () => TauntBurst(transform.position + Vector3.up * 1f, reach));
             }
             m_taunts = taunts;
         }

@@ -36,8 +36,8 @@ namespace Orlog.Content
         private const string Hair = "Hair11";
         /// <summary>The female body (the game's model index 1).</summary>
         private const int FemaleModel = 1;
-        /// <summary>Pale skin and golden hair under the gold tint (decision 2).</summary>
-        private static readonly Vector3 SkinColour = new Vector3(1f, 0.93f, 0.82f);
+        /// <summary>Pale gold skin and golden hair (decision 2: "tinted pale gold"); the game sets these colours itself every frame, so the tint can't.</summary>
+        private static readonly Vector3 SkinColour = new Vector3(1f, 0.88f, 0.62f);
         private static readonly Vector3 HairColour = new Vector3(1f, 0.82f, 0.42f);
         /// <summary>How many arrows or bolts she carries; topped up before each shot, so she never runs out.</summary>
         private const int AmmoStack = 50;
@@ -370,6 +370,7 @@ namespace Orlog.Content
         public static void Taunt(ValkyrieCharacter me)
         {
             var zdo = me.m_nview.GetZDO();
+            zdo.Set(ValkyrieCharacter.TauntRadiusKey, TauntRadius);
             zdo.Set(ValkyrieCharacter.TauntKey, zdo.GetInt(ValkyrieCharacter.TauntKey) + 1);
             var owner = Player.m_localPlayer;
             int count = 0;
@@ -509,6 +510,48 @@ namespace Orlog.Content
                     }
                 });
                 return keep;
+            }
+        }
+
+        private static HitData s_armourHit;
+        private static float s_armour;
+
+        /// <summary>
+        ///     Her armour is her owner's (decision 4), but the game lets armour soften only a player's hits. Where a hit on
+        ///     her lands, armour comes in right after her resistances, as it does for a player.
+        /// </summary>
+        [HarmonyPatch(typeof(Character), nameof(Character.RPC_Damage))]
+        private static class Armour
+        {
+            private static void Prefix(Character __instance, HitData hit)
+            {
+                if (__instance is ValkyrieCharacter valkyrie && hit != null)
+                {
+                    s_armourHit = hit;
+                    s_armour = valkyrie.GetBodyArmor();
+                }
+            }
+
+            private static void Finalizer()
+            {
+                s_armourHit = null;
+            }
+        }
+
+        [HarmonyPatch(typeof(HitData), nameof(HitData.ApplyResistance))]
+        private static class ArmourAfterResistance
+        {
+            private static void Postfix(HitData __instance)
+            {
+                if (s_armourHit == null || __instance != s_armourHit)
+                {
+                    return;
+                }
+                s_armourHit = null;
+                if (s_armour > 0f)
+                {
+                    __instance.ApplyArmor(s_armour);
+                }
             }
         }
 

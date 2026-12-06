@@ -855,23 +855,34 @@ def icon_evade(cv):
 
 
 def icon_valkyrie(cv):
-    aura(cv, GLOW_SPIRIT, 0.22)
-    left = feather_masks((40, 50), (-112, -130, -150, -170), (19, 24, 24, 20), (7, 7.5, 7.5, 7), 2.5)
-    right = feather_masks((60, 50), (-68, -50, -30, -10), (19, 24, 24, 20), (7, 7.5, 7.5, 7), -2.5)
-    glow(cv, union(*left, *right), GLOW_SPIRIT, 3, 1.3)
-    for f in left + right:
-        solid(cv, f, SPIRIT, depth=1.0, line=1.0)
-    c = V(50, 56)
-    dome = m_circle(c, 13) * (GY <= c[1] + 0.5)
-    cheeks = m_poly([V(37, 56), V(63, 56), V(62, 70), V(56, 74), V(54, 64), V(46, 64), V(44, 74), V(38, 70)])
-    solid(cv, union(dome, cheeks), STEEL, depth=2.6)
-    brow = m_poly([V(36, 53.5), V(64, 53.5), V(64, 58), V(36, 58)]) * m_circle(c, 14.5)
-    crest = m_poly([V(48.6, 43), V(51.4, 43), V(51.4, 56), V(48.6, 56)])
-    nose = m_poly([V(48.4, 57), V(51.6, 57), V(51, 69), V(50, 71), V(49, 69)])
-    solid(cv, union(brow, crest), GOLD, depth=0.7, line=1.0)
-    solid(cv, nose, GOLD, depth=0.6, line=1.0)
-    eyes = union(m_ellipse(V(44.6, 61), 3.0, 2.1, deg=10), m_ellipse(V(55.4, 61), 3.0, 2.1, deg=-10))
-    flat(cv, eyes, hexc("#0a0806"), 0.9)
+    """Valkyrie (Krogon, 2026-12-06, decision 14: "Icon changed - from from D2"): after Diablo 2's icon, a white horned
+    helmet seen from the front on a dark brown face, the horns sweeping up and out like a crescent."""
+    face = m_circle(V(50, 50), 36)
+    fill(cv, face, pal("#1c1008", "#3a2414", "#5a3a20", "#7a5434"), depth=2.4, bias=-0.15, gloss=0.25, shade=0.6)
+    aura(cv, GLOW_SPIRIT, 0.16, radius=24.0, c=(50, 54))
+    white = pal("#5c5a56", "#b8b4ac", "#ECE8E0", "#FFFFFF")
+    horn = pal("#4c4438", "#a89c88", "#E6DCC8", "#FFFFFF")
+    # The horns: thick at the helmet, tapering to points that curl up and inwards.
+    left = m_stroke(bezier(V(35, 58), V(18, 56), V(14, 40), V(24, 24)), np.linspace(7.5, 0.6, 40))
+    right = m_stroke(bezier(V(65, 58), V(82, 56), V(86, 40), V(76, 24)), np.linspace(7.5, 0.6, 40))
+    glow(cv, union(left, right), GLOW_SPIRIT, 2.5, 0.7)
+    solid(cv, left, horn, depth=1.2, bias=-0.1, line=1.2)
+    solid(cv, right, horn, depth=1.2, bias=0.1, line=1.2)
+    # The dome and its cheek guards.
+    c = V(50, 60)
+    dome = m_ellipse(c, 17, 19) * (GY <= c[1] + 0.5)
+    cheeks = m_poly([V(33, 60), V(67, 60), V(66, 72), V(58, 78), V(56, 68), V(44, 68), V(42, 78), V(34, 72)])
+    glow(cv, union(dome, cheeks), GLOW_SPIRIT, 2.5, 0.8)
+    solid(cv, union(dome, cheeks), white, depth=2.6)
+    # A band round the brow, a ridge over the crown and a nose guard.
+    brow = m_poly([V(32, 57), V(68, 57), V(68, 62), V(32, 62)]) * m_ellipse(c, 18.5, 20)
+    ridge = m_poly([V(48.4, 41.5), V(51.6, 41.5), V(51.6, 58), V(48.4, 58)])
+    nose = m_poly([V(48.2, 61), V(51.8, 61), V(51.2, 74), V(50, 76), V(48.8, 74)])
+    solid(cv, union(brow, ridge), white, depth=0.8, bias=0.2, line=1.0)
+    solid(cv, nose, white, depth=0.6, line=1.0)
+    eyes = union(m_ellipse(V(43.5, 66), 3.4, 2.2, deg=10), m_ellipse(V(56.5, 66), 3.4, 2.2, deg=-10))
+    flat(cv, eyes, hexc("#0a0806"), 0.92)
+    sparkle(cv, V(40, 46), 4.5, (1, 1, 1), None, 45)
 
 
 def icon_pierce(cv):

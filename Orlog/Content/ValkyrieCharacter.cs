@@ -24,6 +24,8 @@ namespace Orlog.Content
         public const string MaxHealthKey = "orlog_valkyrie_maxhp";
         /// <summary>Counts her taunts; every game plays the red burst when it goes up (<see cref="ValkyrieLook" />).</summary>
         public const string TauntKey = "orlog_valkyrie_taunts";
+        /// <summary>Her taunt's reach, so every game draws the red ring to the same size.</summary>
+        public const string TauntRadiusKey = "orlog_valkyrie_taunt_r";
 
         /// <summary>Her owner's game only: her crossbow is loaded (<see cref="ValkyrieAI" /> reloads it).</summary>
         public bool Loaded;
