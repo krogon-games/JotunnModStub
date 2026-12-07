@@ -139,7 +139,7 @@ Using a map opens a rip: a portal to an unexplored spot in the player's own worl
 
 - Waves come from the mod's own wave spawner, driven by the rip's heart, with the map's biome creatures and a raid-style on-screen message. *Changed 2026-10-28: was the vanilla raid system, which runs one raid at a time for the whole world.*
 - Spawns are **maddened**: a status effect that boosts damage and speed and disables fleeing. ~~It ignores faction rules so creatures fight each other too.~~ **Changed 2026-11-28 (Krogon, decisions 20–22 on `claude/wizardly-wozniak-4aix76`):** corrupted creatures (maddened ones, corrupted bosses and their summons) fight players and players' tamed creatures only; never each other or normal creatures, and normal creatures leave them alone. Creatures near the heart still turn maddened when the waves start.
-- Star level, the number of waves, the loot and the drop rates are pushed by map tier (see [Map affixes](#map-affixes-and-tiers); built 2026-11-27, tested alone the same day, PR #91): the tier sets the waves, the share of guaranteed 2-stars, the heart's shards, each player's gear floor and the drop rates, and the map's affixes change the creatures. Rip creatures of rips opened since then leave once the rip has closed (they carry its closing time), as a vanilla raid's do.
+- Star level, the number of waves, the loot and the drop rates are pushed by map tier (see [Map affixes](#map-affixes-and-tiers); built 2026-11-27, tested alone the same day, PR #91): the tier sets the waves, the share of guaranteed 2-stars, the heart's shards, each player's gear floor and the drop rates, and the map's affixes change the creatures. Rip creatures of rips opened since then leave once the rip has closed (they carry its closing time), as a vanilla raid's do. *Designed 2026-12-07 (not built): from tier 2 a wave group may come as a champion pack, from tier 4 as an elite, and every rip creature's health rises with the tier ([Elites and champions](#elites-and-champions)).*
 - *Since the personal-loot round (2026-11-26, passed alone, merged in PR #88) there is no chest: see End loot below.* The end loot holds the guaranteed loot: its vanilla loot, the shards of its map's tier (`map_tiers.csv`: tier 1 gives 1–4 … tier 6 gives 6–14), one map of its biome, and per player near the rip one Magic/Rare gear roll and one orb roll (user, 2026-11-23).
 
 *Built 2026-10-28 (step B), from the game data and the user's answers:*
@@ -188,7 +188,7 @@ Affixes are the Path of Exile part: modifiers rolled onto a map that make its ri
 - **Corrupting never breaks a map** (decision 6c: "B. We should make corrupted only affixes that add fun and danger"): ~~a shard on a full tier 5 map makes it a tier 6 map~~ **since 2026-11-28 (Krogon, decisions 27–29 on `claude/wizardly-wozniak-4aix76`): a shard corrupts a map of any tier; it always adds a corrupted-only affix and goes up one tier (tier 5 becomes 6), and every corrupted map is "Corrupted {biome} map" in red**; corrupted and locked (no orb changes it afterwards; the Mirror can still copy it, and the copy stays corrupted). This follows the old rule "Rolling map affixes never bricks the map".
 - **Corrupted-only affixes come in a later round** (decision 6d: "Later round"): once they exist, every corrupted map gets one. Until then a tier 6 map's tier alone sets its waves, stars, shards and drop rates. Ideas offered, none chosen: Haunted (the game's ghost weather), Undying (rip creatures rise once more), Fenrir's Hunt (wolves join every wave), Endless Night (always night, night-only creatures come).
 
-**Elite and champion packs** *(user, 2026-10-30; to design when stars go above 2)*: every creature above 2 stars is an elite or a champion, as in Diablo and Path of Exile (packs with their own modifiers). Until then rip waves and boss summons stop at 2 stars. Details (pack sizes, modifiers, names, loot) are still to be agreed.
+**Elite and champion packs** *(user, 2026-10-30; to design when stars go above 2)*: every creature above 2 stars is an elite or a champion, as in Diablo and Path of Exile (packs with their own modifiers). Until then rip waves and boss summons stop at 2 stars. ~~Details (pack sizes, modifiers, names, loot) are still to be agreed.~~ **Designed 2026-12-07 (Krogon, `claude/admiring-faraday-8i6ekw`, #39): see [Elites and champions](#elites-and-champions).** Waves bring them by tier (a chance per wave group), and **every rip creature's health now rises with its tier** (decision 16): ×1.25 at tier 1 … ×2.5 at tier 6, the same number as the tier's drop rates (`drop_modifiers.csv`, `rip_tier_1` … `rip_tier_6`). Not built yet.
 
 ### Affix pool
 
@@ -237,6 +237,75 @@ The numbers are in [`Corruption/Data/map_affixes.csv`](../Corruption/Data/map_af
 - **Names and display** (decision 11: "b, yes yes yes"): see Map item.
 - Numbers above are starting points for tuning, not final.
 
+## Elites and champions
+
+*Designed 2026-12-07 by Krogon's decisions 2–17 on `claude/admiring-faraday-8i6ekw` (#39, ROADMAP R2 + R3, with #45's roaming rare elites and #97's heart champion); not built yet. The decisions, with the options he turned down, are in [`docs/handoffs/claude-admiring-faraday-8i6ekw.md`](handoffs/claude-admiring-faraday-8i6ekw.md). The numbers live in the data tables named below, not here.* One system makes every creature above 2 stars, wherever it appears: rip waves, the charged heart, corrupted bosses' summons, roaming rare elites in the open world and anything else that reaches 3 stars.
+
+**A balance audit came first** (2026-12-07, [the audit page](https://claude.ai/artifact/4QwRKaca4V9fUmEHzvJW7F), [`balance-audit.md`](balance-audit.md)): rip creatures are glass cannons. A typical wave creature dies in one to three plain hits at every tier, while the hardest hitter of a tier 5 wave downs the Amazon in two or three. Tiers added only 43% health from tier 1 to tier 5 and nothing at tier 6. Elites and the tier health step below are the answer to the first half.
+
+### Two ranks
+
+| Rank | Stars | Looks like | Comes as | Modifiers |
+|---|---|---|---|---|
+| **Champion** | 3 | blue name and glow (Magic loot's colour), 10% larger | a pack of 2–4 of one creature | 1, shared by the pack |
+| **Elite** | 4 | yellow name and gold glow (Rare loot's colour), 20% larger | one named leader with 2–4 of its own kind at 2 stars as minions | 2–3 |
+
+- **Ranks** (decision 2: "Two ranks (Recommended)"): Diablo 3's blue champion packs and yellow rares; the colours match our Magic and Rare loot, so blue means "a bit special" and yellow "a prize" everywhere.
+- **Toughness** (decision 3: "More health and more damage"): a champion has 6 times its base health (the game's 3-star ×4, then ×1.5), an elite 10 times (the game's 4-star ×5, then ×2). Both hit with the game's own star damage: ×2.5 for 3 stars, ×3 for 4 (`Attack.GetLevelDamageFactor`). The audit's warning, which Krogon chose against: in the Plains a 3-star hit downs the Amazon in about 1.6 hits and a 4-star in about 1.3.
+- **Pack sizes** (decision 4): the same solo or in a group; the game already gives creatures 30% more health per extra player within 100 m.
+- **Which creatures** (decision 5: "Weighted, capped"): picked as the waves pick, so the common creatures most often, and never one whose rank's health would pass the biome's own boss. So in the Mistlands a Gjall or a Seeker Soldier can be a champion (×6) but never an elite (×10 would outlast the Queen).
+- **Anything else at 3 stars** (decision 17): a creature that reaches 3 stars by any other route (the terror zones' +1 star, a later affix) becomes a **lone champion**: 1 random modifier, blue, alone. Nothing above 2 stars is ever plain.
+- Numbers: [`Corruption/Data/elite_ranks.csv`](../Corruption/Data/elite_ranks.csv).
+
+### Modifiers
+
+Decision 6 ("Reuse, then borrow (Recommended)"): 18 modifiers, each named after its Diablo or Path of Exile model in the table's notes. Champions share 1, elites roll 2–3, roaming rare elites have 3.
+
+- **Reused from the map affixes** (their code exists): Fleet, Frenzied, Unyielding, Venomous, Searing, Stormcalled, Thorns, Rimeburst, Brutal, Ruthless, and two elite cousins of Ironskin and Warded at 50% instead of 95%: **Stoneskin** (physical) and **Spellwarded** (fire, frost, lightning, poison).
+- **Borrowed from Orlog and the game**: **Jailer** (Shackle Shot's stun on its hits), **Vortex** (Rán's Hook's pull), **Plagued** (poison clouds where it fights), **Molten** (burning ground behind it), **Shielding** (a creature ward), **Vampiric** (heals off its hits).
+- **With the map's affixes** (decision 7: "Yes, no damage mods twice"): a rip's map affixes act on its champions and elites too, as on the guardian boss; an elite never rolls a modifier the map already has (Stoneskin counts as Ironskin, Spellwarded as Warded), and never Brutal or Ruthless on a map with either.
+- Numbers, lines and sources: [`Corruption/Data/elite_modifiers.csv`](../Corruption/Data/elite_modifiers.csv). The reused ones take their map affix's range; the borrowed ones take their Orlog skill's level 1 values.
+
+### Names and look
+
+- **Names** (decision 8: "Saga names"): a champion keeps its creature's name, in blue; an elite gets a Norse name and byname in yellow, like the sagas ("Hrafn the Unbowed", "Ulf Bone-Gnawer"), from [`elite_names.csv`](../Corruption/Data/elite_names.csv). Under the name, a line lists its modifiers ("Fleet · Searing"), as in Diablo 3. Roaming rare elites have fixed names (below).
+- **Look** (decision 9: "Glow, size, coloured bar"): the body stays as it is (red in rips); a soft blue or gold glow and light, 10% or 20% larger, and the health bar's name in blue or yellow with 3 or 4 stars. The game's enemy bar has star icons for 1 and 2 stars only (review point 5), so the bar needs a third and fourth. **A preview picture comes before the build.**
+
+### Loot
+
+Decision 10 ("×3, and elites guarantee"), each player's rolls their own as with all personal loot:
+- **Champion:** each player's Magic, Rare, unique and orb chances ×3 (replacing the approved 3-star row's ×2 in `drop_modifiers.csv` when built).
+- **Elite:** each player near it gets one guaranteed item, at least Magic (Rare 1 in 3), and orb chances ×5; 1 shard is dealt to the group.
+- **Roaming rare elite:** the design's guaranteed Rare and ×2 unique chance (below).
+- These multiply with the rip's tier and the map's loot affixes, as stars do today.
+
+### Where they appear
+
+| Where | What | Decision |
+|---|---|---|
+| **Rip waves** | every wave group may come as a champion pack (tier × 4%: 8% at tier 2 … 24% at tier 6) and, from tier 4, as an elite (tier × 1%); none at tier 1. More waves mean more of them | 11: "A chance per wave group" |
+| **The charged heart** (#97's corrupted-only affix, a later round) | at full charge, one elite with its minions; the charge starts again | 12: "An elite and its minions" |
+| **Corrupted bosses at an altar** | every 4th summon is one champion pack instead (about one every 2 minutes); never elites | 13: "Every 4th summon a pack" |
+| **A Guarded rip's guardian boss** | its summons follow the rip's tier chances | 13 |
+| **The open world** | roaming rare elites (see [Roaming rare elites](#roaming-rare-elites-from-wow)) | 14 |
+| **Terror zones and other routes to 3 stars** | a lone champion | 17 |
+
+Chances and counts: [`Corruption/Data/elite_spawns.csv`](../Corruption/Data/elite_spawns.csv).
+
+### Map tiers
+
+No new tier (decision 16: "Health follows the loot"). **Every rip creature's health rises with its tier's drop multiplier**, one number for both, so risk buys reward: ×1.25 at tier 1, ×1.5, ×1.75, ×2, ×2.25 and ×2.5 at tier 6 (`drop_modifiers.csv`, rows `rip_tier_1` … `rip_tier_6`; not repeated in a new table). It multiplies with the stars, the ranks, Sturdy and Mighty and the group's health. A tier 5 two-star now has 6.75 times its base health instead of 3 (audit model).
+
+### Open questions for the build round
+
+- **U1** An elite's unique chance (the table leaves `unique_x` blank; ×5 like its orbs is the obvious reading).
+- **M1** Can one elite have both Stoneskin and Spellwarded? (Drafted as no: one "skin".)
+- **M2** How often Jailer, Vortex and Plagued act (a cooldown each; no source in our data).
+- **M3** Shielding: the Fuling shaman's own ward (absorbs 100 for 40 s) or the staff's (200, 300 at world level), whether it grows by biome, its reach.
+- **M4** Vampiric's share (drafted at the players' own life steal, 1–10%).
+- **K1** Kall's health for the Deep North cap: his last phase (30,000) or his first (10,000)? The roaming table assumes the last.
+- The preview picture of the glow and the health bar.
+
 ## Corrupted bosses
 
 A corrupted boss is the vanilla boss with its numbers turned up and its summons turned on. No new attacks or animations. The visual is a tint and reused particles.
@@ -249,7 +318,7 @@ A corrupted boss is the vanilla boss with its numbers turned up and its summons 
 |---|---|---|
 | Hits harder | Damage multiplier on all attacks | 1.5x |
 | Takes less damage | Armour or damage-taken multiplier | 0.7x damage taken |
-| Summons | Periodic spawn of the boss's own biome creatures, maddened | Every 30 s, 2–3 creatures. *Decided 2026-10-30 (user): the creatures are the boss's army raid (the same as its biome's rip waves); they arrive like a raid, 40–80 m from a player; at least 1 star (at most 2, see elite packs); at most 4 alive per player within the raid's range of the boss. Built: `FEATURES.md` → Corrupted bosses.* |
+| Summons | Periodic spawn of the boss's own biome creatures, maddened | Every 30 s, 2–3 creatures. *Decided 2026-10-30 (user): the creatures are the boss's army raid (the same as its biome's rip waves); they arrive like a raid, 40–80 m from a player; at least 1 star (at most 2, see elite packs); at most 4 alive per player within the raid's range of the boss. Built: `FEATURES.md` → Corrupted bosses.* *Designed 2026-12-07 (Krogon, decision 13 on `claude/admiring-faraday-8i6ekw`; not built): every 4th summon at an altar is one champion pack instead; a Guarded rip's guardian summons by its rip's tier chances; summons are never elites ([Elites and champions](#elites-and-champions)).* |
 | Look | Red tint via material colour (the shard's red; was purple, changed 2026-10-28), plus Bonemass poison cloud or Ashlands ember particles | — |
 | Health | Unchanged in v1; damage reduction already lengthens the fight | 1.0x |
 
@@ -281,16 +350,18 @@ Three systems that keep the open world worth roaming after the maps are running.
 
 ### Roaming rare elites (from WoW)
 
-- Each biome has a few named elites, e.g. Grimbark the Elder Greydwarf or Svartbristle the Boar.
-- One can be active per biome at a time, wandering a set area. It respawns several game days after it's killed.
-- Built from the vanilla creature with 2-star scaling plus a damage and health bump, a name above its head, and the corrupted tint. No new attacks.
+*Decided 2026-12-07 (Krogon, decisions 14–15 on `claude/admiring-faraday-8i6ekw`, #45; not built): they are yellow elites of the [elite system](#elites-and-champions), built in their own round right after the elite core, before scars.*
+
+- ~~Each biome has a few named elites~~ **Three hand-named elites per biome**, e.g. Grimbark the Elder Greydwarf or Svartbristle the Boar, each on one of the biome's own creatures under the elite health cap. Draft names, creatures and modifiers (Claude's proposals, to confirm in their round): [`Corruption/Data/roaming_elites.csv`](../Corruption/Data/roaming_elites.csv).
+- One ~~can be~~ is active per biome at a time, world-wide, wandering a ~~set~~ **150 m** area. It respawns ~~several game days~~ **3 in-game days** (the scars' 3 days) after it's killed. Only once the biome's boss is beaten, so early play stays vanilla.
+- ~~Built from the vanilla creature with 2-star scaling plus a damage and health bump, a name above its head, and the corrupted tint.~~ **A 4-star elite** (×10 health, the game's ×3 damage, gold glow and yellow name), **alone, with 3 fixed modifiers**. No new attacks.
 - A minimap ping appears when a player gets within about 50 m, so exploring is what finds them.
-- Guaranteed Rare item on kill, and 2x base unique chance.
+- Guaranteed Rare item on kill, and 2x base unique chance; orb chances ×5 and 1 shard to the group, as any elite.
 
 ### Terror zones (from Diablo 2)
 
 - Old rip sites come back. When a rip's scar fades, the site joins a pool. Each game day, one site from the pool reactivates as a terror zone.
-- Terror zones spawn tougher creatures (+1 star), drop more shards, and count as a tier 2 rip for unique chances.
+- Terror zones spawn tougher creatures (+1 star), drop more shards, and count as a tier 2 rip for unique chances. *(2026-12-07, decision 17 on `claude/admiring-faraday-8i6ekw`: a creature the +1 star takes to 3 stars becomes a lone champion, with 1 modifier; see [Elites and champions](#elites-and-champions).)*
 - Marked on the minimap with the day's terror zone announced on screen, so the group knows where to go.
 - Pulls players back into biomes they've outgrown, with loot worth the trip.
 
@@ -545,10 +616,10 @@ Build in the order below. Each phase is playable on its own and teaches a system
 2. **Talismans.** Trophy talismans in one new slot, per-creature workbench recipes, a targeting patch so the matching creature ignores the wearer. Proves equipment slots and AI patching.
 3. **Boss essences.** New drop per boss, 1 on normal kill. Small, but the map recipe depends on it.
 4. **Maps and rips, basic.** Map item and the Maps inventory tab, landing-spot picker, two-way rip portal, one wave event via the raid system, maddened status effect. This is the big one.
-5. **Affixes and tiers.** Bench rolling, affix data on the map item, 3-star scaling, tooltip.
+5. **Affixes and tiers.** Bench rolling, affix data on the map item, 3-star scaling, tooltip. *(2026-12-07: 3 stars come with the elite system, designed in [Elites and champions](#elites-and-champions).)*
 6. **Corrupted bosses.** Corrupted offering items the altars accept, multipliers, summon timer, tint.
 7. **Loot and uniques.** Rip chest, rarity tiers and affixes, currency orbs and the Currency inventory tab, Affix Splinters and shattering (needs the Currency tab), shard corruption with brick chance, unique drops, personal loot, loot beams.
-8. **Scars.** Area corruption after a rip closes, minimap marker, expiry. Then terror zones, roaming rare elites and the Svartalfheim secret map.
+8. **Scars.** Area corruption after a rip closes, minimap marker, expiry. Then terror zones~~, roaming rare elites~~ and the Svartalfheim secret map. *(2026-12-07, Krogon's decision 15: roaming rare elites are built right after the elite core, before scars; they need nothing from scars.)*
 9. **Wheel of powers and inventory.** Radial menu extension, item powers, bag UI.
 10. **Skill rework.** Separate optional module.
 

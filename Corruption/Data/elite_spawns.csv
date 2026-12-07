@@ -1,0 +1,12 @@
+source,status,champion_percent,elite_percent,every_nth,count,rule,notes
+rip_tier_1,approved,0,0,,,per wave group,"Krogon 2026-12-07 (claude/admiring-faraday-8i6ekw decision 11): every wave group may come as a champion pack (tier x 4%) and, from tier 4, as an elite (tier x 1%). Tier 1: none."
+rip_tier_2,approved,8,0,,,per wave group,"Decision 11: tier x 4%."
+rip_tier_3,approved,12,0,,,per wave group,"Decision 11: tier x 4%."
+rip_tier_4,approved,16,4,,,per wave group,"Decision 11: tier x 4%; elites from tier 4, tier x 1%."
+rip_tier_5,approved,20,5,,,per wave group,"Decision 11."
+rip_tier_6,approved,24,6,,,per wave group,"Decision 11."
+heart_charge,approved,,,,1,elite per full charge,"Decision 12: the charged heart (corrupted-only map affix, #97, built in a later round) calls up one elite with its minions per full charge; the charge starts again."
+boss_summon,approved,,,4,,every nth summon is a champion pack,"Decision 13: a corrupted boss at an altar sends one champion pack instead of every 4th summon (SummonInterval 30 s: about one every 2 minutes). Summons are never elites."
+guardian_summon,approved,,,,,the rip's tier row,"Decision 13: a Guarded rip's guardian boss summons by its rip's tier row (per summon group), not every nth."
+roaming,approved,,,,1,one per biome,"Decision 14: one roaming elite alive per biome, world-wide; 3 in-game days after it dies, another; only once the biome's boss is beaten. Names: roaming_elites.csv."
+other_3_star,approved,,,,,lone champion,"Decision 17: a creature that reaches 3 stars by any other route becomes a lone champion (elite_ranks.csv lone_champion)."

@@ -1,10 +1,10 @@
 # Handoff: `claude/admiring-faraday-8i6ekw`
 
-Written 2026-12-07. Branch: started from `master` at `916b731` (0 behind); no PR yet.
+Written 2026-12-07. Branch: from `master` at `916b731`, 0 behind (checked at the end of the round); no PR yet.
 
 ## Stage
 
-Asking Krogon questions.
+Waiting for Krogon's review (a design round: nothing to test in the game).
 
 ## Purpose
 
@@ -12,11 +12,14 @@ A design round, no game code: first a balance audit (how hard the Amazon hits pe
 
 ## Done
 
-Nothing yet.
+Nothing confirmed by Krogon yet. Written (docs and data only): the balance audit ([chart page](https://claude.ai/artifact/4QwRKaca4V9fUmEHzvJW7F), [`balance-audit.md`](../balance-audit.md), script `tools/balance_audit/`); the design ([`corruption-design.md` → Elites and champions](../corruption-design.md#elites-and-champions) and the sections it touches); draft tables `Corruption/Data/elite_ranks.csv`, `elite_modifiers.csv`, `elite_spawns.csv`, `elite_names.csv`, `roaming_elites.csv` (not embedded); the build plan [`plan-elites.md`](../plan-elites.md).
 
 ## Half-done and known issues
 
-- The audit is being worked out.
+- The audit's assumptions and gaps are on its page and in `balance-audit.md` (hits, not seconds; no resistances; formulas from the 1.0.14 stand-in assembly).
+- The page's first load stopped one figure on a `%`; fixed (page file version 3), re-checked when next opened.
+- Numbers with no source are open questions, not guesses; the 24 roaming and 60 elite names are Claude's proposals.
+- Installed outside the repository: `ilspycmd` 8.2 (global .NET tool, `DOTNET_ROLL_FORWARD=Major`) to read the game's formulas.
 
 ## Decisions
 
@@ -44,22 +47,24 @@ Nothing yet.
 
 ## Playtest
 
-None yet (a design round).
+No in-game steps (a design round); a short review checklist instead: [`docs/playtests/claude-admiring-faraday-8i6ekw.md`](../playtests/claude-admiring-faraday-8i6ekw.md). Nothing goes on the phone play-test page this round.
 
 ## Open questions for Krogon
 
-To come after the audit.
+For the build round, listed in `plan-elites.md` → Ask first (U1, M1–M4, K1, splitting the core round, the preview picture).
 
 ## Next steps
 
-1. The audit page.
-2. The design questions, with the audit's numbers behind each.
-3. The design into `docs/corruption-design.md`, its numbers as draft data tables, a build plan.
+1. Krogon reviews the audit page and the design (the checklist), then `/handoff` and the merge (docs only).
+2. **Next build round: the elite core** (#39), from [`plan-elites.md`](../plan-elites.md): the open questions first, then the preview picture.
+3. Then roaming rare elites (#45, decision 15), then the Amazon numbers round with `co_dump` (decisions 18–20).
+4. The charged heart's elite comes with #97's corrupted-only affix round (decision 12).
 
 ## Checks
 
-Not run yet.
+- Tests: `dotnet test CraftingOverhaul.Tests` PASS (882 passed, 2026-12-07); no code changed.
+- Build, version, multiplayer, assets: SKIPPED (no code or assets changed). `/handoff` runs the full list.
 
 ## Merge notes
 
-Not ready. No version bump needed so far (docs only).
+Not ready until Krogon's review. **No version bump needed** (docs, unembedded draft tables, a tools script). Shared files: `docs/CURRENT_STATE.md` (one sentence), `docs/GAME_DESIGN.md`, `docs/ROADMAP.md` (R2, R3), `docs/corruption-design.md`, `Corruption/Data/README.md`; not `STATUS.md`, `DECISIONS.md` or `FEATURES.md`. For the coordinator: decisions 1–20; the "still to build" page: r1 and r2 designed, r13 before scars, needing only r1; a new classes task for the Amazon numbers round with `co_dump`.

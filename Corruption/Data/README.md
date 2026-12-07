@@ -25,6 +25,11 @@ Tunable numbers for the Corruption mod, kept as spreadsheet-friendly tables. The
 | [`loot_beams.csv`](loot_beams.csv) | Personal loot: the beam of light on every Corruption drop (colour, short or tall, landing sound) |
 | [`personal_loot.csv`](personal_loot.csv) | Personal loot settings: how long a drop is locked to its roller, the sound window, how often the lock is re-checked, the beam's size and light |
 | [`offerings.csv`](offerings.csv) | Corrupted offerings: per boss, the vanilla item, how it's used (`altar`, `stand`, `door`), how many vanilla items one corrupted item takes (plus 1 shard), name and description |
+| [`elite_ranks.csv`](elite_ranks.csv) | **Not read by the game yet** (designed 2026-12-07, `claude/admiring-faraday-8i6ekw`): the elite ranks (champion, elite, lone champion, roaming elite): stars, health and damage, size and colour, modifier and pack counts, minions, loot. Design: `docs/corruption-design.md` → Elites and champions |
+| [`elite_modifiers.csv`](elite_modifiers.csv) | **Not read yet:** the 18 champion and elite modifiers: line, range, group, the map affix each counts as, and the source of every number |
+| [`elite_spawns.csv`](elite_spawns.csv) | **Not read yet:** where champions and elites appear: the chance per rip wave group by tier, the charged heart, corrupted bosses' summons, roaming, other routes to 3 stars |
+| [`elite_names.csv`](elite_names.csv) | **Not read yet:** Norse names and bynames for elites ("Hrafn the Unbowed"), `draft` |
+| [`roaming_elites.csv`](roaming_elites.csv) | **Not read yet:** the 24 roaming rare elites (3 per biome): name, creature, modifiers, `proposed` (Claude's names, to confirm in their round) |
 
 `essences.csv`, `maps.csv`, `map_tiers.csv`, `map_affixes.csv`, `rip_loot.csv`, `offerings.csv` and the loot tables (`affixes.csv`, `loot_bases.csv`, `loot_rules.csv`, `rare_names.csv`, `drop_chances.csv`, `drop_modifiers.csv`, since loot step 1) and `orb_chance.csv` (since 2026-11-08) and `orbs.csv` (since 2026-11-19) are compiled into the mod: **rebuild after editing them**. The others (`affix_caps.csv`, `corruption_outcomes.csv`, `shattering.csv`) aren't loaded by the game yet. Later the server's copy of the loot tables will be the one everybody plays with. That way the group can rebalance without a new mod version.
 
