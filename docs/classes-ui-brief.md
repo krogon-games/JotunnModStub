@@ -63,8 +63,8 @@ Reference: `docs/images/hud_reference_skills.jpg` (four boxes in a cross). At th
 ### 2.6 Class choice window (the Orlog stone)
 
 - Opens when a player uses the **Orlog stone** at the spawn area (the classes plugin places the stone and handles the interaction; it raises a request the UI picks up, §3).
-- Lists the classes (only the **Amazon** at first; the Barbarian and maybe the Paladin later): name, icon, short description, and a confirm button.
-- Changing class later (at the stone, for a cost) comes later; for now the window only appears for a character without a class.
+- Lists the classes (only the **Amazon**; the Barbarian and Paladin are off the plan since 2026-12-07): name, icon, short description, and a confirm button.
+- The window only appears for a character without a class (changing class is off the plan since 2026-12-07).
 
 ## 3. API contract (version 1)
 
@@ -113,5 +113,5 @@ Add a development setting in CraftingOverhaul (e.g. `ClassesUiDemo`, off by defa
 ## 5. Open on the classes side (affects the UI later)
 
 - How D2 values scale to Valheim (tooltip numbers): the text comes from the API, so no UI change.
-- Changing class at the stone for a cost: a later version of the class choice window.
+- ~~Changing class at the stone for a cost~~: off the plan (Krogon, 2026-12-07).
 - Skill and class icons: placeholders until art is asked for.

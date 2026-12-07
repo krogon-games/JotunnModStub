@@ -2,7 +2,7 @@
 
 **Status:** Proposed, design only. No code. Branch `claude/class-skills`.
 
-**User brief (2026-10-30):** add Diablo 2 class skill trees as a separate part of our mods. ~~The Barbarian first~~ **The Amazon first** (the group voted for her, 2026-10-30), then the **Barbarian**, maybe the **Paladin**. Don't implement everything about a class, only as much as works without breaking the game. Add **character levels**, with points to spend on **stats and skills** each level. **New animations are now allowed where necessary.** Look at EpicMMOSystem first.
+**User brief (2026-10-30):** add Diablo 2 class skill trees as a separate part of our mods. ~~The Barbarian first~~ **The Amazon first** (the group voted for her, 2026-10-30), then the **Barbarian**, maybe the **Paladin** (**off the plan since 2026-12-07**: no new classes for now; §6-7 kept for reference). Don't implement everything about a class, only as much as works without breaking the game. Add **character levels**, with points to spend on **stats and skills** each level. **New animations are now allowed where necessary.** Look at EpicMMOSystem first.
 
 D2 reference data (skill trees, prerequisites, synergies, class stats, general rules, sources): [`data/d2-reference/`](../data/d2-reference/README.md). Numbers for our version will go in data tables in the plugin's `Data/` folder, as in Corruption; none are set yet.
 
@@ -259,9 +259,11 @@ Decided (user, 2026-10-30): **a class is chosen at the spawn area** (the `StartT
 - **Built 2026-11-01, reworked 2026-11-02 after the play-test** (user; `FEATURES.md` → Orlog stone and class choice): a copy of the game's Vegvisir, about twice a trophy stone's height, blue runes, 3 m behind the Eikthyr trophy stone, raven on the ground beside it; server-confirmed once per world; without the classes UI, using it twice chooses the only class. Works (third play-test 2026-11-02); the look will be redesigned later (user).
 - Proposed build: cloned from the start area's own stone prefabs (same mesh and material, no new model), placed once per world beside the trophy stones by the server (the start temple's position comes from the world's location list; the stone is a persistent object like the rip heart).
 - Interact (E) to open the class choice (UI from the UI session); a character without a class gets a raven hint the first time it spawns, as the Riftforge's raven does.
-- **Changing class** (user, 2026-10-30): possible at the Orlog stone, for a cost. Details later; not part of the first build.
+- ~~**Changing class** (user, 2026-10-30): possible at the Orlog stone, for a cost.~~ **Off the plan** (Krogon, 2026-12-07).
 
-## 6. Barbarian (later)
+## 6. Barbarian (off the plan since 2026-12-07)
+
+**Krogon, 2026-12-07:** no new classes for now, and no changing class at the stone ("There is already lots to develop and im not sure if i will want to continue development into new classes"). §6 and §7 stay as reference only.
 
 | Tab | Skill | Valheim version | Animation | Status |
 |---|---|---|---|---|
@@ -290,7 +292,7 @@ Decided (user, 2026-10-30): **a class is chosen at the spawn area** (the `StartT
 | | Double Swing, Frenzy | Need two weapons. Valheim has no dual wielding, but Berserkir axes and Skoll and Hati are dual items: limit both skills to them. Frenzy: each hit raises attack and movement speed for a while | Their own attacks | later |
 | | Double Throw | Throw two spears | `spear_throw` | later |
 
-## 7. Paladin (maybe, third)
+## 7. Paladin (off the plan since 2026-12-07)
 
 - **Auras** (one active at a time, as in D2): a status effect in a radius. Buffs for players (Might, Defiance, Prayer, Vigor, Meditation, the resist auras, Salvation) are straightforward; pulses on enemies (Holy Fire, Holy Freeze, Holy Shock, Sanctuary, Conviction) reuse elemental damage and effects.
 - **Holy damage = spirit**, which Valheim's undead are weak to already.
@@ -303,7 +305,7 @@ Each step is play-tested before the next.
 2. **Class choice, the tree rules and the Amazon's passives:** Critical Strike, Dodge, Avoid, Evade (no casting, animations or networking).
 3. **Arrow modes:** the ability bar, cost and cooldowns, and the v1 bow skills; Inner Sight.
 4. **Spear skills:** Jab, Power Strike, Impale, then the javelins (Poison, Lightning Bolt, Plague).
-5. **The Amazon's `later` skills**, one by one. 6. **Barbarian.** 7. **Paladin** (if wanted).
+5. **The Amazon's `later` skills**, one by one. 6. ~~**Barbarian.** 7. **Paladin** (if wanted).~~ Off the plan since 2026-12-07; the Amazon's 27 skills are all built (PR #122).
 
 Before step 1: check `docs/mod-compatibility.md` for every game method we'll patch (`Character.Damage` and `Character.RPC_Damage` are already patched by Corruption).
 
@@ -329,7 +331,7 @@ Reference images (Elden Ring): `docs/images/hud_reference_bars.jpg` (bars), `doc
 1. ~~Own levels vs EpicMMOSystem~~ **Answered 2026-10-30:** our own.
 2. ~~Skill resource~~ **Answered 2026-10-30:** eitr for every skill that costs mana in D2, with the eitr redesign in §4. Open: its numbers.
 3. **Numbers:** ~~D2 rules or not~~ **answered 2026-10-30:** D2's rules, all changeable in config. XP: slow, like classic WoW, with the user's levelling guide per boss (§3). Still open: how attribute and skill values scale from D2 to Valheim stats.
-4. ~~Choosing a class~~ **Answered 2026-10-30:** at the Orlog stone at the spawn area (§5a). Changing class: at the stone for a cost, details later.
+4. ~~Choosing a class~~ **Answered 2026-10-30:** at the Orlog stone at the spawn area (§5a). Changing class: off the plan (2026-12-07).
 5. ~~Casting~~ **Answered 2026-10-30:** D2 layout, a 4-slot skill bar with its own hotkeys; right click fires the skill for every weapon; block and parry move to a rebindable key; the skill button is rebindable too (§4).
 6. ~~Names~~ **Answered 2026-10-30:** D2's class and skill names; the class stone is the Orlog stone; the plugin name doesn't matter (working name Orlog).
 7. ~~Vanilla skills~~ **Answered 2026-10-30:** keep levelling by use.

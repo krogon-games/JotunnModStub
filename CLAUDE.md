@@ -30,6 +30,7 @@ File names: `<branch>` is the branch name with `/` replaced by `-` (e.g. `claude
 | File | Use it for |
 |---|---|
 | [`STATUS.md`](STATUS.md) | Where every branch stands, what's half-finished, what's waiting on the user, the top priorities. Coordinator only |
+| [Valheim mods: still to build](https://claude.ai/artifact/1UtNZ4egSvCiuuTqg5rEB4) | The user's phone page of everything left to build, by area, with priorities and what each task needs first (2026-12-07). The user marks tasks Doing / Done there; read the marks from its database (`tasks` collection, one document per task id). When a round finishes or adds a task, the coordinator brings the page in line |
 | [`AGENTS.md`](AGENTS.md) | When the user says "use subagents": which model gets which kind of work, and how the main session checks it (user, 2026-11-15) |
 | [`docs/handoffs/`](docs/handoffs/README.md) | Each branch's handoff: stage, the user's decisions, open questions, next steps, merge notes |
 | [`docs/CURRENT_STATE.md`](docs/CURRENT_STATE.md) | What's verified, built, broken, waiting on the user, and the next tasks |
