@@ -22,6 +22,11 @@ Nothing yet.
 
 1. **2026-12-07, Process: the round and the branch.** Krogon confirmed: "Yes, go (Recommended)". Part 1 a balance audit shown on a page with charts (no numbers changed without his decision), Part 2 the design of elites, champions and 3-star creatures (#39) with roaming rare elites (#45) and the heart's champion (#97); design only, no game code; on this branch, `claude/admiring-faraday-8i6ekw`.
 
+2. **2026-12-07, Rips: elite ranks (E1).** "Two ranks (Recommended)": **Champion** = 3 stars, blue name, comes in a pack of one creature sharing 1 modifier (Diablo 3's blue packs); **Elite** = 4 stars, yellow name, a named leader with 2–3 modifiers and minions (Diablo 3 / Path of Exile rares). The colours match Magic blue and Rare yellow loot. Over "one rank" (every 3-star a champion, no 4 stars) and "Path of Exile style" (both at 3 stars).
+3. **2026-12-07, Rips: how tough and how hard they hit (E2).** "More health and more damage", over the recommended "health, not damage" and "the game's own star scaling". Health: champion ×6 base (3 stars ×4, then +50%), elite ×10 (4 stars ×5, then ×2). Damage: the game's star scaling on top (`Attack.GetLevelDamageFactor`: 3 stars ×2.5, 4 stars ×3). The audit's numbers he chose against: in the Plains a 3-star hit downs her in about 1.6 hits (the hardest hitter, tier 5 waves 2.1), a 4-star in about 1.3.
+4. **2026-12-07, Rips: pack sizes (E3).** "2–4 and 1+2–4 (Recommended)": a champion pack is 2–4 champions of one creature; an elite comes with 2–4 of its own kind at 2 stars as minions. The same size solo or in a group (the game already adds 30% health per extra player within 100 m).
+5. **2026-12-07, Rips: which creatures can be champions or elites (E4).** "Weighted, capped (Recommended)": picked as the waves pick (common creatures most often), and never one whose elite health would pass the biome's own boss's health. Data-driven, no hand list.
+
 ## Playtest
 
 None yet (a design round).
