@@ -4,6 +4,8 @@
 
 **Update 2026-11-27 (rips session, `claude/festive-gates-79y1yr`, #31 and #84):** R1 and R7 are built and wait for Krogon's play-test (nothing has been run in the game yet). Krogon changed the design on 2026-11-26: a map's tier is its rarity and affix count, six tiers (white, Magic with 1 or 2 affixes, Rare with 3 or 4, and a tier 6 made by corrupting a full tier 5 map with a shard, which never breaks the map); the orbs craft maps at the Riftforge's Forge tab exactly as they craft gear; every affix is danger only and the tier pays (more waves, more guaranteed 2-stars, more shards, higher drop rates). Four affixes are in now (Swarming, Hardened, Rabid, Smouldering); **the three weather affixes (Frostbitten, Drowned, Choking) are next round**, after a fresh 1.0.30 `co_dump` that also records what each weather does and the game's smoke damage (#86), and corrupted-only affixes come later. For R7, every rip keeps 96 m from anything a player placed, and a rip falls back to explored land when no unexplored land of the biome is left. Dev commands `co_map` and `co_rip` let Krogon test alone; the two-player steps are `PLAYTEST.md` → Session 2, 2m. Details: `FEATURES.md` → Map tiers and affixes.
 
+**Update 2026-12-07 (coordinator):** **the full list of what's still to build**, by area, with priorities and what each needs first, is Krogon's phone page [Valheim mods: still to build](https://claude.ai/artifact/1UtNZ4egSvCiuuTqg5rEB4) (he ticks tasks Doing and Done there; Claude reads the marks from its `tasks` collection). Off the plan, his decisions: new classes and changing class (§8), renaming the Corruption plugin. Closed: #26 (Sessions 3d-3e passed), #51, #56 (the affix gives its full bonus; the Skills tab rounds as the game does); #86's F2 item was fixed 2026-12-03.
+
 **Update 2026-12-06 (coordinator, after PR #122):** **Valkyrie and Sharpshooter are merged** (PR #122, Orlog 0.16.0, Corruption 0.15.0, CraftingOverhaul 0.11.0) after Krogon's single-player play-test (40 of 40): Valkyrie is the first creature made from the player body (a gold-armoured fighter with a copy of your weapon, a taunt, roaming and a 40 m leash); Sharpshooter (Diablo 3's passive) replaces Decoy. **C7 (#44) is done: every Amazon skill is built.** What is left for the Amazon is in the classes row below (the respec item #67, eitr potions, the area-ring look #105, the Orlog stone's look #47, balancing, two players). Two players in `PLAYTEST.md` → Session 2, 2j step 15.
 
 **Update 2026-12-06 (coordinator, after PR #118):** **Thunderstride is merged** (PR #118, Orlog 0.15.0, CraftingOverhaul 0.10.0) after Krogon's single-player play-test and final check: Lightning Strike remade as a lightning dash through enemies (12 → 24 m, lightning hits on everything in the path, untouchable, 10 s cooldown). **All nine spear skills are done; C6 (#41) is complete**, and **C7 (#44) has Decoy and Valkyrie left**, which need the player-clone prototype. Two players in `PLAYTEST.md` → Session 2, 2j step 14.
@@ -206,7 +208,10 @@ Follows `class-design.md` §8 (build order). Step 1 (levels, attributes) is done
 - **Unity 6 upgrade** of `JotunnModUnity/` (Valheim 1.0.30 runs Unity 6000.0.85f2; 1.0.21 ran 6000.0.75) on the user's PC, before any new animation clip is needed (maybe the Amazon's `later` skills; the Barbarian's Whirlwind and Leap, §8).
 - Art when wanted: class and skill icons, uniques, map affixes, the Riftforge window's look.
 
-## 8. Extra content: other classes (after everything above)
+## 8. Extra content: other classes (off the plan since 2026-12-07)
+
+**Krogon, 2026-12-07:** "Remove barbarian, paladin and changing class at the stone. There is already lots to develop and im not sure if i will want to continue development into new classes." Nothing below is planned; the notes stay for reference only ([#51](https://github.com/krogon-games/JotunnModStub/issues/51) closed as not planned).
+
 
 **Only the Amazon is being worked on** (user, 2026-11-01). The other classes come after this stretch, as extra content, once the Amazon is complete and play-tested by the group. Nothing here is started, briefed or asked about until the user says so.
 

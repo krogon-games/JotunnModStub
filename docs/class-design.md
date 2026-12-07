@@ -261,7 +261,9 @@ Decided (user, 2026-10-30): **a class is chosen at the spawn area** (the `StartT
 - Interact (E) to open the class choice (UI from the UI session); a character without a class gets a raven hint the first time it spawns, as the Riftforge's raven does.
 - **Changing class** (user, 2026-10-30): possible at the Orlog stone, for a cost. Details later; not part of the first build.
 
-## 6. Barbarian (later)
+## 6. Barbarian (off the plan since 2026-12-07)
+
+**Krogon, 2026-12-07:** no new classes for now, and no changing class at the stone ("There is already lots to develop and im not sure if i will want to continue development into new classes"). §6 and §7 stay as reference only.
 
 | Tab | Skill | Valheim version | Animation | Status |
 |---|---|---|---|---|
@@ -290,7 +292,7 @@ Decided (user, 2026-10-30): **a class is chosen at the spawn area** (the `StartT
 | | Double Swing, Frenzy | Need two weapons. Valheim has no dual wielding, but Berserkir axes and Skoll and Hati are dual items: limit both skills to them. Frenzy: each hit raises attack and movement speed for a while | Their own attacks | later |
 | | Double Throw | Throw two spears | `spear_throw` | later |
 
-## 7. Paladin (maybe, third)
+## 7. Paladin (off the plan since 2026-12-07)
 
 - **Auras** (one active at a time, as in D2): a status effect in a radius. Buffs for players (Might, Defiance, Prayer, Vigor, Meditation, the resist auras, Salvation) are straightforward; pulses on enemies (Holy Fire, Holy Freeze, Holy Shock, Sanctuary, Conviction) reuse elemental damage and effects.
 - **Holy damage = spirit**, which Valheim's undead are weak to already.
