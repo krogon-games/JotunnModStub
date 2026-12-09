@@ -4,7 +4,7 @@ Written 2026-12-07. Branch: from `master` at `916b731`, 0 behind (checked at the
 
 ## Stage
 
-Waiting for Krogon's review (a design round: nothing to test in the game).
+Redoing the audit (decisions 21–25): `co_dump` is being extended; then Krogon runs it on 1.0.32, then the audit is redone and the elite decisions re-checked.
 
 ## Purpose
 
@@ -44,6 +44,12 @@ Nothing confirmed by Krogon yet. Written (docs and data only): the balance audit
 18. **2026-12-07, Process / Classes: when the Amazon numbers round runs (A1).** "After the elite build", over the recommended "before the elite build" and "not now": the elite core is built first; the Amazon round follows, and elites are re-tuned after it if needed.
 19. **2026-12-07, Classes: what the Amazon numbers round carries (A2).** All four offered: Dexterity and Strength's +1% damage a point (lower it or make it fade; that round proposes numbers), bow affixes counting the arrow's damage too, Strength for Thunderstride and God's Rebuke's bash, and the poison clouds (Plague Javelin, Venom Strike: make each second's dose add up in our clouds, or change their text to match the game's poison). Each is decided properly in that round.
 20. **2026-12-07, Process: extend `co_dump` (A3).** "Yes, in the Amazon round (Recommended)": each weapon's draw time and attack multipliers, creature resistances and each creature's attack list, so the next audit counts seconds and resistances; Krogon runs `co_dump` once on his PC when he tests that round.
+
+21. **2026-12-09, Process: the audit was wrong about creatures; no balancing until it is redone.** Krogon: "I really think you need to revisit which creatures you used for your audit work … I think the audit is inconsistent and until the correct data is used, we should not do any further balancing work. please go through the audit with a finetooth comb and do not guess any information about creatures, use whatever tools you need to get up-to-date info on biome creatures." What was wrong (Claude's own review): the audit counted only each rip's waves (the biome boss's army raid), not the biome's own creatures; "typical" was the wave entry with the most alive at once (so Seeker Broods for the Mistlands), "toughest" the most health among the wave creatures (so the Draugr for the Swamp, never the Abomination); creature attacks were matched to creatures by name (a guess); world spawns (`spawns.csv`) and dungeon creatures were not used.
+22. **2026-12-09, Process / Rips: which creatures the corrected audit counts.** "Use everything you can meet for the audit": each biome's world spawns, the rip waves and dungeon and location creatures, shown separately with their day, night and boss-unlock conditions. **And a design change:** "This is something I overlooked. We will need to include a wider variety of creatures in the rips. … We will add more creatures to rips." Rip waves today are only the boss's army raid; how more of the biome's creatures join is to be designed once the corrected audit is in.
+23. **2026-12-09, Process: where creature data comes from.** "Extend co_dump, you run it (Recommended)": Claude extends `co_dump` to record each creature's attacks, its damage modifiers (resistances) and what dungeons and locations spawn; Krogon runs it once on his game and pushes the files. Nothing about creatures is estimated: until then those columns stay empty.
+24. **2026-12-09, Process: the elite decisions made on the first audit.** "Keep, flag for re-check (Recommended)": decisions 2–17 stand, marked "made on the first audit, re-check after the corrected one"; after the new audit Claude shows which still hold and asks again only where the numbers change the picture.
+25. **2026-12-09, Process: game version for the dump.** 1.0.32 (the dump in the repository is 1.0.31; the new one is compared with it).
 
 ## Playtest
 

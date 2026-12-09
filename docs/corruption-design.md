@@ -241,6 +241,8 @@ The numbers are in [`Corruption/Data/map_affixes.csv`](../Corruption/Data/map_af
 
 *Designed 2026-12-07 by Krogon's decisions 2–17 on `claude/admiring-faraday-8i6ekw` (#39, ROADMAP R2 + R3, with #45's roaming rare elites and #97's heart champion); not built yet. The decisions, with the options he turned down, are in [`docs/handoffs/claude-admiring-faraday-8i6ekw.md`](handoffs/claude-admiring-faraday-8i6ekw.md). The numbers live in the data tables named below, not here.* One system makes every creature above 2 stars, wherever it appears: rip waves, the charged heart, corrupted bosses' summons, roaming rare elites in the open world and anything else that reaches 3 stars.
 
+> **Re-check pending (2026-12-09, Krogon's decisions 21–24):** the audit below counted only the rip waves, not each biome's own creatures, so it is being redone from a fresh `co_dump`. Every number-based decision in this section was made on that first audit and is re-checked against the corrected one. Krogon also decided that rips will get a wider variety of creatures (decision 22), to design after the new audit.
+
 **A balance audit came first** (2026-12-07, [the audit page](https://claude.ai/artifact/4QwRKaca4V9fUmEHzvJW7F), [`balance-audit.md`](balance-audit.md)): rip creatures are glass cannons. A typical wave creature dies in one to three plain hits at every tier, while the hardest hitter of a tier 5 wave downs the Amazon in two or three. Tiers added only 43% health from tier 1 to tier 5 and nothing at tier 6. Elites and the tier health step below are the answer to the first half.
 
 ### Two ranks

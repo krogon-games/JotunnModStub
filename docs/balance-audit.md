@@ -1,5 +1,7 @@
 # Balance audit: the Amazon against rip creatures (2026-12-07)
 
+> **Withdrawn for a redo (2026-12-09, Krogon's decision 21):** this audit counted only each rip's waves (the biome boss's army raid), picked "typical" and "toughest" creatures from them crudely (Seeker Broods for the Mistlands, the Draugr for the Swamp) and matched creature attacks by name. It is being redone with every creature you can meet in each biome (world spawns, rip waves, dungeons), from a `co_dump` of 1.0.32 that records attacks and resistances. Don't balance from the numbers below.
+
 Made on branch `claude/admiring-faraday-8i6ekw` before the elite design ([`corruption-design.md` → Elites and champions](corruption-design.md#elites-and-champions)). Krogon's brief: numbers only, from the data, every source written down, nothing changed without his decision.
 
 - **The page with the charts:** [Balance audit: the Amazon against rip creatures](https://claude.ai/artifact/4QwRKaca4V9fUmEHzvJW7F) (hits to kill per biome and tier, her hit per biome, her skills against a plain hit, Critical Strike and Sharpshooter, how many hits down her, the inputs).
