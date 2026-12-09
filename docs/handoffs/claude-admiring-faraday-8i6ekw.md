@@ -53,7 +53,7 @@ Nothing confirmed by Krogon yet. Written (docs and data only): the balance audit
 
 ## Playtest
 
-No in-game steps (a design round); a short review checklist instead: [`docs/playtests/claude-admiring-faraday-8i6ekw.md`](../playtests/claude-admiring-faraday-8i6ekw.md). Nothing goes on the phone play-test page this round.
+**Now:** run the extended `co_dump` on 1.0.32 and send the files (`docs/playtests/claude-admiring-faraday-8i6ekw.md`, phone page `dump-1` … `dump-3`). The design round's review checklist waits for the corrected audit.
 
 ## Open questions for Krogon
 
@@ -61,16 +61,15 @@ For the build round, listed in `plan-elites.md` → Ask first (U1, M1–M4, K1, 
 
 ## Next steps
 
-1. Krogon reviews the audit page and the design (the checklist), then `/handoff` and the merge (docs only).
-2. **Next build round: the elite core** (#39), from [`plan-elites.md`](../plan-elites.md): the open questions first, then the preview picture.
-3. Then roaming rare elites (#45, decision 15), then the Amazon numbers round with `co_dump` (decisions 18–20).
-4. The charged heart's elite comes with #97's corrupted-only affix round (decision 12).
+1. Krogon runs `co_dump` on 1.0.32 and uploads it to `data/game-dump-1.0.32/` (decision 23).
+2. Claude checks the dump against 1.0.31 (what changed), then redoes the audit with every creature you can meet per biome (world spawns, rip waves, dungeons and locations, with day, night and boss-unlock conditions), real attacks and resistances, and seconds where the draw and attack data allow (decisions 21–22); the audit page and `balance-audit.md` are replaced.
+3. Re-check decisions 2–17 against it and ask again only where the numbers change the picture (decision 24); then design the wider variety of rip creatures (decision 22).
+4. Then `/handoff`, and the elite core round from `plan-elites.md`.
 
 ## Checks
 
-- Tests: `dotnet test CraftingOverhaul.Tests` PASS (882 passed, 2026-12-07); no code changed.
-- Build, version, multiplayer, assets: SKIPPED (no code or assets changed). `/handoff` runs the full list.
+- Tests: `dotnet test CraftingOverhaul.Tests` PASS (882, 2026-12-09, after the `co_dump` change). Build: CraftingOverhaul builds against the stand-in (2026-12-09). The new dump files: needs Krogon's run.
 
 ## Merge notes
 
-Not ready until Krogon's review. **No version bump needed** (docs, unembedded draft tables, a tools script). Shared files: `docs/CURRENT_STATE.md` (one sentence), `docs/GAME_DESIGN.md`, `docs/ROADMAP.md` (R2, R3), `docs/corruption-design.md`, `Corruption/Data/README.md`; not `STATUS.md`, `DECISIONS.md` or `FEATURES.md`. For the coordinator: decisions 1–20; the "still to build" page: r1 and r2 designed, r13 before scars, needing only r1; a new classes task for the Amazon numbers round with `co_dump`.
+Not ready: the audit is being redone. **Code changed: CraftingOverhaul (`co_dump` writes five more files; a dev command, no gameplay change)**, so the coordinator decides whether it needs a version bump. Shared files: `FEATURES.md` (the dump's section and changelog), `docs/PLAYTEST.md` (the phone page note), `docs/CURRENT_STATE.md`, `docs/GAME_DESIGN.md`, `docs/ROADMAP.md`, `docs/corruption-design.md`, `Corruption/Data/README.md`; not `STATUS.md` or `DECISIONS.md`. For the coordinator: decisions 1–25; the "still to build" page: r1 and r2 designed (re-check pending), r13 before scars, a new rips task for more creature variety in rips, a classes task for the Amazon numbers round.

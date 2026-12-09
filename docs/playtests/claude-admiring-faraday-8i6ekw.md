@@ -1,5 +1,20 @@
 # Play-tests: `claude/admiring-faraday-8i6ekw`
 
+## Round: a new game dump for the corrected audit (2026-12-09)
+
+**Why:** the first audit used the wrong creatures (decision 21); the corrected one counts every creature you can meet, from the game itself (decisions 22–23). `co_dump` now also writes each creature's attacks and resistances, every spawner (nests, locations, dungeon rooms, summons), weapon attack timings and the player's animation clips.
+**Build:** from this branch; only CraftingOverhaul changed (a dev command; nothing in the game changes). The log line names the branch and commit.
+**Setup:** Valheim 1.0.32, your usual mods, any world. On the phone page as `dump-1` … `dump-3`.
+
+### Checklist
+1. [ ] F5, `co_dump` → a longer pause than before (it opens every location and dungeon room); the console ends with "Dump written to …\dump-<date>-<time>" and no line saying a file "was not written".
+2. [ ] In that folder (`BepInEx/CraftingOverhaul/`): `meta.txt` says 1.0.32; the five new files are there and not empty: `creature_details.csv`, `creature_attacks.csv`, `creature_spawners.csv`, `weapon_attacks.csv`, `player_animations.csv`.
+3. [ ] Send the folder: on GitHub, branch `claude/admiring-faraday-8i6ekw`, Add file → Upload files into `data/game-dump-1.0.32/`, every file except the big `biome_sources.csv`; or attach them in the chat.
+
+### Your feedback
+- (none yet)
+
+
 ## Round: balance audit and the elite design (2026-12-07)
 
 **Build:** none. A design round: no game code changed, so there is nothing to test in the game and nothing on the phone play-test page this round.
