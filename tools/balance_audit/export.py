@@ -61,6 +61,7 @@ for b in BIOMES:
                     "deadliest": deadliest["creature"], "deadliest_down_2": deadliest["down_2"],
                     "champion_max_bow": max(r["hits_bow"] for r in champ) if champ else None,
                     "elite_min_down": min(r["hits_to_down"] for r in elite) if elite else None,
+                    "elite_min_down_game": min(r["hits_to_down_game"] for r in elite) if elite else None,
                     "elite_excluded": ", ".join(sorted({r["creature"] for r in el if r["rank"] == "elite" and not r["allowed"]}))})
 files["summary"] = summary
 

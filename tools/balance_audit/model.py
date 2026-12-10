@@ -416,8 +416,9 @@ for b in BIOMES:
                                          "health_rule": "decision16" if dec else "today", "players": n,
                                          "in_waves": bool(e["rip"]), "hits": round(hp / d, 1)})
         if strongest:
-            for scen, stars, mad, brutal in (("World, 0 stars", 0, 1.0, 1.0), ("Rip, 2 stars", 2, 1.2, 1.0), ("Champion, 3 stars", 3, 1.2, 1.0),
-                                             ("Elite, 4 stars", 4, 1.2, 1.0), ("Rip, 2 stars, Brutal 100%", 2, 1.2, 2.0)):
+            # Champions and elites hit like 2-stars (decision 26), so "Rip, 2 stars" covers them too.
+            for scen, stars, mad, brutal in (("World, 0 stars", 0, 1.0, 1.0), ("Rip, 2 stars", 2, 1.2, 1.0),
+                                             ("Rip, 2 stars, Brutal 100%", 2, 1.2, 2.0)):
                 raw = strongest["total"] * star_damage(stars) * mad * brutal
                 taken = apply_armor(raw, pd["armour"])
                 danger_rows.append({"biome": LABEL[b], "creature": name, "prefab": prefab, "stage": stage, "scenario": scen,
@@ -521,8 +522,9 @@ for b in BIOMES:
     skills_out += skill_rows(b)
 
 # ------------------------------------------------------------------------------------------------ elite re-check
-# Krogon's decisions 3 and 5 (made on the first audit): champion x6 health and the game's 3-star damage (x2.5),
-# elite x10 and 4-star damage (x3); a creature can't be a rank whose health would pass the biome's own boss.
+# Krogon's decisions 3 and 5: champion x6 health, elite x10; a creature can't be a rank whose health would pass the
+# biome's own boss. Damage: decision 26 (2026-12-10, on this audit's numbers) holds both at the 2-star level (x2);
+# hits_to_down_game keeps the game's own 3- and 4-star damage (x2.5, x3) that decision 3 first had, for comparison.
 RANKS = (("champion", 6, 3), ("elite", 10, 4))
 elite_rows = []
 for b in BIOMES:
@@ -538,13 +540,14 @@ for b in BIOMES:
         strongest = max(atts, key=lambda a: a["total"])
         for rank, hx, stars in RANKS:
             hp = e["health"] * hx
-            taken = apply_armor(strongest["total"] * star_damage(stars) * 1.2, pd["armour"])
+            taken = apply_armor(strongest["total"] * star_damage(2) * 1.2, pd["armour"])
+            taken_game = apply_armor(strongest["total"] * star_damage(stars) * 1.2, pd["armour"])
             elite_rows.append({"biome": LABEL[b], "creature": row["creature"], "prefab": prefab, "rank": rank, "health": hp,
                                "boss": boss.get("name", boss_of[b]), "boss_health": boss_hp, "allowed": hp <= boss_hp,
                                "in_waves": bool(e["rip"]),
                                "hits_bow": round(hp / dealt(hits_by["bow"], prefab), 1),
                                "hits_spear": round(hp / dealt(hits_by["spear"], prefab), 1),
-                               "hits_to_down": round(pd["health"] / taken, 1)})
+                               "hits_to_down": round(pd["health"] / taken, 1), "hits_to_down_game": round(pd["health"] / taken_game, 1)})
 
 with open(os.path.join(OUT, "audit2.json")) as f:
     data = json.load(f)

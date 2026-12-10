@@ -27,6 +27,10 @@
 6. **Decision 16** (rip health × the tier's drop multiplier) doubles and more: a tier 5 Abomination goes from 135 to 303 bow hits.
 7. **Her side, as the first audit found:** attribute points are her biggest damage source; bow affixes skip the arrow; Thunderstride and God's Rebuke skip Strength; poison doses never add up; Critical Strike is the strongest passive. **New:** a thrown spear deals 1.5× a thrust, so the javelin skills are 1.5× what the first audit showed; a full bow draw takes 2.4 s in the Meadows down to 0.7 s in the Deep North at her assumed skill.
 
-## What Krogon decided from it
+## What Krogon decided from it (2026-12-10)
 
-Decision 22: rips will get a wider variety of creatures. The re-check of decisions 2–17 against this audit is in the branch's handoff.
+- **Decision 22 and 29:** rips get a wider variety of creatures: each rip's waves also draw from the biome's own world-spawn list at its stage, beside the boss's army raid.
+- **Decision 26:** champions and elites keep ×6 and ×10 health but hit like a 2-star (×2), not the game's ×2.5 and ×3. The deadliest elite then downs her in 1.2 hits (Swamp Oozer) instead of 0.7.
+- **Decision 27:** the boss health cap stays as it is (a champion Abomination at about 269 bow hits stays possible).
+- **Decision 28:** rip creatures' health × the tier's drop multiplier stays (a tier 5 Abomination about 303 bow hits).
+- Everything else of the elite design (ranks, packs, modifiers, names, look, loot, where they appear, roaming rare elites) held on the corrected numbers.
