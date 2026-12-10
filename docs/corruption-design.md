@@ -253,9 +253,9 @@ The numbers are in [`Corruption/Data/map_affixes.csv`](../Corruption/Data/map_af
 | **Elite** | 4 | yellow name and gold glow (Rare loot's colour), 20% larger | one named leader with 2–4 of its own kind at 2 stars as minions | 2–3 |
 
 - **Ranks** (decision 2: "Two ranks (Recommended)"): Diablo 3's blue champion packs and yellow rares; the colours match our Magic and Rare loot, so blue means "a bit special" and yellow "a prize" everywhere.
-- **Toughness** (decision 3: "More health and more damage"): a champion has 6 times its base health (the game's 3-star ×4, then ×1.5), an elite 10 times (the game's 4-star ×5, then ×2). Both hit with the game's own star damage: ×2.5 for 3 stars, ×3 for 4 (`Attack.GetLevelDamageFactor`). The audit's warning, which Krogon chose against: in the Plains a 3-star hit downs the Amazon in about 1.6 hits and a 4-star in about 1.3.
+- **Toughness** (decision 3, health kept on the re-check): a champion has 6 times its base health (the game's 3-star ×4, then ×1.5), an elite 10 times (the game's 4-star ×5, then ×2). ~~Both hit with the game's own star damage: ×2.5 for 3 stars, ×3 for 4.~~ **Damage (decision 26, 2026-12-10): both hit like a 2-star (the game's ×2), not the game's ×2.5 and ×3** (`Attack.GetLevelDamageFactor` gives those to 3 and 4 stars, so ranked creatures need their damage held at the 2-star level); their modifiers bring the extra danger. The corrected audit behind it: with the game's star damage some elites would down the Amazon in under one hit (a Swamp Oozer 0.7, a Barka 0.9); at 2-star damage the deadliest downs her in 1.2, as a 2-star Oozer in a rip does today.
 - **Pack sizes** (decision 4): the same solo or in a group; the game already gives creatures 30% more health per extra player within 100 m.
-- **Which creatures** (decision 5: "Weighted, capped"): picked as the waves pick, so the common creatures most often, and never one whose rank's health would pass the biome's own boss. So in the Mistlands a Gjall or a Seeker Soldier can be a champion (×6) but never an elite (×10 would outlast the Queen).
+- **Which creatures** (decision 5: "Weighted, capped", kept on the re-check, decision 27): picked as the waves pick, so the common creatures most often, and never one whose rank's health would pass the biome's own boss. With every creature counted (2026-12-10): trolls, bears and the Meadows' draugr can't be either rank; the Abomination, Stone Golem, Vile, Gjall and Seeker Soldier can be champions but never elites. A champion Abomination stays possible at about 269 bow hits (it takes arrows at a quarter; Bonemass himself takes about 280): Krogon kept the health cap only.
 - **Anything else at 3 stars** (decision 17): a creature that reaches 3 stars by any other route (the terror zones' +1 star, a later affix) becomes a **lone champion**: 1 random modifier, blue, alone. Nothing above 2 stars is ever plain.
 - Numbers: [`Corruption/Data/elite_ranks.csv`](../Corruption/Data/elite_ranks.csv).
 
@@ -285,7 +285,7 @@ Decision 10 ("×3, and elites guarantee"), each player's rolls their own as with
 
 | Where | What | Decision |
 |---|---|---|
-| **Rip waves** | every wave group may come as a champion pack (tier × 4%: 8% at tier 2 … 24% at tier 6) and, from tier 4, as an elite (tier × 1%); none at tier 1. More waves mean more of them | 11: "A chance per wave group" |
+| **Rip waves** | every wave group may come as a champion pack (tier × 4%: 8% at tier 2 … 24% at tier 6) and, from tier 4, as an elite (tier × 1%); none at tier 1. More waves mean more of them. **Since decision 29 (2026-12-10) the waves also draw from the biome's own world-spawn list, so champions and elites can be any of its creatures** | 11: "A chance per wave group"; 29 |
 | **The charged heart** (#97's corrupted-only affix, a later round) | at full charge, one elite with its minions; the charge starts again | 12: "An elite and its minions" |
 | **Corrupted bosses at an altar** | every 4th summon is one champion pack instead (about one every 2 minutes); never elites | 13: "Every 4th summon a pack" |
 | **A Guarded rip's guardian boss** | its summons follow the rip's tier chances | 13 |
@@ -296,10 +296,15 @@ Chances and counts: [`Corruption/Data/elite_spawns.csv`](../Corruption/Data/elit
 
 ### Map tiers
 
-No new tier (decision 16: "Health follows the loot"). **Every rip creature's health rises with its tier's drop multiplier**, one number for both, so risk buys reward: ×1.25 at tier 1, ×1.5, ×1.75, ×2, ×2.25 and ×2.5 at tier 6 (`drop_modifiers.csv`, rows `rip_tier_1` … `rip_tier_6`; not repeated in a new table). It multiplies with the stars, the ranks, Sturdy and Mighty and the group's health. A tier 5 two-star now has 6.75 times its base health instead of 3 (audit model).
+No new tier (decision 16: "Health follows the loot", kept on the re-check with the corrected numbers, decision 28). **Every rip creature's health rises with its tier's drop multiplier**, one number for both, so risk buys reward: ×1.25 at tier 1, ×1.5, ×1.75, ×2, ×2.25 and ×2.5 at tier 6 (`drop_modifiers.csv`, rows `rip_tier_1` … `rip_tier_6`; not repeated in a new table). It multiplies with the stars, the ranks, Sturdy and Mighty and the group's health. A tier 5 two-star now has 6.75 times its base health instead of 3 (audit model): a tier 5 Abomination takes about 303 bow hits instead of 135, a Plains Fuling 5.6 instead of 2.5 (corrected audit, 2026-12-10).
+
+### More creatures in rips
+
+*Decided 2026-12-10 (Krogon, decisions 22 and 29 on `claude/admiring-faraday-8i6ekw`; not built).* Krogon: "We will need to include a wider variety of creatures in the rips." Today a rip's waves are only its boss's army raid (the Swamp's: draugr and skeletons). **The waves also draw from the biome's own world-spawn list at its stage**, alongside the army raid: the game's own spawn entries for that biome (creatures, how many at once, intervals, chances, group sizes, levels), as the army raid's entries are run today, with the tier's wave multiplier. So a Swamp rip brings abominations, wraiths, leeches and oozers; a Black Forest rip trolls and bears. "At its stage" leaves out entries that need a later boss and event-only entries (Fimbulvinter). Open for the build round: whether the entries keep their day, night and weather conditions inside a rip.
 
 ### Open questions for the build round
 
+- **W1** Do the biome's spawn entries keep their day, night and weather conditions inside a rip (decision 29)?
 - **U1** An elite's unique chance (the table leaves `unique_x` blank; ×5 like its orbs is the obvious reading).
 - **M1** Can one elite have both Stoneskin and Spellwarded? (Drafted as no: one "skin".)
 - **M2** How often Jailer, Vortex and Plagued act (a cooldown each; no source in our data).
