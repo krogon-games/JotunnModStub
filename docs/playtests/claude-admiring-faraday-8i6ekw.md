@@ -12,7 +12,8 @@
 3. [ ] Send the folder: on GitHub, branch `claude/admiring-faraday-8i6ekw`, Add file → Upload files into `data/game-dump-1.0.32/`, every file except the big `biome_sources.csv`; or attach them in the chat.
 
 ### Your feedback
-- (none yet)
+- 2026-12-10: Krogon uploaded the dump (`dump-20261210-165241.zip`): `meta.txt` says 1.0.32 and all five new files are there and filled, so steps 1–3 are done (no file failed). Kept in `data/game-dump-1.0.32/`.
+- Note: the phone page steps used ids `dump-1` … `dump-3`, which an October round had already used (its marks "worked" and Pass are on `dump-1` and `dump-2`); the section came off the page on 2026-12-10 once the upload arrived. Later rounds: check an id isn't taken before adding it.
 
 
 ## Round: balance audit and the elite design (2026-12-07)

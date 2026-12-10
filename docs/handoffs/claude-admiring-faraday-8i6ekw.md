@@ -1,10 +1,10 @@
 # Handoff: `claude/admiring-faraday-8i6ekw`
 
-Written 2026-12-07. Branch: from `master` at `916b731`, 0 behind (checked at the end of the round); no PR yet.
+Written 2026-12-07, updated 2026-12-10. Branch: from `master` at `916b731`, 0 behind (checked at the end of the round); no PR yet.
 
 ## Stage
 
-Redoing the audit (decisions 21–25): `co_dump` is being extended; then Krogon runs it on 1.0.32, then the audit is redone and the elite decisions re-checked.
+Asking Krogon questions: the audit is redone (2026-12-10, from his 1.0.32 dump); the elite decisions it changes are being re-asked (decision 24).
 
 ## Purpose
 
@@ -12,13 +12,14 @@ A design round, no game code: first a balance audit (how hard the Amazon hits pe
 
 ## Done
 
-Nothing confirmed by Krogon yet. Written (docs and data only): the balance audit ([chart page](https://claude.ai/artifact/4QwRKaca4V9fUmEHzvJW7F), [`balance-audit.md`](../balance-audit.md), script `tools/balance_audit/`); the design ([`corruption-design.md` → Elites and champions](../corruption-design.md#elites-and-champions) and the sections it touches); draft tables `Corruption/Data/elite_ranks.csv`, `elite_modifiers.csv`, `elite_spawns.csv`, `elite_names.csv`, `roaming_elites.csv` (not embedded); the build plan [`plan-elites.md`](../plan-elites.md).
+- The extended `co_dump` ran on Krogon's game (1.0.32, 2026-12-10): all five new files written (`data/game-dump-1.0.32/`).
+- Written, not yet reviewed by Krogon: the corrected balance audit ([chart page](https://claude.ai/artifact/4QwRKaca4V9fUmEHzvJW7F), [`balance-audit.md`](../balance-audit.md), `tools/balance_audit/`); the design ([`corruption-design.md` → Elites and champions](../corruption-design.md#elites-and-champions)); draft tables `Corruption/Data/elite_*.csv`, `roaming_elites.csv` (not embedded); the build plan [`plan-elites.md`](../plan-elites.md).
 
 ## Half-done and known issues
 
-- The audit's assumptions and gaps are on its page and in `balance-audit.md` (hits, not seconds; no resistances; formulas from the 1.0.14 stand-in assembly).
-- The page's first load stopped one figure on a `%`; fixed (page file version 3), re-checked when next opened.
-- Numbers with no source are open questions, not guesses; the 24 roaming and 60 elite names are Claude's proposals.
+- The first audit (2026-12-07) is withdrawn (decision 21). The corrected one counts every creature you can meet from the game's data; her side rests on stated assumptions (level, points, weapon skill); spear attack times aren't in the data (hits, not seconds). Formulas come from the 1.0.14 stand-in assembly; the dumped 1.0.32 data agrees with it where both hold a number.
+- `plan-elites.md`, the draft tables and the design's numbers still follow decisions 3, 5 and 16, which are being re-asked.
+- The phone page's dump steps reused October ids (`dump-1` … `dump-3`); they came off the page after the upload (playtest file).
 - Installed outside the repository: `ilspycmd` 8.2 (global .NET tool, `DOTNET_ROLL_FORWARD=Major`) to read the game's formulas.
 
 ## Decisions
@@ -57,14 +58,15 @@ Nothing confirmed by Krogon yet. Written (docs and data only): the balance audit
 
 ## Open questions for Krogon
 
-For the build round, listed in `plan-elites.md` → Ask first (U1, M1–M4, K1, splitting the core round, the preview picture).
+The re-check (decision 24), with the corrected numbers: decision 3 (champion and elite damage: elites would down her in under one hit), decision 5 (the health cap lets a 269-hit champion Abomination through), decision 16 (tier health doubles the Abomination to 303 hits), and how more creatures join rips (decision 22). Then the build round's own questions in `plan-elites.md`.
+
 
 ## Next steps
 
-1. Krogon runs `co_dump` on 1.0.32 and uploads it to `data/game-dump-1.0.32/` (decision 23).
-2. Claude checks the dump against 1.0.31 (what changed), then redoes the audit with every creature you can meet per biome (world spawns, rip waves, dungeons and locations, with day, night and boss-unlock conditions), real attacks and resistances, and seconds where the draw and attack data allow (decisions 21–22); the audit page and `balance-audit.md` are replaced.
-3. Re-check decisions 2–17 against it and ask again only where the numbers change the picture (decision 24); then design the wider variety of rip creatures (decision 22).
-4. Then `/handoff`, and the elite core round from `plan-elites.md`.
+1. Krogon answers the re-check; Claude updates the design, the draft tables and `plan-elites.md` to match.
+2. Design how more of each biome's creatures join rips (decision 22).
+3. Krogon reviews the audit page and the design, then `/handoff` and the merge.
+4. Then the elite core round (`plan-elites.md`), roaming rare elites, and the Amazon numbers round.
 
 ## Checks
 
