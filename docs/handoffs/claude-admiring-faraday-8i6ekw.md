@@ -4,7 +4,7 @@ Written 2026-12-07, updated 2026-12-10. Branch: from `master` at `916b731`, 0 be
 
 ## Stage
 
-Asking Krogon questions: the audit is redone (2026-12-10, from his 1.0.32 dump); the elite decisions it changes are being re-asked (decision 24).
+Waiting for Krogon's review: the audit is redone (2026-12-10, from his 1.0.32 dump) and the re-check answered (decisions 26–29); the design, tables and build plan follow them.
 
 ## Purpose
 
@@ -52,14 +52,18 @@ A design round, no game code: first a balance audit (how hard the Amazon hits pe
 24. **2026-12-09, Process: the elite decisions made on the first audit.** "Keep, flag for re-check (Recommended)": decisions 2–17 stand, marked "made on the first audit, re-check after the corrected one"; after the new audit Claude shows which still hold and asks again only where the numbers change the picture.
 25. **2026-12-09, Process: game version for the dump.** 1.0.32 (the dump in the repository is 1.0.31; the new one is compared with it).
 
+26. **2026-12-10, Rips: re-check of decision 3, champion and elite damage.** "Keep health, 2-star damage (Recommended)": champions keep 6 times their health and elites 10 times, but both hit like a 2-star (the game's ×2), not the game's 3- and 4-star ×2.5 and ×3; their modifiers bring the extra danger. **Replaces decision 3's damage.** The corrected audit behind it: with the game's star damage, elites would down her in 0.7 hits (Swamp Oozer), 0.9 (Deep North Barka), 1.0 (Ashlands Fallen Valkyrie); at 2-star damage the deadliest elite downs her in 1.2, as a 2-star Oozer in a rip does today. Over "keep as decided" and "lower health too" (×4 / ×6).
+27. **2026-12-10, Rips: re-check of decision 5, the cap.** "Keep the health cap only", over the recommended "also no 'very resistant'" (which would have kept the Abomination from both ranks) and "cap by hits": a champion Abomination (4,800 health, under Bonemass's 5,000) stays possible at 269 bow hits (Bonemass himself takes 280). Decision 5 stands as it was.
+28. **2026-12-10, Rips: re-check of decision 16, tier health.** "Keep it", over the recommended "drop it" and "only from tier 4": every rip creature's health × the tier's drop multiplier (×1.25 … ×2.5) stands, with the corrected numbers in view (a tier 5 Abomination 135 → 303 bow hits, a Plains Fuling 2.5 → 5.6).
+29. **2026-12-10, Rips: how more creatures join rips (decision 22).** "Waves mix in the biome (Recommended)": each rip's waves also draw from the biome's own world-spawn list at its stage (the game's creatures and settings: abominations, wraiths, leeches and oozers in the Swamp; trolls and bears in the Black Forest), alongside the boss's army raid. Over "army plus big creatures", "biome creatures only" and "design it later".
+
 ## Playtest
 
 **Now:** run the extended `co_dump` on 1.0.32 and send the files (`docs/playtests/claude-admiring-faraday-8i6ekw.md`, phone page `dump-1` … `dump-3`). The design round's review checklist waits for the corrected audit.
 
 ## Open questions for Krogon
 
-The re-check (decision 24), with the corrected numbers: decision 3 (champion and elite damage: elites would down her in under one hit), decision 5 (the health cap lets a 269-hit champion Abomination through), decision 16 (tier health doubles the Abomination to 303 hits), and how more creatures join rips (decision 22). Then the build round's own questions in `plan-elites.md`.
-
+The re-check is answered (decisions 26–29). Left for the build round: `plan-elites.md` → Ask first, and for decision 29 whether the biome's spawn entries keep their day, night and weather conditions inside a rip.
 
 ## Next steps
 
