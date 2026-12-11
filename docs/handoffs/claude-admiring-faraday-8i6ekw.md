@@ -1,26 +1,27 @@
 # Handoff: `claude/admiring-faraday-8i6ekw`
 
-Written 2026-12-07, updated 2026-12-10. Branch: from `master` at `916b731`, 0 behind (checked at the end of the round); no PR yet.
+Written 2026-12-07, updated 2026-12-11 by `/handoff` (the session ran out of room; a new session finishes the round). Branch: 15 commits ahead of `master`, 0 behind; no PR yet.
 
 ## Stage
 
-Waiting for Krogon's review: the audit is redone (2026-12-10, from his 1.0.32 dump) and the re-check answered (decisions 26–29); the design, tables and build plan follow them.
+Waiting for Krogon's review: audit redone and re-check answered (decisions 26–29); design, tables and build plan follow them.
 
 ## Purpose
 
-A design round, no game code: first a balance audit (how hard the Amazon hits per biome against how tough and dangerous rip creatures are per map tier), then the design of elites, champions and 3-star creatures ([#39](https://github.com/krogon-games/JotunnModStub/issues/39), ROADMAP R2 + R3), one system that also serves the heart's champion ([#97](https://github.com/krogon-games/JotunnModStub/issues/97)), corrupted bosses' summons and the roaming rare elites ([#45](https://github.com/krogon-games/JotunnModStub/issues/45)). Ends with the design in `docs/corruption-design.md`, its numbers drafted as data tables and a build plan for the next session.
+A design round: a balance audit, then the design of elites, champions and 3-star creatures (#39, R2 + R3) serving rip waves, the heart's champion (#97), boss summons and roaming rare elites (#45), with draft tables and a build plan.
 
 ## Done
 
 - The extended `co_dump` ran on Krogon's game (1.0.32, 2026-12-10): all five new files written (`data/game-dump-1.0.32/`).
-- Written, not yet reviewed by Krogon: the corrected balance audit ([chart page](https://claude.ai/artifact/4QwRKaca4V9fUmEHzvJW7F), [`balance-audit.md`](../balance-audit.md), `tools/balance_audit/`); the design ([`corruption-design.md` → Elites and champions](../corruption-design.md#elites-and-champions)); draft tables `Corruption/Data/elite_*.csv`, `roaming_elites.csv` (not embedded); the build plan [`plan-elites.md`](../plan-elites.md).
+- Written, not yet reviewed by Krogon: the corrected audit ([page](https://claude.ai/artifact/4QwRKaca4V9fUmEHzvJW7F), [`balance-audit.md`](../balance-audit.md), `tools/balance_audit/`); the design ([`corruption-design.md` → Elites and champions](../corruption-design.md#elites-and-champions), with "More creatures in rips"); draft tables `Corruption/Data/elite_*.csv`, `roaming_elites.csv` (not embedded); the build plan [`plan-elites.md`](../plan-elites.md).
 
 ## Half-done and known issues
 
-- The first audit (2026-12-07) is withdrawn (decision 21). The corrected one counts every creature you can meet from the game's data; her side rests on stated assumptions (level, points, weapon skill); spear attack times aren't in the data (hits, not seconds). Formulas come from the 1.0.14 stand-in assembly; the dumped 1.0.32 data agrees with it where both hold a number.
-- `plan-elites.md`, the draft tables and the design's numbers still follow decisions 3, 5 and 16, which are being re-asked.
-- The phone page's dump steps reused October ids (`dump-1` … `dump-3`); they came off the page after the upload (playtest file).
-- Installed outside the repository: `ilspycmd` 8.2 (global .NET tool, `DOTNET_ROLL_FORWARD=Major`) to read the game's formulas.
+- First audit withdrawn (decision 21); the corrected one's assumptions are in `balance-audit.md`.
+- Decision 20 (extend `co_dump` in the Amazon round) was done early, by decision 23.
+- The audit page's last self-check predates its rewrite; opening it re-checks.
+- The phone page's dump steps reused October ids `dump-1` … `dump-3`; taken off after the upload.
+- Installed outside the repository: `ilspycmd` 8.2 (`DOTNET_ROLL_FORWARD=Major`).
 
 ## Decisions
 
@@ -59,23 +60,24 @@ A design round, no game code: first a balance audit (how hard the Amazon hits pe
 
 ## Playtest
 
-**Now:** run the extended `co_dump` on 1.0.32 and send the files (`docs/playtests/claude-admiring-faraday-8i6ekw.md`, phone page `dump-1` … `dump-3`). The design round's review checklist waits for the corrected audit.
+The dump round is done (his upload). Left: the design review checklist in [`docs/playtests/claude-admiring-faraday-8i6ekw.md`](../playtests/claude-admiring-faraday-8i6ekw.md). No in-game steps; nothing on the phone page.
 
 ## Open questions for Krogon
 
-The re-check is answered (decisions 26–29). Left for the build round: `plan-elites.md` → Ask first, and for decision 29 whether the biome's spawn entries keep their day, night and weather conditions inside a rip.
+None for this round. For the build round: `plan-elites.md` → Ask first (W1 day, night and weather of the biome's spawn entries in a rip; U1; M1–M4; K1; splitting the core round; the preview picture).
 
 ## Next steps
 
-1. Krogon answers the re-check; Claude updates the design, the draft tables and `plan-elites.md` to match.
-2. Design how more of each biome's creatures join rips (decision 22).
-3. Krogon reviews the audit page and the design, then `/handoff` and the merge.
-4. Then the elite core round (`plan-elites.md`), roaming rare elites, and the Amazon numbers round.
+1. Krogon reviews (the checklist); fix what he asks.
+2. `/handoff`, then a pull request into `master` when he says to merge (docs, drafts, the audit script, `co_dump`).
+3. Next round: the elite core from `plan-elites.md` (with decision 29's mixed waves), then roaming rare elites, then the Amazon numbers round (decisions 18–19).
 
 ## Checks
 
-- Tests: `dotnet test CraftingOverhaul.Tests` PASS (882, 2026-12-09, after the `co_dump` change). Build: CraftingOverhaul builds against the stand-in (2026-12-09). The new dump files: needs Krogon's run.
+- Build: PASS (2026-12-11): `dotnet test CraftingOverhaul.Tests` 882 passed; CraftingOverhaul and Corruption build against the stand-in.
+- Version: CraftingOverhaul's code changed (`co_dump` only, a dev command); no version changed on the branch. Corruption: only unembedded draft tables and its README.
+- Multiplayer: SKIPPED. Assets: draft CSVs deliberately not embedded. FEATURES.md: PASS. In game: `co_dump` confirmed by Krogon's upload.
 
 ## Merge notes
 
-Not ready: the audit is being redone. **Code changed: CraftingOverhaul (`co_dump` writes five more files; a dev command, no gameplay change)**, so the coordinator decides whether it needs a version bump. Shared files: `FEATURES.md` (the dump's section and changelog), `docs/PLAYTEST.md` (the phone page note), `docs/CURRENT_STATE.md`, `docs/GAME_DESIGN.md`, `docs/ROADMAP.md`, `docs/corruption-design.md`, `Corruption/Data/README.md`; not `STATUS.md` or `DECISIONS.md`. For the coordinator: decisions 1–25; the "still to build" page: r1 and r2 designed (re-check pending), r13 before scars, a new rips task for more creature variety in rips, a classes task for the Amazon numbers round.
+**Ready to merge: no**, Krogon's review is open. **Version: gameplay changed: version bump needed at merge (CraftingOverhaul)** by the rule; only `co_dump` changed, so the coordinator may judge it unneeded. Not behind `master`; no other remote branch with unmerged commits shares files. Shared docs touched: `FEATURES.md`, `PLAYTEST.md`, `CURRENT_STATE.md`, `GAME_DESIGN.md`, `ROADMAP.md`, `corruption-design.md`; not `STATUS.md` or `DECISIONS.md`. For the coordinator: decisions 1–29; "still to build" page: r1 and r2 designed, r13 before scars, new rips task "more creatures in rips" (decision 29), classes task "Amazon numbers round" (decisions 18–20). `data/game-dump-1.0.32/` holds only new and changed files (its README).
