@@ -1,12 +1,12 @@
 # Build plan: elites and champions (#39, R2 + R3)
 
-Written 2026-12-07 at the end of the design round on `claude/admiring-faraday-8i6ekw`. The design is [`corruption-design.md` → Elites and champions](corruption-design.md#elites-and-champions); Krogon's decisions 1–20 are in [`handoffs/claude-admiring-faraday-8i6ekw.md`](handoffs/claude-admiring-faraday-8i6ekw.md); the numbers are drafted in `Corruption/Data/elite_*.csv` and `roaming_elites.csv` (not read by the game yet). The balance audit behind it: [`balance-audit.md`](balance-audit.md).
+Written 2026-12-07 at the end of the design round on `claude/admiring-faraday-8i6ekw`. The design is [`corruption-design.md` → Elites and champions](corruption-design.md#elites-and-champions); Krogon's decisions 1–29 are in [`handoffs/claude-admiring-faraday-8i6ekw.md`](handoffs/claude-admiring-faraday-8i6ekw.md); the numbers are drafted in `Corruption/Data/elite_*.csv` and `roaming_elites.csv` (not read by the game yet). The balance audit behind it: [`balance-audit.md`](balance-audit.md).
 
 ## The order (decisions 15 and 18)
 
 1. **The elite core** (next round, #39): ranks, 3 and 4 stars on the health bar, the look, modifiers, rip waves (now mixing in the biome's own spawn list, decision 29), corrupted bosses' summons, the tier health step, loot.
 2. **Roaming rare elites** (#45, its own round): right after the core, before scars.
-3. **The Amazon numbers round** (classes): Dexterity and Strength, bow affixes counting the arrow, Strength for Thunderstride and God's Rebuke, the poison clouds, and `co_dump` extended (decisions 19–20). Elites re-tuned after it if needed.
+3. **The Amazon numbers round** (classes): Dexterity and Strength, bow affixes counting the arrow, Strength for Thunderstride and God's Rebuke, the poison clouds (decision 19); `co_dump` was extended early, in this round (decisions 20, 23). Elites re-tuned after it if needed.
 4. Later: the charged heart's elite comes with #97's corrupted-only affix (decision 12).
 
 The core is big. **Recommended split, to offer Krogon at the start:** core A = ranks, health bar, look, the 12 reused modifiers, rip waves, tier health, loot; core B = the 6 borrowed modifiers (Jailer, Vortex, Plagued, Molten, Shielding, Vampiric) and the boss summons.

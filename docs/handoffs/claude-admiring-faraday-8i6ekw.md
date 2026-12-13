@@ -4,7 +4,7 @@ Written 2026-12-07, updated 2026-12-11 by `/handoff` (the session ran out of roo
 
 ## Stage
 
-Waiting for Krogon's review: audit redone and re-check answered (decisions 26–29); design, tables and build plan follow them.
+Waiting for Krogon's review: audit redone and re-check answered (decisions 26–29); design, tables and build plan follow them. 2026-12-13: a new session takes Krogon's review notes; it first brought the design's leftover "being re-checked" lines and the roaming elites' damage (×3 → 2-star, decision 26) in line with decisions 26–29.
 
 ## Purpose
 
