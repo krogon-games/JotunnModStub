@@ -27,6 +27,9 @@ namespace Corruption.Content
         private sealed class HudState
         {
             public string Rank = "";
+            public EliteTable.Rank RankRow;
+            public bool HasNameColour;
+            public Color NameColour;
             public string SagaName = "";
             public List<EliteRoll> Rolls;
             public int Stars;
@@ -62,11 +65,6 @@ namespace Corruption.Content
             {
                 return;
             }
-            var rank = Elites.Rank(rankId);
-            if (rank == null)
-            {
-                return;
-            }
             // The size and glow normally come from Character.Awake and the stamp; this catches a creature whose look is stale.
             if (EliteLook.AppliedRank(character) != rankId)
             {
@@ -77,11 +75,19 @@ namespace Corruption.Content
                 state = new HudState();
                 States.Add(hud, state);
             }
+            // The rank's table row and its name colour are looked up and parsed only when something changed, not every frame.
             string saga = EliteStamp.NameOf(character);
             var rolls = EliteStamp.RollsOf(character);
-            bool changed = state.Rank != rankId || state.SagaName != saga || !ReferenceEquals(state.Rolls, rolls);
+            bool changed = state.RankRow == null || state.Rank != rankId || state.SagaName != saga || !ReferenceEquals(state.Rolls, rolls);
             if (changed)
             {
+                var rank = Elites.Rank(rankId);
+                if (rank == null)
+                {
+                    return;
+                }
+                state.RankRow = rank;
+                state.HasNameColour = TryColour(rank.Colour, out state.NameColour);
                 state.Rank = rankId;
                 state.SagaName = saga;
                 state.Rolls = rolls;
@@ -106,10 +112,9 @@ namespace Corruption.Content
                 {
                     hud.m_name.text = saga;
                 }
-                Color colour;
-                if (TryColour(rank.Colour, out colour) && hud.m_name.color != colour)
+                if (state.HasNameColour && hud.m_name.color != state.NameColour)
                 {
-                    hud.m_name.color = colour;
+                    hud.m_name.color = state.NameColour;
                 }
             }
         }
@@ -274,6 +279,8 @@ namespace Corruption.Content
             }
             state.NameColoured = false;
             state.Rank = "";
+            state.RankRow = null;
+            state.HasNameColour = false;
             state.SagaName = "";
             state.Rolls = null;
             state.Stars = 0;

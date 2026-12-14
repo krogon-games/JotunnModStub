@@ -202,7 +202,10 @@ namespace Corruption.Content
                 RequiredGlobalKey = e.m_requiredGlobalKey,
                 RequiredPersistentEvent = e.m_requiredPersistentEvent,
                 MaxSpawned = e.m_maxSpawned,
-                IsCreature = e.m_prefab && e.m_prefab.GetComponent<Character>()
+                // Only creatures that fight (MonsterAI), as the corrected balance audit counts them (tools/balance_audit/model.py:
+                // hostile = a monster faction with attacks); fleeing animals (AnimalAI: deer, hares) stay out. Claude's choice,
+                // from the audit Krogon approved (2026-12-14).
+                IsCreature = e.m_prefab && e.m_prefab.GetComponent<Character>() && e.m_prefab.GetComponent<MonsterAI>()
             }).ToList();
             foreach (int index in RipSpawnRules.SelectBiomeEntries(infos, (int)biome, stage))
             {
@@ -308,6 +311,11 @@ namespace Corruption.Content
                         continue;
                     }
                     // MinStars to MaxStars: user, 2026-10-29 (every rip spawn at least 1 star); design tier 1.
+                    // A biome entry's creature stands a little above the point, as SpawnSystem.SpawnSystem (SpawnSystem.cs:267) does.
+                    if (biomeEntry)
+                    {
+                        point += Vector3.up * (entry.m_groundOffset + Random.Range(0f, entry.m_groundOffsetRandom));
+                    }
                     BossArmies.Spawn(entry, point, KeyFromRip, zdo.m_uid.ToString(),
                         CorruptionConfig.RipMinStars.Value, CorruptionConfig.RipMaxStars.Value,
                         MapTiers.Loaded ? zdo : null, m_twoStarPercent, plan[placed]);

@@ -15,7 +15,7 @@ namespace Corruption.Rules
         public string RequiredGlobalKey = "";
         public string RequiredPersistentEvent = "";
         public int MaxSpawned;
-        /// <summary>False for fish, Odin, weather and other objects that are not creatures.</summary>
+        /// <summary>True for a creature that fights (Character + MonsterAI); false for fish, fleeing animals, Odin, weather and other objects.</summary>
         public bool IsCreature = true;
     }
 

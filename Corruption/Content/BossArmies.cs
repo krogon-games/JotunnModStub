@@ -102,14 +102,24 @@ namespace Corruption.Content
         ///     Whether a world-spawn entry of the rip's biome may spawn at a point: the point's biome and area are the entry's, it
         ///     is not blocked or inside a player base, and its height above the water is inside the entry's own altitude band
         ///     (so leeches spawn in water and swamp creatures in shallow water; decision 29). The game checks the same in
-        ///     <c>SpawnSystem.IsSpawnPointGood</c> (SpawnSystem.cs, biome, area, blocked, altitude, player base); tilt, forest and
-        ///     lava rules are left out (Claude's choice: a rip's waves aren't tied to the terrain). The point's height is
+        ///     <c>SpawnSystem.IsSpawnPointGood</c> (SpawnSystem.cs, biome, area, blocked, altitude, player base); lava rules
+        ///     (<c>m_inLava</c> / <c>m_outsideLava</c>, SpawnSystem.cs:389-397) are honoured exactly; tilt and forest rules
+        ///     are left out (Claude's choice: a rip's waves aren't tied to the terrain). The point's height is
         ///     set to the ground.
         /// </summary>
         public static bool BiomePointFits(SpawnSystem.SpawnData entry, ref Vector3 point)
         {
             ZoneSystem.instance.GetGroundData(ref point, out _, out var biome, out var biomeArea, out _);
             if ((entry.m_biome & biome) == 0 || (entry.m_biomeArea & biomeArea) == 0 || ZoneSystem.instance.IsBlocked(point))
+            {
+                return false;
+            }
+            // Lava rules exactly as SpawnSystem.IsSpawnPointGood (SpawnSystem.cs:389-397).
+            if (!entry.m_inLava && ZoneSystem.instance.IsLava(point, defaultTrue: true))
+            {
+                return false;
+            }
+            if (!entry.m_outsideLava && !ZoneSystem.instance.IsLava(point))
             {
                 return false;
             }

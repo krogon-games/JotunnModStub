@@ -99,6 +99,44 @@ namespace Corruption.Rules
             return spacing > 0.0 && movedMetres >= spacing;
         }
 
+        /// <summary>
+        ///     Molten: a patch is due when the creature has moved the spacing AND at least <see cref="AreaInterval" /> (1 s, the
+        ///     burning ground's tick) has passed since the last, so one creature has at most four alive (burn 4 s). Claude's
+        ///     choice, to keep the fire to what Immolation Arrow's once-a-second ground can show.
+        /// </summary>
+        public static bool TrailPatchDue(double movedMetres, double spacing, double secondsSinceLast)
+        {
+            return TrailDue(movedMetres, spacing) && secondsSinceLast >= AreaInterval;
+        }
+
+        private static bool Finite(double v)
+        {
+            return !double.IsNaN(v) && !double.IsInfinity(v);
+        }
+
+        /// <summary>
+        ///     A routed ground-area message is sane: radius and seconds finite, above 0 and no more than the biggest the tables
+        ///     give (cloud radius 4, longest life 4), damage finite and not negative. Anything else is ignored.
+        /// </summary>
+        public static bool AreaMessageValid(double radius, double seconds, double damagePerSecond)
+        {
+            return Finite(radius) && radius > 0.0 && radius <= Math.Max(CloudRadius, FireRadius) &&
+                   Finite(seconds) && seconds > 0.0 && seconds <= Math.Max(CloudSeconds, FireSeconds) &&
+                   Finite(damagePerSecond) && damagePerSecond >= 0.0;
+        }
+
+        /// <summary>A routed ward message is sane: the absorb is finite and above 0.</summary>
+        public static bool WardMessageValid(double absorb)
+        {
+            return Finite(absorb) && absorb > 0.0;
+        }
+
+        /// <summary>A routed pull message is sane: speed and stop distance finite and above 0.</summary>
+        public static bool PullMessageValid(double stop, double speed)
+        {
+            return Finite(stop) && stop > 0.0 && Finite(speed) && speed > 0.0;
+        }
+
         /// <summary>Vortex: the player is in the pull's reach and farther than the stop distance (centre to centre).</summary>
         public static bool PullInReach(double distance, double reach, double stopDistance)
         {

@@ -79,13 +79,16 @@ namespace Corruption.Content
         }
 
         /// <summary>
-        ///     Molten (<c>burn_trail</c>, value 10 = % of its strongest hit a second): while the creature has a target, a
-        ///     burning patch where it stands, then another each time it has moved the patch radius since the last one. Radius
-        ///     and lifetime are Immolation Arrow's (<c>radius_m</c> 3, <c>burn_duration_s</c> 4).
+        ///     Molten (<c>burn_trail</c>, value 10 = % of its strongest hit a second): while the creature's target is a player
+        ///     within 15 m (Plagued's reach), a burning patch where it stands, then another each time it has moved the patch
+        ///     radius since the last one and at least a second has passed (so at most four alive). Radius and lifetime are
+        ///     Immolation Arrow's (<c>radius_m</c> 3, <c>burn_duration_s</c> 4). Claude's choice: the reach and the
+        ///     spacing, to keep the fire down.
         /// </summary>
-        public static void TickMolten(Character creature, EliteTracker tracker, double percent, Character target)
+        public static void TickMolten(Character creature, EliteTracker tracker, double percent, Character target, double now)
         {
-            if (target == null)
+            if (!(target is Player player) || !player || player.IsDead() ||
+                Vector3.Distance(creature.transform.position, player.transform.position) > PlagueReach)
             {
                 tracker.HasTrail = false;
                 return;
@@ -95,13 +98,14 @@ namespace Corruption.Content
             {
                 Vector3 moved = here - tracker.LastTrail;
                 moved.y = 0f;
-                if (!EliteModifierRules.TrailDue(moved.magnitude, EliteModifierRules.FireRadius))
+                if (!EliteModifierRules.TrailPatchDue(moved.magnitude, EliteModifierRules.FireRadius, now - tracker.LastTrailTime))
                 {
                     return;
                 }
             }
             tracker.HasTrail = true;
             tracker.LastTrail = here;
+            tracker.LastTrailTime = now;
             Send(creature, here, (float)EliteModifierRules.FireRadius, (float)EliteModifierRules.FireSeconds,
                 (float)EliteModifierRules.Share(EliteModifiers.StrongestHitOf(creature), percent), Kind.Fire);
         }
@@ -126,6 +130,10 @@ namespace Corruption.Content
         {
             Safe.Run("show an elite's ground area", () =>
             {
+                if (!EliteModifierRules.AreaMessageValid(radius, seconds, damagePerSecond))
+                {
+                    return;
+                }
                 bool maker = ZRoutedRpc.instance != null && sender == ZRoutedRpc.instance.m_id;
                 var local = Player.m_localPlayer;
                 // Too far to see it, and this game isn't the one hurting players.
@@ -196,13 +204,17 @@ namespace Corruption.Content
             /// <summary>The look (adapted from Orlog's <c>GroundArea.Dress</c>): a light, a ring at the radius, soft puffs.</summary>
             private void Dress()
             {
-                var light = gameObject.AddComponent<Light>();
-                light.type = LightType.Point;
-                light.color = AreaColour;
-                light.range = m_radius * 2f;
-                light.intensity = m_poison ? 1.2f : 1.5f;
-                m_light = light;
-                m_lightIntensity = light.intensity;
+                // Plagued's cloud keeps its light; Molten's trail patches get none (many patches, so no point lights).
+                if (m_poison)
+                {
+                    var light = gameObject.AddComponent<Light>();
+                    light.type = LightType.Point;
+                    light.color = AreaColour;
+                    light.range = m_radius * 2f;
+                    light.intensity = 1.2f;
+                    m_light = light;
+                    m_lightIntensity = light.intensity;
+                }
 
                 var material = LineMaterial();
                 if (material)
@@ -575,6 +587,10 @@ namespace Corruption.Content
         {
             Safe.Run("ward a creature for an elite", () =>
             {
+                if (!EliteModifierRules.WardMessageValid(absorb))
+                {
+                    return;
+                }
                 var go = ZNetScene.instance ? ZNetScene.instance.FindInstance(creatureId) : null;
                 var creature = go ? go.GetComponent<Character>() : null;
                 if (!creature || creature is Player || creature.IsDead() || !EliteModifiers.IsOwner(creature))

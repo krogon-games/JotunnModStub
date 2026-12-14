@@ -36,6 +36,7 @@ namespace Corruption.Content
         public double LastWard = double.NegativeInfinity;
         public bool HasTrail;
         public Vector3 LastTrail;
+        public double LastTrailTime = double.NegativeInfinity;
         public int Seen;
     }
 
@@ -255,7 +256,7 @@ namespace Corruption.Content
                     EliteAreas.TickPlagued(creature, tracker, roll.Value, target, now);
                     break;
                 case EliteModifierRules.Molten:
-                    EliteAreas.TickMolten(creature, tracker, roll.Value, target);
+                    EliteAreas.TickMolten(creature, tracker, roll.Value, target, now);
                     break;
                 case EliteModifierRules.Shielding:
                     EliteAreas.TickShielding(creature, tracker, roll.Value, target, now);

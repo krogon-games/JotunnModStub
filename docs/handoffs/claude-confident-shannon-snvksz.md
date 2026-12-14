@@ -22,6 +22,7 @@ Nothing confirmed in game yet.
 
 1. **2026-12-14, Process: the round and the branch.** Krogon: "Yes, go (Recommended)": the whole elite core from `plan-elites.md` (#39, R2 + R3) in one round with subagents, on `claude/confident-shannon-snvksz`; the preview picture of the blue and gold glow and the 3- and 4-star health bar first, for his OK before any UI code.
 2. **2026-12-14, UI: the look (decision 9's preview).** Shown [`elites_preview.png`](../images/elites_preview.png) (a 2-star, a champion: blue name and glow, 3 stars, 10% larger, its modifier under the stars; an elite: yellow saga name, gold glow, 4 stars, 20% larger, its modifiers under the stars), Krogon: "The previews look fine. Continue if you don't need anything from me." Built as shown.
+3. **2026-12-14, Rips: Shielding on bosses.** Asked whether an elite's Shielding ward (20% of each warded creature's max health, every 40 s) also goes on a boss fighting beside it (a corrupted boss's champion pack at the altar, a Guarded rip's guardian), with the note that it could be several thousand points with the tier's health step. Krogon: "Yes, bosses too" (over the recommended "No, never bosses"). Built as written: every creature on its side nearby, bosses included.
 
 ## Playtest
 

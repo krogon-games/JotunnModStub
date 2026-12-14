@@ -85,6 +85,10 @@ namespace Corruption.Content
         {
             Safe.Run("start a Vortex pull", () =>
             {
+                if (!EliteModifierRules.PullMessageValid(stop, speed))
+                {
+                    return;
+                }
                 var player = Player.m_localPlayer;
                 if (!player || player.GetZDOID() != playerId || player.IsDead() || player.IsTeleporting() || player.InCutscene())
                 {

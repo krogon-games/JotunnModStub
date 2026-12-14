@@ -83,6 +83,37 @@ namespace CraftingOverhaul.Tests
         }
 
         [Fact]
+        public void MoltenPatchesAreAtLeastASecondApart()
+        {
+            double spacing = EliteModifierRules.FireRadius;
+            Assert.False(EliteModifierRules.TrailPatchDue(10.0, spacing, 0.5));
+            Assert.True(EliteModifierRules.TrailPatchDue(10.0, spacing, 1.0));
+            Assert.False(EliteModifierRules.TrailPatchDue(2.0, spacing, 5.0));
+            // Burn 4 s, one patch a second: at most four alive.
+            Assert.Equal(4, EliteModifierRules.AreaTicks(EliteModifierRules.FireSeconds, EliteModifierRules.AreaInterval));
+        }
+
+        [Fact]
+        public void RoutedMessagesWithAbsurdNumbersAreIgnored()
+        {
+            Assert.True(EliteModifierRules.AreaMessageValid(4.0, 3.0, 12.0));
+            Assert.True(EliteModifierRules.AreaMessageValid(3.0, 4.0, 0.0));
+            Assert.False(EliteModifierRules.AreaMessageValid(double.NaN, 3.0, 1.0));
+            Assert.False(EliteModifierRules.AreaMessageValid(4.5, 3.0, 1.0));
+            Assert.False(EliteModifierRules.AreaMessageValid(4.0, 0.0, 1.0));
+            Assert.False(EliteModifierRules.AreaMessageValid(4.0, 4.5, 1.0));
+            Assert.False(EliteModifierRules.AreaMessageValid(4.0, 3.0, -1.0));
+            Assert.False(EliteModifierRules.AreaMessageValid(4.0, 3.0, double.PositiveInfinity));
+            Assert.True(EliteModifierRules.WardMessageValid(50.0));
+            Assert.False(EliteModifierRules.WardMessageValid(0.0));
+            Assert.False(EliteModifierRules.WardMessageValid(double.NaN));
+            Assert.True(EliteModifierRules.PullMessageValid(2.5, 20.0));
+            Assert.False(EliteModifierRules.PullMessageValid(0.0, 20.0));
+            Assert.False(EliteModifierRules.PullMessageValid(2.5, double.PositiveInfinity));
+            Assert.False(EliteModifierRules.PullMessageValid(double.NaN, 20.0));
+        }
+
+        [Fact]
         public void VampiricHealsAShareOfTheHealthReallyLost()
         {
             double lost = EliteModifierRules.HealthLost(100.0, 60.0);

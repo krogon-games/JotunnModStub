@@ -176,6 +176,8 @@ namespace Corruption.Content
         ///     <see cref="MakeRanked" /> (our own writes the rank first, so it is skipped) becomes a champion with 1 random
         ///     modifier, alone. Only on the creature's owner, never a player, boss or tamed creature. A creature that is
         ///     already rip-stamped keeps its map's affixes out of the roll.
+        ///     A creature set to a higher level (e.g. <c>spawn Troll 1 5</c>) becomes a 3-star champion too: decision 17 makes
+        ///     anything above 2 stars a champion, and a champion has 3 stars.
         ///     Game: Character.SetLevel, Character.cs:776 (the game's spawn roll, the <c>spawn</c> console command, other
         ///     mods). Postfix at Normal priority; can't skip the original.
         /// </summary>

@@ -107,12 +107,17 @@ namespace Corruption.Rules
         public readonly List<string> Bynames = new List<string>();
         public readonly List<SpawnRow> Spawns = new List<SpawnRow>();
 
-        public Rank FindRank(string id) => id == null ? null : Ranks.FirstOrDefault(r => r.Id == id);
+        // Dictionaries built at parse time (the lists keep the table's order); the first row of an id wins, as the lists' lookups did.
+        private readonly Dictionary<string, Rank> m_ranksById = new Dictionary<string, Rank>();
+        private readonly Dictionary<string, Modifier> m_modifiersById = new Dictionary<string, Modifier>();
+        private readonly Dictionary<string, SpawnRow> m_spawnsBySource = new Dictionary<string, SpawnRow>();
+
+        public Rank FindRank(string id) => id != null && m_ranksById.TryGetValue(id, out var r) ? r : null;
 
         /// <summary>The modifier with this id (any status), or null.</summary>
-        public Modifier FindModifier(string id) => id == null ? null : Modifiers.FirstOrDefault(m => m.Id == id);
+        public Modifier FindModifier(string id) => id != null && m_modifiersById.TryGetValue(id, out var m) ? m : null;
 
-        public SpawnRow FindSpawn(string source) => source == null ? null : Spawns.FirstOrDefault(s => s.Source == source);
+        public SpawnRow FindSpawn(string source) => source != null && m_spawnsBySource.TryGetValue(source, out var s) ? s : null;
 
         public IEnumerable<Modifier> ApprovedModifiers => Modifiers.Where(m => m.Approved);
 
@@ -228,6 +233,7 @@ namespace Corruption.Rules
                     errors.Add($"{where}: a rank with minions needs minion_stars.");
                 }
                 table.Ranks.Add(r);
+                if (!table.m_ranksById.ContainsKey(r.Id)) { table.m_ranksById[r.Id] = r; }
             }
         }
 
@@ -301,6 +307,7 @@ namespace Corruption.Rules
                     errors.Add($"{where}: group must be lowercase letters only (blank = no group).");
                 }
                 table.Modifiers.Add(m);
+                if (!table.m_modifiersById.ContainsKey(m.Id)) { table.m_modifiersById[m.Id] = m; }
             }
         }
 
@@ -379,6 +386,7 @@ namespace Corruption.Rules
                     errors.Add($"{where}: the percentages must be 0 or more and add up to at most 100.");
                 }
                 table.Spawns.Add(s);
+                if (!table.m_spawnsBySource.ContainsKey(s.Source)) { table.m_spawnsBySource[s.Source] = s; }
             }
         }
 
