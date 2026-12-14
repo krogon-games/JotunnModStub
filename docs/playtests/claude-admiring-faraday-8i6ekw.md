@@ -22,10 +22,10 @@
 **What to look at instead:** the audit page and the written design.
 
 ### Review checklist
-1. [ ] Open the [audit page](https://claude.ai/artifact/4QwRKaca4V9fUmEHzvJW7F) (rewritten 2026-12-10 for the corrected audit) → the summary shows numbers (not dashes); the creature table, the two dot charts, the re-check table, her inputs, the skills chart and the crit table draw; the selects (biome, show, weapon, tier, rip health, players, creature as) change them.
-2. [ ] Read [`corruption-design.md` → Elites and champions](../corruption-design.md#elites-and-champions) → it says what you decided (ranks, toughness, packs, modifiers, names, look, loot, where they appear, the tier health step).
-3. [ ] Skim the drafted names in `Corruption/Data/roaming_elites.csv` and `elite_names.csv` → keep, change or replace any (they are Claude's proposals; the roaming round confirms them).
-4. [ ] Read the build plan [`plan-elites.md`](../plan-elites.md) → the order and the split of the core round look right.
+1. [x] Open the [audit page](https://claude.ai/artifact/4QwRKaca4V9fUmEHzvJW7F) (rewritten 2026-12-10 for the corrected audit) → the summary shows numbers (not dashes); the creature table, the two dot charts, the re-check table, her inputs, the skills chart and the crit table draw; the selects (biome, show, weapon, tier, rip health, players, creature as) change them.
+2. [x] Read [`corruption-design.md` → Elites and champions](../corruption-design.md#elites-and-champions) → it says what you decided (ranks, toughness, packs, modifiers, names, look, loot, where they appear, the tier health step).
+3. [x] Skim the drafted names in `Corruption/Data/roaming_elites.csv` and `elite_names.csv` → keep, change or replace any (they are Claude's proposals; the roaming round confirms them).
+4. [x] Read the build plan [`plan-elites.md`](../plan-elites.md) → the order and the split of the core round look right.
 
 ### Your feedback
-- (none yet)
+- 2026-12-14: Krogon answered the build round's open questions early (decisions 30–39), then approved the review: "Approved. Continue." Steps 1–4 passed. The drafted names stay as they are; the roaming round still confirms the roaming elites (with no health cap since decision 34, it may pick bigger creatures).

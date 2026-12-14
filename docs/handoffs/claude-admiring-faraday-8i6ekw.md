@@ -4,7 +4,7 @@ Written 2026-12-07, updated 2026-12-11 by `/handoff` (the session ran out of roo
 
 ## Stage
 
-Waiting for Krogon's review: audit redone and re-check answered (decisions 26–29); design, tables and build plan follow them. 2026-12-14: the build round's open questions answered early (decisions 30–39); design, tables and plan follow them. 2026-12-13: a new session takes Krogon's review notes; it first brought the design's leftover "being re-checked" lines and the roaming elites' damage (×3 → 2-star, decision 26) in line with decisions 26–29.
+Waiting for Krogon's review: audit redone and re-check answered (decisions 26–29); design, tables and build plan follow them. 2026-12-14: the build round's open questions answered early (decisions 30–39); design, tables and plan follow them. **Review passed 2026-12-14** (Krogon: "Approved. Continue."): ready for `/handoff` and a pull request. 2026-12-13: a new session takes Krogon's review notes; it first brought the design's leftover "being re-checked" lines and the roaming elites' damage (×3 → 2-star, decision 26) in line with decisions 26–29.
 
 ## Purpose
 
@@ -73,7 +73,7 @@ A design round: a balance audit, then the design of elites, champions and 3-star
 
 ## Playtest
 
-The dump round is done (his upload). Left: the design review checklist in [`docs/playtests/claude-admiring-faraday-8i6ekw.md`](../playtests/claude-admiring-faraday-8i6ekw.md). No in-game steps; nothing on the phone page.
+The dump round is done (his upload). The design review checklist in [`docs/playtests/claude-admiring-faraday-8i6ekw.md`](../playtests/claude-admiring-faraday-8i6ekw.md) passed on 2026-12-14 (Krogon: "Approved. Continue."). No in-game steps; nothing on the phone page.
 
 ## Open questions for Krogon
 
@@ -81,7 +81,7 @@ None for this round. The build round's questions were answered early on 2026-12-
 
 ## Next steps
 
-1. Krogon reviews (the checklist); fix what he asks.
+1. ~~Krogon reviews (the checklist); fix what he asks.~~ Done 2026-12-14: approved.
 2. `/handoff`, then a pull request into `master` when he says to merge (docs, drafts, the audit script, `co_dump`).
 3. Next round: the whole elite core from `plan-elites.md` in one round with subagents (decision 39; with decision 29's mixed waves), then roaming rare elites, then the Amazon numbers round (decisions 18–19).
 
