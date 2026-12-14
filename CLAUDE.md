@@ -103,3 +103,4 @@ The user runs several Claude sessions at once, each on a different part of the m
 - Plain, concise English; short answers when asked.
 - Ask before changing an agreed design; record the user's decisions in the branch's handoff (Decisions section) as soon as they're made.
 - **Never guess numbers or choices.** Take them from the design docs or derive them from the game data (`data/game-dump-1.0.31/`, the game code), and write down the source. Ask the user only when neither answers.
+- **Batch tool calls (user, 2026-12-14):** "batch calls instead doing a call for every little thing". Group independent reads, searches and edits into one call (several files in one read, one script for several edits, one commit-and-push), and keep separate calls only where a step needs the previous one's result.
