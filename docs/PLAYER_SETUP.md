@@ -25,7 +25,7 @@ These mods need three more packages. r2modman installs them automatically when y
 
 PlantEasily needs only BepInExPack.
 
-**Game version: Valheim 1.0.30** (2026-11-25). That patch changes crossplay compatibility, so every player and the server must be on it. AdventureBackpacks' matching version is **2.4.8** (its 1.0.30 update).
+**Game version: Valheim 1.0.32** (Krogon's game since 2026-12-04). The 1.0.30 patch (2026-11-25) changed crossplay compatibility, so every player and the server must be on the same version. AdventureBackpacks' matching version is **2.4.8** (its 1.0.30 update).
 
 **Everyone must have the same version of Corruption, Orlog and AdventureBackpacks as the server**, or the game won't let you join. Our three mods aren't on Thunderstore, so always use the files Krogon sends.
 
@@ -93,7 +93,7 @@ When Krogon sends new DLLs, replace the old ones in the same folders (step 3), w
 
 ## For the server admin (Krogon)
 
-**Update the dedicated server to Valheim 1.0.30** (SteamCMD or your host's update button) before the players join: the patch changes crossplay compatibility. Then the server needs, in its own BepInEx install:
+**Update the dedicated server to the players' Valheim version, 1.0.32 now** (SteamCMD or your host's update button) before the players join: since the 1.0.30 patch, crossplay needs the same version. Then the server needs, in its own BepInEx install:
 
 | Mod | Needed on the server? |
 |---|---|
