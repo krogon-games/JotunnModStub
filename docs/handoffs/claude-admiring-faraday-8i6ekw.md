@@ -1,10 +1,10 @@
 # Handoff: `claude/admiring-faraday-8i6ekw`
 
-Written 2026-12-07, updated 2026-12-14 by `/handoff`. Branch: 20 commits ahead of `master`, 0 behind; no PR yet.
+Written 2026-12-07, updated 2026-12-14 by `/handoff` and the coordinator. Branch: merged into `master` in PR #126 (2026-12-14).
 
 ## Stage
 
-Ready to merge: Krogon approved the design review on 2026-12-14 ("Approved. Continue."), after answering the build round's open questions early (decisions 30–39).
+Merged (PR #126, 2026-12-14, CraftingOverhaul 0.12.0); the coordinator's tasks are done. Krogon approved the design review on 2026-12-14 ("Approved. Continue."), after answering the build round's open questions early (decisions 30–39).
 
 ## Purpose
 
@@ -80,7 +80,7 @@ None. For the build round only the preview picture of the glow and the health ba
 
 ## Next steps
 
-1. A pull request into `master` when Krogon says to merge.
+1. ~~A pull request into `master`~~ Merged in PR #126 (2026-12-14).
 2. Next round, on a new branch: the whole elite core from `plan-elites.md` in one round with subagents (decision 39), starting with the preview picture.
 3. Then roaming rare elites (#45), then the Amazon numbers round (decisions 18–19).
 
@@ -95,4 +95,4 @@ None. For the build round only the preview picture of the glow and the health ba
 
 ## Merge notes
 
-**Ready to merge: yes.** Review approved, checks pass, `master` is in, pushed. **Version: gameplay changed: version bump needed at merge (CraftingOverhaul)** by the rule; only `co_dump` changed, so the coordinator may judge it unneeded. Corruption needs none (unembedded drafts). No other remote branch with unmerged commits shares files. Shared docs touched: `FEATURES.md`, `PLAYTEST.md`, `CURRENT_STATE.md`; not `STATUS.md` or `DECISIONS.md`. For the coordinator: decisions 1–39 (33–34 replace decisions 5 and 27's health cap; 26 replaces decision 3's damage); the "still to build" page: r1 and r2 designed, r13 before scars, new rips task "more creatures in rips" (decisions 29, 30, 35), classes task "Amazon numbers round" (decisions 18–20), the elite core as one round with subagents (decision 39). Decision 39's "batch calls" may belong in `CLAUDE.md`.
+**Merged 2026-12-14 in PR #126.** Version: CraftingOverhaul raised to 0.12.0 on the branch before the PR (Krogon: "Raise the version of gameplay changed"); Corruption needs none (unembedded drafts). No other remote branch with unmerged commits shares files. Shared docs touched: `FEATURES.md`, `PLAYTEST.md`, `CURRENT_STATE.md`; not `STATUS.md` or `DECISIONS.md`. For the coordinator: decisions 1–39 (33–34 replace decisions 5 and 27's health cap; 26 replaces decision 3's damage); the "still to build" page: r1 and r2 designed, r13 before scars, new rips task "more creatures in rips" (decisions 29, 30, 35), classes task "Amazon numbers round" (decisions 18–20), the elite core as one round with subagents (decision 39). Decision 39's "batch calls" may belong in `CLAUDE.md`.
