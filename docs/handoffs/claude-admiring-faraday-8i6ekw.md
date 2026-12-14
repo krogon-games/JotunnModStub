@@ -4,7 +4,7 @@ Written 2026-12-07, updated 2026-12-11 by `/handoff` (the session ran out of roo
 
 ## Stage
 
-Waiting for Krogon's review: audit redone and re-check answered (decisions 26–29); design, tables and build plan follow them. 2026-12-13: a new session takes Krogon's review notes; it first brought the design's leftover "being re-checked" lines and the roaming elites' damage (×3 → 2-star, decision 26) in line with decisions 26–29.
+Waiting for Krogon's review: audit redone and re-check answered (decisions 26–29); design, tables and build plan follow them. 2026-12-14: the build round's open questions answered early (decisions 30–39); design, tables and plan follow them. 2026-12-13: a new session takes Krogon's review notes; it first brought the design's leftover "being re-checked" lines and the roaming elites' damage (×3 → 2-star, decision 26) in line with decisions 26–29.
 
 ## Purpose
 
@@ -68,19 +68,22 @@ A design round: a balance audit, then the design of elites, champions and 3-star
 36. **2026-12-14, Rips: how often Jailer, Vortex and Plagued act (M2).** "Control 20 s, clouds 10 s (Recommended)", over "all every 10 s" and "all every 20 s": Jailer and Vortex at most once every 20 s, Plagued a cloud every 10 s. Source: the game's creature special attacks (`item_details.csv` `m_aiAttackInterval`: troll throw, Fenring claws and Seeker slam 10 s; troll ground slam, Fuling Berserker rage and Jotun charge 20 s).
 37. **2026-12-14, Rips: Shielding's ward (M3).** "20% of its health", over the recommended 10% and "the shaman's ward as is" (100): each creature it wards gets a ward absorbing 20% of its own max health (a Plains Fuling elite about 350, an elite Barka about 4,400); 40 s, recast every 40 s, on the elite and the creatures near it, as the Fuling Shaman's own ward (`GoblinShaman_shield`, `GoblinShaman_attack_protect`).
 
+38. **2026-12-14, Rips: Vampiric's share (M4).** "25–75% (Recommended)", over "1–10%, as drafted" and "100%": Vampiric heals 25–75% of the damage its hits deal, the range the map affixes' damage shares use (Venomous, Searing). The drafted 1–10% (the players' own life steal) barely showed on a creature: a Plains Fuling elite hitting her for about 120 healed 12 of its 1,750.
+39. **2026-12-14, Process: how the elite core is built.** Offered two rounds (recommended), one, or three; Krogon: "One big round. Utilise subagents so we do not run out of context. batch calls instead doing a call for every little thing." The whole core (all 18 modifiers and the boss summon packs included) is one round, with subagents as [`AGENTS.md`](../../AGENTS.md) splits the work, and the main session batching its own tool calls.
+
 ## Playtest
 
 The dump round is done (his upload). Left: the design review checklist in [`docs/playtests/claude-admiring-faraday-8i6ekw.md`](../playtests/claude-admiring-faraday-8i6ekw.md). No in-game steps; nothing on the phone page.
 
 ## Open questions for Krogon
 
-None for this round. For the build round: `plan-elites.md` → Ask first (W1 day, night and weather of the biome's spawn entries in a rip; U1; M1–M4; K1; splitting the core round; the preview picture).
+None for this round. The build round's questions were answered early on 2026-12-14 (decisions 30–39); only the preview picture of the glow and the health bar is left for it (`plan-elites.md` → Ask first).
 
 ## Next steps
 
 1. Krogon reviews (the checklist); fix what he asks.
 2. `/handoff`, then a pull request into `master` when he says to merge (docs, drafts, the audit script, `co_dump`).
-3. Next round: the elite core from `plan-elites.md` (with decision 29's mixed waves), then roaming rare elites, then the Amazon numbers round (decisions 18–19).
+3. Next round: the whole elite core from `plan-elites.md` in one round with subagents (decision 39; with decision 29's mixed waves), then roaming rare elites, then the Amazon numbers round (decisions 18–19).
 
 ## Checks
 

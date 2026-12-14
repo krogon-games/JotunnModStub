@@ -31,6 +31,6 @@
 
 - **Decision 22 and 29:** rips get a wider variety of creatures: each rip's waves also draw from the biome's own world-spawn list at its stage, beside the boss's army raid.
 - **Decision 26:** champions and elites keep ×6 and ×10 health but hit like a 2-star (×2), not the game's ×2.5 and ×3. The deadliest elite then downs her in 1.2 hits (Swamp Oozer) instead of 0.7.
-- **Decision 27:** the boss health cap stays as it is (a champion Abomination at about 269 bow hits stays possible).
+- **Decision 27:** the boss health cap stays as it is (a champion Abomination at about 269 bow hits stays possible). **Replaced 2026-12-14 (decisions 33–34): no cap at all**, so an elite Abomination (about 449 bow hits) and elite bears, trolls, Stone Golems, Viles, Gjall and Seeker Soldiers are possible.
 - **Decision 28:** rip creatures' health × the tier's drop multiplier stays (a tier 5 Abomination about 303 bow hits).
 - Everything else of the elite design (ranks, packs, modifiers, names, look, loot, where they appear, roaming rare elites) held on the corrected numbers.
