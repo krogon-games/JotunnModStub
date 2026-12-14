@@ -99,15 +99,60 @@ namespace Corruption.Content
         }
 
         /// <summary>
+        ///     Whether a world-spawn entry of the rip's biome may spawn at a point: the point's biome and area are the entry's, it
+        ///     is not blocked or inside a player base, and its height above the water is inside the entry's own altitude band
+        ///     (so leeches spawn in water and swamp creatures in shallow water; decision 29). The game checks the same in
+        ///     <c>SpawnSystem.IsSpawnPointGood</c> (SpawnSystem.cs, biome, area, blocked, altitude, player base); tilt, forest and
+        ///     lava rules are left out (Claude's choice: a rip's waves aren't tied to the terrain). The point's height is
+        ///     set to the ground.
+        /// </summary>
+        public static bool BiomePointFits(SpawnSystem.SpawnData entry, ref Vector3 point)
+        {
+            ZoneSystem.instance.GetGroundData(ref point, out _, out var biome, out var biomeArea, out _);
+            if ((entry.m_biome & biome) == 0 || (entry.m_biomeArea & biomeArea) == 0 || ZoneSystem.instance.IsBlocked(point))
+            {
+                return false;
+            }
+            float altitude = point.y - ZoneSystem.instance.m_waterLevel;
+            return altitude >= entry.m_minAltitude && altitude <= entry.m_maxAltitude &&
+                   !EffectArea.IsPointInsideArea(point, EffectArea.Type.PlayerBase);
+        }
+
+        /// <summary>
+        ///     A spawn point for a biome entry, the entry's distance from a random one of the players, where
+        ///     <see cref="BiomePointFits" /> (the entry's own altitude band instead of dry ground). False when 20 tries found none.
+        /// </summary>
+        public static bool FindBiomeSpawnCenter(SpawnSystem.SpawnData entry, IList<Player> players, out Vector3 center)
+        {
+            float min = entry.m_spawnRadiusMin > 0f ? entry.m_spawnRadiusMin : DefaultSpawnRadiusMin;
+            float max = entry.m_spawnRadiusMax > 0f ? entry.m_spawnRadiusMax : DefaultSpawnRadiusMax;
+            for (int attempt = 0; attempt < 20 && players.Count > 0; attempt++)
+            {
+                var player = players[Random.Range(0, players.Count)];
+                var direction = Quaternion.Euler(0f, Random.Range(0f, 360f), 0f) * Vector3.forward;
+                var point = player.transform.position + direction * Random.Range(min, max);
+                if (BiomePointFits(entry, ref point))
+                {
+                    center = point;
+                    return true;
+                }
+            }
+            center = Vector3.zero;
+            return false;
+        }
+
+        /// <summary>
         ///     Spawns one creature of a raid entry, tagged (<paramref name="tagKey" /> = <paramref name="tagValue" /> on
         ///     its ZDO) so its spawner can count it, maddened, with <paramref name="minStars" /> to <paramref name="maxStars" />
         ///     stars rolled as vanilla rolls them (SpawnSystem.Spawn). Returns the creature, or null for non-creatures
         ///     (e.g. the Ashlands army's charred spawner stones). Rip waves also pass the heart's ZDO
         ///     (<paramref name="stampFrom" />: the creature gets the rip's tier and affixes) and the tier's chance of a
         ///     guaranteed 2-star (never above <paramref name="maxStars" />); corrupted-boss summons pass neither.
+        ///     A <paramref name="spec" /> makes it a champion or elite (<see cref="EliteSpawns.MakeRanked" />) or an elite's
+        ///     minion (a fixed level); <c>null</c> is a plain creature.
         /// </summary>
         public static Character Spawn(SpawnSystem.SpawnData entry, Vector3 point, string tagKey, string tagValue, int minStars, int maxStars,
-            ZDO stampFrom = null, double twoStarPercent = 0)
+            ZDO stampFrom = null, double twoStarPercent = 0, RankSpec spec = null)
         {
             var go = Object.Instantiate(entry.m_prefab, point, Quaternion.Euler(0f, Random.Range(0f, 360f), 0f));
             var zdo = go.GetComponent<ZNetView>()?.GetZDO();
@@ -130,20 +175,27 @@ namespace Corruption.Content
             {
                 character.GetBaseAI()?.SetHuntPlayer(true);
             }
-            int maxLevel = Mathf.Max(entry.m_maxLevel, maxStars + 1);
-            int level = Mathf.Min(Mathf.Max(entry.m_minLevel, minStars + 1), maxLevel);
-            float chance = SpawnSystem.GetLevelUpChance(point, entry);
-            while (level < maxLevel && Random.Range(0f, 100f) <= chance)
+            // A champion or elite gets its level from its rank (EliteSpawns.MakeRanked); an elite's minion has its own fixed
+            // level; every other creature rolls its stars as vanilla does.
+            bool ranked = spec != null && spec.IsRanked;
+            int level = 1;
+            if (spec != null && spec.MinionLevel > 0)
             {
-                level++;
+                level = spec.MinionLevel;
             }
-            if (RipTierRules.IsGuaranteedTwoStar(twoStarPercent, Random.value))
+            else if (!ranked)
             {
-                level = Mathf.Max(level, Mathf.Min(3, maxStars + 1));   // 2 stars = level 3; 3-star creatures don't exist yet
-            }
-            if (level > 1)
-            {
-                character.SetLevel(level);
+                int maxLevel = Mathf.Max(entry.m_maxLevel, maxStars + 1);
+                level = Mathf.Min(Mathf.Max(entry.m_minLevel, minStars + 1), maxLevel);
+                float chance = SpawnSystem.GetLevelUpChance(point, entry);
+                while (level < maxLevel && Random.Range(0f, 100f) <= chance)
+                {
+                    level++;
+                }
+                if (RipTierRules.IsGuaranteedTwoStar(twoStarPercent, Random.value))
+                {
+                    level = Mathf.Max(level, Mathf.Min(3, maxStars + 1));   // 2 stars = level 3
+                }
             }
             Maddened.Madden(character);   // claims ownership (we spawned it, so it is ours)
             if (stampFrom != null && zdo != null)
@@ -151,8 +203,24 @@ namespace Corruption.Content
                 MapTiers.CopyStamp(stampFrom, zdo);
                 // When the rip closes, its creatures leave like a vanilla raid's (Maddened.KeepEffect; MP review, 2026-11-27).
                 zdo.Set(Rips.KeyClose, stampFrom.GetLong(Rips.KeyClose, 0L));
-                // After the stamp: the Health affixes raise the maximum health Awake and SetLevel worked out before it existed.
-                MapAffixEffects.OnStamped(character);
+            }
+            // The stamp comes first, so a creature the level roll makes a lone champion (3 stars and up) already knows its rip's map
+            // and the tier's health step reaches its maximum health.
+            if (ranked)
+            {
+                EliteSpawns.MakeRanked(character, spec.Rank, spec.Mods, spec.Name);   // sets the level and raises the health
+            }
+            else
+            {
+                if (level > 1)
+                {
+                    character.SetLevel(level);
+                }
+                if (stampFrom != null && zdo != null)
+                {
+                    // After the stamp: the Health affixes and the tier step raise the maximum health Awake and SetLevel worked out before it existed.
+                    MapAffixEffects.OnStamped(character);
+                }
             }
             return character;
         }

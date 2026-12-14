@@ -12,7 +12,10 @@ namespace Corruption.Content
     ///     when a player comes within the raid's range, maddening the creatures already there, and keep coming while
     ///     the heart stands. Spawned creatures are maddened and have <c>MinStars</c> to <c>MaxStars</c> stars (user; design tier 1),
     ///     the tier's share of them are guaranteed 2-stars (<c>two_star_percent</c>, capped by MaxStars), and the map's
-    ///     Teeming affix makes the waves busier (more alive at once, shorter intervals).
+    ///     Teeming affix makes the waves busier (more alive at once, shorter intervals). Beside the raid's entries the rip
+    ///     runs its biome's own world-spawn entries at the biome's stage (<see cref="RipSpawnRules" />; decisions 29, 30
+    ///     and 35), ignoring day and night. Each spawned group may come as a champion pack or an elite with minions, by
+    ///     the tier's chances (<see cref="EliteSpawns.PlanGroup" />, decision 11).
     /// </summary>
     internal class RipWaves : MonoBehaviour
     {
@@ -21,6 +24,8 @@ namespace Corruption.Content
 
         private ZNetView m_nview;
         private readonly List<RandomEvent> m_raids = new List<RandomEvent>();
+        /// <summary>The rip biome's own world-spawn entries (chosen once by <see cref="RipSpawnRules.SelectBiomeEntries" />).</summary>
+        private readonly List<SpawnSystem.SpawnData> m_biomeEntries = new List<SpawnSystem.SpawnData>();
         private readonly Dictionary<SpawnSystem.SpawnData, float> m_timers = new Dictionary<SpawnSystem.SpawnData, float>();
         private readonly List<Player> m_players = new List<Player>();
         private float m_range;
@@ -87,8 +92,12 @@ namespace Corruption.Content
                 {
                     foreach (var entry in raid.m_spawn.Where(s => s != null && s.m_enabled && s.m_prefab))
                     {
-                        UpdateEntry(entry);
+                        UpdateEntry(entry, false);
                     }
+                }
+                foreach (var entry in m_biomeEntries)
+                {
+                    UpdateEntry(entry, true);
                 }
             });
         }
@@ -126,7 +135,81 @@ namespace Corruption.Content
             if (m_raids.Count == 0)
             {
                 Jotunn.Logger.LogWarning($"Rip waves: {essence.Boss} has no army raid in this game version; this rip has no waves.");
+                return;
             }
+            Safe.Run("choose the rip's biome spawn entries", () => ResolveBiomeEntries(map.Biome, essence));
+        }
+
+        /// <summary>
+        ///     The rip biome's own world-spawn entries (decisions 29, 30 and 35): the game's spawn lists (the zone controller
+        ///     prefab's <c>SpawnSystem.m_spawnLists</c>, else a loaded <c>SpawnSystem</c>), filtered by
+        ///     <see cref="RipSpawnRules.SelectBiomeEntries" /> for the rip's biome and the bosses up to its own boss
+        ///     (<see cref="RipSpawnRules.StageKeys" />, the boss order is <c>essences.csv</c>'s). Logged once per rip.
+        /// </summary>
+        private void ResolveBiomeEntries(string biomeName, EssenceTable.Essence essence)
+        {
+            if (!System.Enum.TryParse(biomeName, out Heightmap.Biome biome))
+            {
+                Jotunn.Logger.LogWarning($"Rip waves: '{biomeName}' is no game biome; this rip runs no biome spawns.");
+                return;
+            }
+            var spawnSystem = ZoneSystem.instance && ZoneSystem.instance.m_zoneCtrlPrefab
+                ? ZoneSystem.instance.m_zoneCtrlPrefab.GetComponent<SpawnSystem>() : null;
+            if (!spawnSystem || spawnSystem.m_spawnLists == null)
+            {
+                spawnSystem = SpawnSystem.m_instances.FirstOrDefault(i => i && i.m_spawnLists != null);
+            }
+            if (!spawnSystem)
+            {
+                Jotunn.Logger.LogWarning("Rip waves: the game's spawn lists aren't available; this rip runs no biome spawns.");
+                return;
+            }
+            var all = new List<SpawnSystem.SpawnData>();
+            foreach (var list in spawnSystem.m_spawnLists.Where(l => l))
+            {
+                all.AddRange(list.m_spawners.Where(e => e != null));
+            }
+            // The bosses in order, by their defeat keys (the essence table lists the bosses in the game's order).
+            var bossKeys = new List<string>();
+            string biomeBossKey = "";
+            foreach (string item in EssenceItems.InOrder)
+            {
+                var one = EssenceItems.ByLook.Values.FirstOrDefault(e => e.Item == item);
+                var prefab = one != null && ZNetScene.instance ? ZNetScene.instance.GetPrefab(one.Boss) : null;
+                string key = prefab ? prefab.GetComponent<Character>()?.m_defeatSetGlobalKey : null;
+                if (string.IsNullOrEmpty(key))
+                {
+                    continue;
+                }
+                bossKeys.Add(key);
+                if (one == essence)
+                {
+                    biomeBossKey = key;
+                }
+            }
+            var stage = RipSpawnRules.StageKeys(bossKeys, biomeBossKey);
+            if (stage.Count == 0)
+            {
+                Jotunn.Logger.LogWarning($"Rip waves: the boss key of {essence.Boss} is unknown; biome spawns that need an unlock key are left out.");
+            }
+            var infos = all.Select(e => new SpawnInfo
+            {
+                Name = e.m_name,
+                Prefab = e.m_prefab ? e.m_prefab.name : "",
+                Biome = (int)e.m_biome,
+                Enabled = e.m_enabled && e.m_prefab,
+                DevDisabled = e.m_devDisabled,
+                RequiredGlobalKey = e.m_requiredGlobalKey,
+                RequiredPersistentEvent = e.m_requiredPersistentEvent,
+                MaxSpawned = e.m_maxSpawned,
+                IsCreature = e.m_prefab && e.m_prefab.GetComponent<Character>()
+            }).ToList();
+            foreach (int index in RipSpawnRules.SelectBiomeEntries(infos, (int)biome, stage))
+            {
+                m_biomeEntries.Add(all[index]);
+            }
+            Jotunn.Logger.LogInfo($"Rip waves: {biome} runs {m_biomeEntries.Count} biome spawn entries (stage keys: {string.Join(", ", stage.ToArray())}): " +
+                                  string.Join(", ", m_biomeEntries.Select(e => $"{e.m_prefab.name} (max {e.m_maxSpawned})").ToArray()));
         }
 
         /// <summary>The rip tears open: the raid's message, and every creature already nearby turns maddened and hunts.</summary>
@@ -160,8 +243,16 @@ namespace Corruption.Content
             }
         }
 
-        /// <summary>One raid entry, following SpawnSystem.UpdateSpawnList: spawns per elapsed interval, chance, count limit, groups.</summary>
-        private void UpdateEntry(SpawnSystem.SpawnData entry)
+        /// <summary>The smallest radius a champion pack or an elite and its minions spread over, in metres (Claude's choice: the game's default group radius).</summary>
+        private const float MinPackRadius = 3f;
+
+        /// <summary>
+        ///     One entry, following SpawnSystem.UpdateSpawnList: spawns per elapsed interval, chance, count limit, groups. A raid
+        ///     entry keeps its day and night rules and spawns on dry ground; a biome entry (decision 30) ignores day and night
+        ///     and spawns where its own altitude band says (<see cref="BossArmies.BiomePointFits" />). Each group may come as a
+        ///     champion pack or an elite with minions (<see cref="EliteSpawns.PlanGroup" />).
+        /// </summary>
+        private void UpdateEntry(SpawnSystem.SpawnData entry, bool biomeEntry)
         {
             // The raid made busier (user, 2026-10-29): more alive at once, shorter interval.
             float multiplier = m_multiplier;
@@ -177,7 +268,7 @@ namespace Corruption.Content
                 {
                     continue;
                 }
-                if (!BossArmies.CanSpawnNow(entry))
+                if (!biomeEntry && !BossArmies.CanSpawnNow(entry))
                 {
                     break;
                 }
@@ -186,24 +277,41 @@ namespace Corruption.Content
                 {
                     break;
                 }
-                if (!BossArmies.FindSpawnCenter(entry, m_players, out var center))
+                Vector3 center;
+                if (!(biomeEntry ? BossArmies.FindBiomeSpawnCenter(entry, m_players, out center) : BossArmies.FindSpawnCenter(entry, m_players, out center)))
                 {
                     continue;
                 }
                 int group = Mathf.Min(Random.Range(entry.m_groupSizeMin, entry.m_groupSizeMax + 1),
                     maxSpawned > 0 ? maxSpawned - alive : 100);
+                // The group's creatures: plain (as today), a champion pack or an elite with its minions (decision 11). Claude's
+                // choice: a pack's or an elite's size is the rank's, not cut down to the entry's remaining room; the group only
+                // spawns at all while fewer than the maximum are alive.
+                var zdo = m_nview.GetZDO();
+                var plan = EliteSpawns.PlanGroup(MapTiers.Loaded ? "rip_tier_" + MapTiers.TierOf(zdo) : null, MapTiers.AffixIdsOf(zdo), group);
+                bool ranked = plan.Count > 0 && plan.Any(p => p != null && (p.IsRanked || p.MinionLevel > 0));
                 // Read-only diagnostics for the ownership-migration check: what this game counts before it spawns.
-                Jotunn.Logger.LogInfo($"Rip waves: {entry.m_prefab.name} alive (counted here) {alive} of {maxSpawned}; spawning {group}.");
-                float radius = group > 1 ? entry.m_groupRadius : 0f;
-                for (int g = 0; g < group; g++)
+                Jotunn.Logger.LogInfo($"Rip waves: {entry.m_prefab.name} alive (counted here) {alive} of {maxSpawned}; spawning {plan.Count}" +
+                                      (ranked ? (plan[0].Rank == EliteRules.Elite ? " (an elite with its minions)" : " (a champion pack)") : "") +
+                                      (biomeEntry ? " from the biome's spawns." : "."));
+                float radius = plan.Count > 1 ? (ranked ? Mathf.Max(entry.m_groupRadius, MinPackRadius) : entry.m_groupRadius) : 0f;
+                int placed = 0;
+                // A biome entry's points can fall outside its altitude band or biome: like the game, try twice as many times as creatures.
+                int tries = biomeEntry ? plan.Count * 2 : plan.Count;
+                for (int g = 0; g < tries && placed < plan.Count; g++)
                 {
                     var offset = Random.insideUnitCircle * radius;
                     var point = center + new Vector3(offset.x, 0f, offset.y);
                     point.y = ZoneSystem.instance.GetGroundHeight(point);
+                    if (biomeEntry && !BossArmies.BiomePointFits(entry, ref point))
+                    {
+                        continue;
+                    }
                     // MinStars to MaxStars: user, 2026-10-29 (every rip spawn at least 1 star); design tier 1.
-                    BossArmies.Spawn(entry, point, KeyFromRip, m_nview.GetZDO().m_uid.ToString(),
+                    BossArmies.Spawn(entry, point, KeyFromRip, zdo.m_uid.ToString(),
                         CorruptionConfig.RipMinStars.Value, CorruptionConfig.RipMaxStars.Value,
-                        MapTiers.Loaded ? m_nview.GetZDO() : null, m_twoStarPercent);
+                        MapTiers.Loaded ? zdo : null, m_twoStarPercent, plan[placed]);
+                    placed++;
                 }
             }
         }

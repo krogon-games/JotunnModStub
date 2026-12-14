@@ -58,7 +58,10 @@ namespace Corruption.Content
                     damages.Add(total * multiplier);
                 }
             }
-            double hit = RipTierRules.StrongestHit(damages, creature.GetLevel(), affixes.Damage);
+            // A champion or elite hits like a 2-star (decision 26, EliteCombat): the same capped level factor, not its own level's.
+            double hit = affixes.DamageCap > 0f
+                ? RipTierRules.StrongestHit(damages, 1, affixes.Damage * EliteRules.CappedLevelDamageFactor(creature.GetLevel(), affixes.DamageCap))
+                : RipTierRules.StrongestHit(damages, creature.GetLevel(), affixes.Damage);
             return (float)RipTierRules.IceBurstDamage(affixes.IceBurst, hit);
         }
 

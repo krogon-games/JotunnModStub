@@ -21,6 +21,7 @@ namespace Corruption.Content
             CommandManager.Instance.AddConsoleCommand(new RipCommand());
             CommandManager.Instance.AddConsoleCommand(new RipLootCommand());
             CommandManager.Instance.AddConsoleCommand(new StampCommand());
+            EliteCommands.Register();   // co_elite (EliteCommands.cs); registered here so the plugin's start-up list stays as it is
         }
 
         /// <summary>
@@ -35,7 +36,8 @@ namespace Corruption.Content
 
             public override string Help =>
                 "Corruption: co_stamp [tier] <affix[:value] ...> - give the creature you look at (or the nearest within 10 m) a rip's tier " +
-                "(default 1) and map affixes, e.g. spawn TrainingDummy, then co_stamp thorns:25. co_stamp clear removes it. Testing only.";
+                "(default 1) and map affixes, e.g. spawn TrainingDummy, then co_stamp thorns:25. co_stamp clear removes it. " +
+                "Elite modifiers (fleet, vampiric ...) are not map affixes: co_elite list. Testing only.";
 
             public override bool IsCheat => true;
 

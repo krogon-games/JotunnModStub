@@ -94,6 +94,8 @@ namespace Corruption.Content
                 { "corruption_se_deathless", "Deathless spent" },
                 { "corruption_se_deathless_tooltip", "Death passed you by. Your Deathless gear can't save you again until this runs out." },
                 { "corruption_deathless_saved", "Deathless! You cheat death." },
+                { "corruption_se_shackled", "Shackled" },
+                { "corruption_se_shackled_tooltip", "An elite's Jailer chains hold you in place: you can't walk, swim or jump." },
                 { "raven_riftforge_topic", "The Riftforge" },
                 { "raven_riftforge_label", "Riftforge" },
                 { "raven_riftforge_text", "You have built a forge for the void itself. The shards you carry are splinters of Ginnungagap, the yawning gap that was before the world. Bind them with a slain guardian's essence, and the Riftforge will tear open a path to lands you have never seen. Go prepared, warrior. The way back must be earned." }

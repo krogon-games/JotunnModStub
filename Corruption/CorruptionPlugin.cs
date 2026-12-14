@@ -96,6 +96,7 @@ namespace Corruption
             Safe.Run("register the maddened effect", Maddened.RegisterEffect);
             Safe.Run("register the rip curse effect", RipCurse.RegisterEffect);
             Safe.Run("register the proc affix effects", LootProcs.RegisterEffects);
+            Safe.Run("register the Shackled effect", EliteModifiers.RegisterEffects);
             Safe.Run("find the wild plants for Foraging", LootProcs.CollectWildPlants);
             Safe.Run("read the rip loot table", RipLoot.Load);
         }

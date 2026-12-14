@@ -47,6 +47,12 @@ namespace Corruption.Content
                     ? Random.Range(CorruptionConfig.CorruptedShardsMin.Value, Mathf.Max(CorruptionConfig.CorruptedShardsMin.Value, CorruptionConfig.CorruptedShardsMax.Value) + 1)
                     : ShardRules.ShardsFor(isBoss, character.GetLevel(), alreadyDefeated, settings,
                         () => Random.value * 0.99999f);
+                // An elite adds its group shards, dealt to the group in the creature's drop list, not personal (decision 10).
+                var rankRow = Elites.Rank(EliteStamp.RankOf(character));
+                if (rankRow != null && rankRow.GroupShards > 0)
+                {
+                    shards += rankRow.GroupShards;
+                }
                 if (shards <= 0)
                 {
                     return;

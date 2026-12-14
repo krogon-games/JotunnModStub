@@ -75,6 +75,7 @@
     <Compile Include="..\Corruption\Rules\EliteRules.cs" Link="Linked\EliteRules.cs" />
     <Compile Include="..\Corruption\Rules\EliteLookRules.cs" Link="Linked\EliteLookRules.cs" />
     <Compile Include="..\Corruption\Rules\RipSpawnRules.cs" Link="Linked\RipSpawnRules.cs" />
+    <Compile Include="..\Corruption\Rules\EliteModifierRules.cs" Link="Linked\EliteModifierRules.cs" />
     <Compile Include="..\Corruption\CorruptionDefaults.cs" Link="Linked\CorruptionDefaults.cs" />
     <Compile Include="..\Orlog\Rules\LevelTables.cs" Link="Linked\Orlog\LevelTables.cs" />
     <Compile Include="..\Orlog\Rules\ExperienceRules.cs" Link="Linked\Orlog\ExperienceRules.cs" />

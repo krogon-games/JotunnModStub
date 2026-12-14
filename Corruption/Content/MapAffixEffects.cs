@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using Corruption.Rules;
 using HarmonyLib;
@@ -8,8 +9,23 @@ namespace Corruption.Content
     /// <summary>What a rip creature's stamp adds up to, worked out once and kept until the stamp changes (see <see cref="RipCreatures" />).</summary>
     internal sealed class CreatureAffixes
     {
-        /// <summary>The stamp text these numbers were worked out from.</summary>
+        /// <summary>The rip's affix stamp text these numbers were worked out from ("" without a rip stamp).</summary>
         public string Raw;
+
+        /// <summary>The rip tier these numbers were worked out from (0 without a rip stamp).</summary>
+        public int Tier;
+
+        /// <summary>The champion or elite rank (<see cref="EliteStamp.KeyRank" />) these numbers were worked out from; "" for an unranked creature.</summary>
+        public string Rank = "";
+
+        /// <summary>The modifier list the numbers were worked out from (the shared list <see cref="EliteStamp.RollsOf" /> returns), compared by reference.</summary>
+        public List<EliteRoll> Mods;
+
+        /// <summary>
+        ///     A known rank's damage factor ceiling (<c>damage_x</c>; decision 26: ranked creatures hit like a 2-star), held
+        ///     on <c>Attack.GetLevelDamageFactor</c> by <see cref="EliteCombat" />; 0 for an unranked creature.
+        /// </summary>
+        public float DamageCap;
 
         public float Damage = 1f;
         public float DoubleChance;
@@ -34,11 +50,14 @@ namespace Corruption.Content
     }
 
     /// <summary>
-    ///     Reads a rip creature's stamp (<see cref="MapTiers.KeyTier" />, <see cref="MapTiers.KeyAffixes" />) for the hooks
-    ///     below. The stamp text is parsed once per creature and again only when it changes: a hook that runs every frame
-    ///     costs two ZDO reads (tier, then the stamp text, compared by reference first) and no allocation; a creature
-    ///     without a stamp costs one. Creatures that carry no stamp (wild ones, a corrupted boss's summons) and players
-    ///     give <c>null</c>.
+    ///     Reads a creature's stamps for the hooks below: the rip's (<see cref="MapTiers.KeyTier" />,
+    ///     <see cref="MapTiers.KeyAffixes" />) and the champion or elite rank's (<see cref="EliteStamp" />: rank and
+    ///     modifiers). A ranked creature's modifiers act like map affixes (<see cref="EliteRules.AsMapRolls" />), so the
+    ///     two are added together. The stamp text is parsed once per creature and again only when it changes: a hook that
+    ///     runs every frame costs the tier and rank reads (plus the affix text and the modifier list for a stamped
+    ///     creature, compared by reference first) and no allocation. Creatures that carry neither stamp (wild ones, a
+    ///     corrupted boss's summons) and players give <c>null</c>; a ranked creature without a rip stamp (a lone champion
+    ///     in the wild, a boss's champion pack) gives affixes too, so <c>affixes != null</c> no longer means "rip creature".
     /// </summary>
     internal static class RipCreatures
     {
@@ -48,25 +67,52 @@ namespace Corruption.Content
 
         public static CreatureAffixes Of(Character character)
         {
-            if (!MapTiers.Loaded || !character || character is Player)
+            bool ripLoaded = MapTiers.Loaded, eliteLoaded = Elites.Loaded;
+            if ((!ripLoaded && !eliteLoaded) || !character || character is Player)
             {
                 return null;
             }
             var view = character.m_nview;
             var zdo = view ? view.GetZDO() : null;
-            if (zdo == null || zdo.GetInt(HashTier, 0) <= 0)
+            if (zdo == null)
             {
                 return null;
             }
-            string raw = zdo.GetString(HashAffixes, "");
-            if (Cache.TryGetValue(character, out var known) && string.Equals(known.Raw, raw))
+            int tier = ripLoaded ? zdo.GetInt(HashTier, 0) : 0;
+            if (tier < 0)
+            {
+                tier = 0;
+            }
+            string rank = eliteLoaded ? EliteStamp.RankOf(zdo) : "";
+            if (tier <= 0 && rank.Length == 0)
+            {
+                return null;
+            }
+            string raw = tier > 0 ? zdo.GetString(HashAffixes, "") : "";
+            var mods = rank.Length > 0 ? EliteStamp.RollsOf(character) : null;
+            if (Cache.TryGetValue(character, out var known) && known.Tier == tier && string.Equals(known.Raw, raw) &&
+                string.Equals(known.Rank, rank) && ReferenceEquals(known.Mods, mods))
             {
                 return known;
             }
-            var rolls = MapTiers.RollsOf(raw);
+            var rankRow = rank.Length > 0 ? Elites.Rank(rank) : null;
+            var rolls = tier > 0 ? MapTiers.RollsOf(raw) : new List<MapAffixRoll>();
+            if (rankRow != null && mods != null)
+            {
+                rolls.AddRange(EliteRules.AsMapRolls(Elites.Table, mods));
+            }
+            // Health: the map's health affixes, times the rank's extra health (decision 3: champion x1.5, elite x2, on top of the
+            // game's star health), times the rip tier's step for every rip creature, ranked or not (decision 16). No cap
+            // (decisions 33-34).
+            double health = RipTierRules.HealthFactor(rolls) * (rankRow != null ? rankRow.ExtraHealthX : 1.0) *
+                            (tier > 0 ? EliteRules.TierHealth(Loot.Drops, tier) : 1.0);
             var affixes = new CreatureAffixes
             {
                 Raw = raw,
+                Tier = tier,
+                Rank = rank,
+                Mods = mods,
+                DamageCap = rankRow != null ? (float)rankRow.DamageX : 0f,
                 Damage = (float)RipTierRules.DamageFactor(rolls),
                 DoubleChance = (float)RipTierRules.DoubleDamageChance(rolls),
                 PoisonShare = (float)RipTierRules.PoisonShare(rolls),
@@ -74,7 +120,7 @@ namespace Corruption.Content
                 LightningShare = (float)RipTierRules.LightningShare(rolls),
                 PhysicalTaken = (float)RipTierRules.PhysicalTaken(rolls),
                 ElementalTaken = (float)RipTierRules.ElementalTaken(rolls),
-                Health = (float)RipTierRules.HealthFactor(rolls),
+                Health = (float)health,
                 MoveBonus = (float)RipTierRules.MoveSpeedBonus(rolls),
                 AttackSpeed = (float)RipTierRules.AttackSpeedFactor(rolls),
                 NoStagger = RipTierRules.NoStagger(rolls),
@@ -340,7 +386,8 @@ namespace Corruption.Content
 
         /// <summary>
         ///     Sturdy and Mighty: after the game works out a creature's maximum health (<c>Awake</c> when its owner sees it at
-        ///     full health, and <c>SetLevel</c>), a stamped creature's maximum is base x level x the health factor. The maximum
+        ///     full health, and <c>SetLevel</c>), a stamped creature's maximum is base x level x the health factor (the map's health
+        ///     affixes, the rank's extra health for a champion or elite, the rip tier's step: see <see cref="RipCreatures.Of" />). The maximum
         ///     is kept in the creature's ZDO, so it survives reloads; the <c>Awake</c> path recomputes only at full health
         ///     and gets the same number through this postfix. On the creature's owner only.
         ///     Game: Character.SetupMaxHealth, Character.cs:748 (called at 703 and 782). Postfix, can't skip.

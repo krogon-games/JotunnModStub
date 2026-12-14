@@ -88,7 +88,15 @@ namespace Corruption.Content
 
                     var sources = new List<string>();
                     int stars = character.GetLevel() - 1;
-                    if (stars > 0)
+                    // A champion or elite adds its own source instead of its star source (decision 10: the rank's loot rows
+                    // replace star_3's x3); an unranked creature keeps star_N.
+                    var rankRow = Elites.Rank(EliteStamp.RankOf(character));
+                    string rankSource = rankRow != null ? EliteRules.LootSource(rankRow.Id) : null;
+                    if (rankSource != null)
+                    {
+                        sources.Add(rankSource);
+                    }
+                    else if (stars > 0)
                     {
                         sources.Add("star_" + Mathf.Min(stars, 3));
                     }
@@ -140,7 +148,13 @@ namespace Corruption.Content
                         {
                             OrbDrops.DropPersonal(map, position, owner);
                         }
-                        foreach (var rarity in Loot.Drops.Roll(sources, () => Random.value * 0.99999f, boost.Items))
+                        // An elite gives each nearby player exactly one item instead of its gear roll: at least Magic, Rare 1 in 3
+                        // (decision 10; personal loot like the rest). Orbs and maps above keep rolling with the sources.
+                        string guaranteed = EliteRules.GuaranteedRarity(rankRow, Random.value * 0.99999f);
+                        var rarities = guaranteed != null
+                            ? new List<string> { guaranteed }
+                            : Loot.Drops.Roll(sources, () => Random.value * 0.99999f, boost.Items);
+                        foreach (var rarity in rarities)
                         {
                             // Uniques come with a later step.
                             if (rarity != "magic" && rarity != "rare")
