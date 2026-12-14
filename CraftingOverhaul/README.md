@@ -55,6 +55,7 @@ Open the console with F5 while in a world (start the game with `-console` if it 
 - If two players take from the same unopened chest in the same instant, the last write wins.
 
 ## Changelog
+- 0.12.0 (2026-12-14): `co_dump` writes five more files for the balance audit: each creature's resistances and fields, the items it attacks with, every spawner (nests, locations, dungeon rooms, summons), weapon attack timings and the player's animation clips (PR #126). A developer command; nothing in the game changes.
 - 0.11.0 (2026-12-06): Valkyrie's new icon (a white horned helmet, after Diablo 2's) and Sharpshooter's (a gold eye in a crosshair); Decoy's removed (PR #122). Needs Orlog 0.16.0.
 - 0.10.0 (2026-12-06): Thunderstride's skill icon (Lightning Strike's removed) (PR #118). Needs Orlog 0.15.0.
 - 0.9.0 (2026-12-05): Odin's Dance's and God's Rebuke's skill icons (Fend's and Charged Strike's removed) (PR #115).

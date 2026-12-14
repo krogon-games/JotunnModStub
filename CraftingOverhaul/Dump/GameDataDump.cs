@@ -15,9 +15,10 @@ namespace CraftingOverhaul.Dump
     /// <summary>
     ///     Writes the loaded game data (vanilla plus any mods) to CSV files, for checking mod logic against real
     ///     data: items, recipes, pieces, creatures, locations, spawn tables, raids, status effects, chest and
-    ///     destructible loot, boss altars, and the biome resolver's inputs and results.
+    ///     destructible loot, boss altars, creature attacks, resistances and spawners, weapon attacks, the player's
+    ///     animation clips, and the biome resolver's inputs and results.
     /// </summary>
-    internal static class GameDataDump
+    internal static partial class GameDataDump
     {
         public static string Write()
         {
@@ -40,6 +41,7 @@ namespace CraftingOverhaul.Dump
             WriteContainers(Path.Combine(dir, "containers.csv"));
             WriteDestructibles(Path.Combine(dir, "destructibles.csv"));
             WriteAltars(Path.Combine(dir, "altars.csv"));
+            WriteCombatFiles(dir);
             WriteBiomeSources(Path.Combine(dir, "biome_sources.csv"));
             WriteBiomeResolution(Path.Combine(dir, "biome_items.csv"));
             WriteUnresolved(Path.Combine(dir, "biome_unresolved.csv"));
