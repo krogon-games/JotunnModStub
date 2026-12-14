@@ -21,6 +21,7 @@ Nothing confirmed in game yet.
 ## Decisions
 
 1. **2026-12-14, Process: the round and the branch.** Krogon: "Yes, go (Recommended)": the whole elite core from `plan-elites.md` (#39, R2 + R3) in one round with subagents, on `claude/confident-shannon-snvksz`; the preview picture of the blue and gold glow and the 3- and 4-star health bar first, for his OK before any UI code.
+2. **2026-12-14, UI: the look (decision 9's preview).** Shown [`elites_preview.png`](../images/elites_preview.png) (a 2-star, a champion: blue name and glow, 3 stars, 10% larger, its modifier under the stars; an elite: yellow saga name, gold glow, 4 stars, 20% larger, its modifiers under the stars), Krogon: "The previews look fine. Continue if you don't need anything from me." Built as shown.
 
 ## Playtest
 
@@ -28,11 +29,14 @@ Not yet.
 
 ## Open questions for Krogon
 
-- The preview picture (next).
+None.
 
 ## Next steps
 
-1. The preview picture of the glow and the health bar.
+1. Pure rules and tables (`EliteTable`, `EliteRules`) with tests.
+2. The stamp, health, damage held at 2 stars, the modifiers.
+3. Rip waves with the biome's creatures; the look and the health bar; loot; boss summons; `co_elite`.
+4. Docs, the play-test checklist and the phone page.
 
 ## Checks
 
