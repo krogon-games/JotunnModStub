@@ -8,20 +8,18 @@ Ready to merge: Krogon approved the design review on 2026-12-14 ("Approved. Cont
 
 ## Purpose
 
-A design round: a balance audit, then the design of elites, champions and 3-star creatures (#39, R2 + R3) serving rip waves, the heart's champion (#97), boss summons and roaming rare elites (#45), with draft tables and a build plan.
+A design round: a balance audit, then elites, champions and 3-star creatures (#39, R2 + R3) with roaming rare elites (#45), draft tables and a build plan.
 
 ## Done
 
 - The extended `co_dump` ran on Krogon's game (1.0.32, 2026-12-10): all five new files written (`data/game-dump-1.0.32/`).
-- Reviewed and approved by Krogon (2026-12-14): the corrected audit ([page](https://claude.ai/artifact/4QwRKaca4V9fUmEHzvJW7F), [`balance-audit.md`](../balance-audit.md), `tools/balance_audit/`); the design ([`corruption-design.md` → Elites and champions](../corruption-design.md#elites-and-champions), with "More creatures in rips"); draft tables `Corruption/Data/elite_*.csv`, `roaming_elites.csv` (not embedded); the build plan [`plan-elites.md`](../plan-elites.md).
+- Approved by Krogon (2026-12-14): the audit ([page](https://claude.ai/artifact/4QwRKaca4V9fUmEHzvJW7F), [`balance-audit.md`](../balance-audit.md)), the design ([`corruption-design.md` → Elites and champions](../corruption-design.md#elites-and-champions)), the draft tables `Corruption/Data/elite_*.csv` and `roaming_elites.csv` (not embedded), the plan [`plan-elites.md`](../plan-elites.md).
 
 ## Half-done and known issues
 
 - First audit withdrawn (decision 21); the corrected one's assumptions are in `balance-audit.md`.
-- Decision 20 (extend `co_dump` in the Amazon round) was done early, by decision 23.
 - The audit page's re-check table still shows the boss health cap that decision 34 removed; the design, tables and `balance-audit.md` follow decision 34.
 - The roaming elites' drafted creatures were picked under the old cap; their round confirms them (and may now pick bigger creatures).
-- The phone page's dump steps reused October ids `dump-1` … `dump-3`; taken off after the upload.
 - Installed outside the repository: `ilspycmd` 8.2 (`DOTNET_ROLL_FORWARD=Major`).
 
 ## Decisions
@@ -82,7 +80,7 @@ None. For the build round only the preview picture of the glow and the health ba
 
 ## Next steps
 
-1. A pull request into `master` when Krogon says to merge (docs, drafts, the audit script, `co_dump`).
+1. A pull request into `master` when Krogon says to merge.
 2. Next round, on a new branch: the whole elite core from `plan-elites.md` in one round with subagents (decision 39), starting with the preview picture.
 3. Then roaming rare elites (#45), then the Amazon numbers round (decisions 18–19).
 
@@ -90,11 +88,11 @@ None. For the build round only the preview picture of the glow and the health ba
 
 - Build: PASS (2026-12-14): `dotnet test CraftingOverhaul.Tests` 882 passed; CraftingOverhaul and Corruption build against the stand-in.
 - Version: CraftingOverhaul's code changed (`co_dump` only, a dev command); Corruption's folder has only unembedded draft tables and its README. No version changed on the branch.
-- Multiplayer: SKIPPED (nothing new to sync; `co_dump` is a local dev command).
-- Assets: PASS (the draft CSVs are deliberately not embedded; nothing reads them yet).
+- Multiplayer: SKIPPED (nothing new to sync).
+- Assets: PASS (draft CSVs deliberately not embedded).
 - FEATURES.md: PASS (`co_dump` row and changelog).
 - In game: `co_dump` confirmed by Krogon's upload (2026-12-10); no gameplay changed.
 
 ## Merge notes
 
-**Ready to merge: yes.** Review approved, checks pass, `master` is in, pushed. **Version: gameplay changed: version bump needed at merge (CraftingOverhaul)** by the rule; only `co_dump` changed, so the coordinator may judge it unneeded. Corruption needs none (unembedded drafts). No other remote branch with unmerged commits shares files. Shared docs touched: `FEATURES.md`, `PLAYTEST.md`, `CURRENT_STATE.md`, `GAME_DESIGN.md`, `ROADMAP.md`, `corruption-design.md`; not `STATUS.md` or `DECISIONS.md`. For the coordinator: decisions 1–39 (33–34 replace decisions 5 and 27's health cap; 26 replaces decision 3's damage); the "still to build" page: r1 and r2 designed, r13 before scars, new rips task "more creatures in rips" (decisions 29, 30, 35), classes task "Amazon numbers round" (decisions 18–20), the elite core as one round with subagents (decision 39). Krogon's "batch calls instead doing a call for every little thing" (decision 39) may belong in `CLAUDE.md` if he wants it for every session. `data/game-dump-1.0.32/` holds only new and changed files (its README).
+**Ready to merge: yes.** Review approved, checks pass, `master` is in, pushed. **Version: gameplay changed: version bump needed at merge (CraftingOverhaul)** by the rule; only `co_dump` changed, so the coordinator may judge it unneeded. Corruption needs none (unembedded drafts). No other remote branch with unmerged commits shares files. Shared docs touched: `FEATURES.md`, `PLAYTEST.md`, `CURRENT_STATE.md`; not `STATUS.md` or `DECISIONS.md`. For the coordinator: decisions 1–39 (33–34 replace decisions 5 and 27's health cap; 26 replaces decision 3's damage); the "still to build" page: r1 and r2 designed, r13 before scars, new rips task "more creatures in rips" (decisions 29, 30, 35), classes task "Amazon numbers round" (decisions 18–20), the elite core as one round with subagents (decision 39). Decision 39's "batch calls" may belong in `CLAUDE.md`.
