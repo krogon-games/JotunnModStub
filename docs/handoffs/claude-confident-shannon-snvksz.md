@@ -4,7 +4,7 @@ Written 2026-12-14. Branch: started from `master` (PR #126 merged), no PR.
 
 ## Stage
 
-Building.
+Waiting for Krogon's playtest.
 
 ## Purpose
 
@@ -16,7 +16,11 @@ Nothing confirmed in game yet.
 
 ## Half-done and known issues
 
-- Building.
+- Everything in `plan-elites.md` is built (not play-tested): ranks, stars and health bar, glow and size, the 18 modifiers, rip waves with the biome's own creatures, tier health, loot, boss summon packs, `co_elite`. 927 tests pass; Corruption builds. Reviewed by an Opus subagent; its fixes are in.
+- Claude's choices (Krogon can change them): only creatures that fight (MonsterAI) join rips, as the corrected audit counts them (no deer or hares); unlock keys that aren't a boss's (`jotun_killed`) never count; packs aren't cut to an entry's room; at most one modifier per group (Jailer/Vortex, Brutal/Ruthless); an elite's guaranteed item replaces its gear roll; the borrowed modifiers' code is copied from Orlog, not shared; Plagued's and Molten's reach 15 m (Vortex's), Molten at most one patch a second (4 alive); the glow's light and particle numbers.
+- Unknown until the play-test: the modifier line's position under the stars; the glow's strength; whether other players see Shielding's ward.
+- Known limits: the clouds' and burning ground's damage comes through the game's poison and burning (poison replaces, never adds, as Orlog's clouds); Vortex has no visual; a creature ranked by `co_elite` after a friend loaded it shows its size and glow there once its health bar shows; Vampiric doesn't count the poison or fire share's damage over time; the guardian boss gets the tier health step (decision 16 says every rip creature).
+- Installed outside the repository: `ilspycmd` (dotnet global tool); the group's three mods downloaded to the scratchpad for the compatibility check.
 
 ## Decisions
 
@@ -26,7 +30,7 @@ Nothing confirmed in game yet.
 
 ## Playtest
 
-Not yet.
+Waiting for Krogon's play-test: `el-1` … `el-24` in [`docs/playtests/claude-confident-shannon-snvksz.md`](../playtests/claude-confident-shannon-snvksz.md), on the phone page as "Elite core: champions and elites (solo)"; two-player steps in `PLAYTEST.md` → Session 2 → 2o (`mpe-el-1`, `mpe-el-2`).
 
 ## Open questions for Krogon
 
@@ -34,10 +38,9 @@ None.
 
 ## Next steps
 
-1. Pure rules and tables (`EliteTable`, `EliteRules`) with tests.
-2. The stamp, health, damage held at 2 stars, the modifiers.
-3. Rip waves with the biome's creatures; the look and the health bar; loot; boss summons; `co_elite`.
-4. Docs, the play-test checklist and the phone page.
+1. Krogon's play-test (`el-1` … `el-24`); fix what fails, then a final play-test.
+2. `/handoff`, then a pull request into `master` (Corruption version bump at merge).
+3. Then roaming rare elites (#45), then the Amazon numbers round.
 
 ## Checks
 

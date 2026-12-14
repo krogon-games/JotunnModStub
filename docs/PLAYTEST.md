@@ -295,6 +295,10 @@ All passed 2026-10-31 ("everything looks really good now"); ~~the adrenaline bar
 1. **A** parries with Shieldwall, Rallying, Skald's and Steadfast on the shield (`co_affix shieldwall 30 left` and so on) while **B** stands within 10 m → B gets each buff too (the icon on B's screen; B's armour, next hit, swing speed or stamina go up).
 2. **B** stands nearest a group of greylings so B's game runs them; **A** kills them with `co_affix fenrir 5` and `co_affix bloodforged 50` on the weapon (`god` off, let one hurt A first) → Fenrir's stacks and Bloodforged's heal work as alone.
 
+**2o. Champions and elites together (added 2026-12-14, `claude/confident-shannon-snvksz`, not merged yet; solo steps in [`playtests/claude-confident-shannon-snvksz.md`](playtests/claude-confident-shannon-snvksz.md); phone page `mpe-el-1`, `mpe-el-2`).** Krogon uses `co_elite`; A and B stand near.
+1. **Krogon** makes a greydwarf a champion and another an elite (`co_elite champion`, `co_elite elite`) while **A** and **B** watch, then opens a tier 6 rip → everyone sees the same stars, the same name (the same saga name), modifiers, glow and size, also on creatures a friend's game runs.
+2. **Everyone** kills a `co_elite elite` creature together → each player near it gets their own Magic or Rare item (hidden from the others for a minute) and there is 1 shared shard. A **Vortex** elite pulls only the player it targets; a **Shielding** elite's ward bubble shows for everyone.
+
 **2k. Currency orb drops (2026-11-19, `claude/charming-dijkstra-sg16vv`, merged in PR #85; solo steps in [`playtests/claude-charming-dijkstra-sg16vv.md`](playtests/claude-charming-dijkstra-sg16vv.md)).**
 1. **A and B** kill about 40 creatures together (`spawn Greyling 20`, twice) → about twice as many orbs as alone (each player rolls for themselves); an orb **B** picks up goes to B's Currencies only.
 2. **B** looks at a copper deposit and types `co_own`; **A** mines it with `co_affix hoardfinders 100` on the pickaxe → orbs still drop now and then (B's game spawns them).

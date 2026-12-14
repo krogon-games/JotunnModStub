@@ -1,5 +1,7 @@
 # Build plan: elites and champions (#39, R2 + R3)
 
+**Status (2026-12-14): the elite core (steps for #39) is built on `claude/confident-shannon-snvksz`, not play-tested** (play-test steps in `docs/playtests/claude-confident-shannon-snvksz.md`; build notes in [`FEATURES.md`](../FEATURES.md#elites-and-champions)). Not done, later rounds: roaming rare elites (#45) and the charged heart's elite (#97); `roaming_elites.csv` is not read by the game yet.
+
 Written 2026-12-07 at the end of the design round on `claude/admiring-faraday-8i6ekw`. The design is [`corruption-design.md` → Elites and champions](corruption-design.md#elites-and-champions); Krogon's decisions 1–39 are in [`handoffs/claude-admiring-faraday-8i6ekw.md`](handoffs/claude-admiring-faraday-8i6ekw.md); the numbers are drafted in `Corruption/Data/elite_*.csv` and `roaming_elites.csv` (not read by the game yet). The balance audit behind it: [`balance-audit.md`](balance-audit.md).
 
 ## The order (decisions 15 and 18)

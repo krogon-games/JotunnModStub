@@ -67,7 +67,7 @@ namespace Corruption.Content
             MapAffixEffects.OnStamped(c);
             // Size and glow on this game at once; other games read the stamp (EliteLook's Character.Awake postfix, or its HUD fallback).
             Safe.Run("show a new champion or elite's size and glow", () => EliteLook.Refresh(c));
-            Jotunn.Logger.LogInfo($"Elites: {Utils.GetPrefabName(c.gameObject)} is now a {rankId} (level {c.GetLevel()}), " +
+            Jotunn.Logger.LogInfo($"Elites: {Utils.GetPrefabName(c.gameObject)} is now {(rankId == EliteRules.Elite ? "an" : "a")} {rankId} (level {c.GetLevel()}), " +
                                   $"modifiers [{EliteRules.Join(mods)}]" + (string.IsNullOrEmpty(sagaName) ? "" : $", named {sagaName}") +
                                   $", max health {c.GetMaxHealth():0}.");
         }
